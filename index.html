@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="ban" content="mocranh-8ab99b6b0e">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -482,6 +483,7 @@ body[data-sheet] .tools.gc-6 button { height: 34px; }
 #stand b { display: block; font-weight: 700; font-size: 18px; line-height: 1.2; }
 #stand b i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; }
 #stand small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--ink); opacity: .85; }
+#stand small span { white-space: nowrap; }
 #stand .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
 #stand .act .btn { min-height: 40px; }
 #stand .x { position: absolute; z-index: 1; right: 0; top: 0; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
@@ -5122,7 +5124,7 @@ const Trace = (() => {
       const ox = nx[a] + t * dx - nx[q], oy = ny[a] + t * dy - ny[q];
       if (ox * ox + oy * oy <= eps * eps) (splits[e] || (splits[e] = [])).push(t, q);
     };
-    const tested = new Set();
+    const tested = new Set(), N0 = nx.length;
     for (const cell of grid) {
       if (!cell || cell.length < 2) continue;
       for (let i = 0; i < cell.length; i++) for (let j = i + 1; j < cell.length; j++) {
@@ -5139,6 +5141,11 @@ const Trace = (() => {
         const q = node(nx[a] + t * d1x, ny[a] + t * d1y);
         (splits[e] || (splits[e] = [])).push(t, q); (splits[f] || (splits[f] = [])).push(u, q);
       }
+    }
+    // điểm cắt vừa sinh ra có khi nằm ngay trên một nét thứ ba (cạnh vẽ chồng ba nét trở lên, lệch nhau dưới 1 mm): nét ấy cũng phải tách ở đó, nếu không vùng dò được sẽ rò sang thửa bên cạnh
+    for (let q = N0; q < nx.length; q++) {
+      const c0 = Math.max(0, Math.floor((nx[q] - eps) / cw)), c1 = Math.min(G - 1, Math.floor((nx[q] + eps) / cw)), r0 = Math.max(0, Math.floor((ny[q] - eps) / ch)), r1 = Math.min(G - 1, Math.floor((ny[q] + eps) / ch));
+      for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) for (const e of grid[r * G + c] || []) onto(e, q);
     }
     // 5. cạnh sau khi cắt
     const fa = [], fb = [], fk = new Set();
@@ -5212,8 +5219,16 @@ const Trace = (() => {
       o.b = box(o.ring); if (within(o.ring, o.b, best, BB)) inn.push(o); }
     inn.sort((p, q) => q.area - p.area);
     const holes = []; for (const o of inn) if (!holes.some(h => within(o.ring, o.b, h.ring, h.b))) holes.push(o);
-    for (const o of holes) { for (let i = 0; i < o.ring.length; i += 2) { o.ring[i] += bx; o.ring[i + 1] += by; } delete o.b; }
-    for (let i = 0; i < best.length; i += 2) { best[i] += bx; best[i + 1] += by; }
+    // hai nét gần trùng nhau (cạnh nhà vẽ đè lên cạnh thửa, lệch nhau dưới 1 mm) để lại gai: đi ra rồi quay lại trên cùng một đường. Bỏ gai, diện tích không đổi
+    const trim = r => {
+      for (let i = 0, still = 0; r.length > 8 && still < r.length >> 1; i++) {
+        const n = r.length >> 1, b = i % n, a = (b + n - 1) % n, c = (b + 1) % n, ux = r[2 * a] - r[2 * b], uy = r[2 * a + 1] - r[2 * b + 1], vx = r[2 * c] - r[2 * b], vy = r[2 * c + 1] - r[2 * b + 1], w = Math.abs(ux * vy - uy * vx);
+        if (ux * vx + uy * vy > 0 && w <= eps * Math.sqrt(Math.max(ux * ux + uy * uy, vx * vx + vy * vy)) && w <= 100 * eps * eps) { r.splice(2 * b, 2); still = 0; i = Math.max(-1, b - 2); } else still++;
+      }
+      return r;
+    };
+    for (const o of holes) { trim(o.ring); for (let i = 0; i < o.ring.length; i += 2) { o.ring[i] += bx; o.ring[i + 1] += by; } delete o.b; }
+    trim(best); for (let i = 0; i < best.length; i += 2) { best[i] += bx; best[i + 1] += by; }
     return { ring: best, area: bestA, holes };
   }
   return { face, pip };
@@ -7407,7 +7422,7 @@ function pickAt(vx, vy) {
 }
 // Trong một bản vẽ: đối tượng gần chỗ chạm nhất và vùng nhỏ nhất chứa chỗ chạm
 function pickOne(list, vx, vy, tol) {
-  let best = null, bd = tol, bestIn = null, ba = Infinity;
+  let best = null, bd = tol, bestIn = null, ba = Infinity, bIn = false;
   for (const e of list) {
     if (!D.layers[e.layer].visible) continue;
     if (e.k === 1) {
@@ -7420,12 +7435,13 @@ function pickOne(list, vx, vy, tol) {
     if (e.k === 2) { const d = Math.hypot(vx - e.m[0], vy - e.m[1]); if (d < bd) { bd = d; best = e; } continue; }
     if (e.k !== 0) continue;
     const b = e.bb; if (vx < b[0] - tol || vx > b[2] + tol || vy < b[1] - tol || vy > b[3] + tol) continue;
-    const m = e.m, n = m.length;
-    for (let i = 0; i + 3 < n; i += 2) { const d = segDist(vx, vy, m[i], m[i + 1], m[i + 2], m[i + 3]); if (d < bd) { bd = d; best = e; } }
-    if (e.closed) {
-      const d = segDist(vx, vy, m[n - 2], m[n - 1], m[0], m[1]); if (d < bd) { bd = d; best = e; }
-      const a = (b[2] - b[0]) * (b[3] - b[1]); if (a < ba && !e.hole && inside(vx, vy, m)) { ba = a; bestIn = e; }
-    }
+    const m = e.m, n = m.length; let d = Infinity;
+    for (let i = 0; i + 3 < n; i += 2) d = Math.min(d, segDist(vx, vy, m[i], m[i + 1], m[i + 2], m[i + 3]));
+    if (e.closed) d = Math.min(d, segDist(vx, vy, m[n - 2], m[n - 1], m[0], m[1]));
+    const inn = e.closed && !e.hole && inside(vx, vy, m);
+    if (inn !== bIn && best && best.k === 0 && best.closed && e.closed && best.layer === e.layer && Math.abs(d - bd) < HALF()) { if (inn) { best = e; bd = Math.min(d, bd); bIn = true; } }          // cạnh chung của hai thửa: lấy thửa chứa chỗ chạm, không theo thứ tự trong tệp
+    else if (d < bd) { bd = d; best = e; bIn = inn; }
+    if (inn) { const a = (b[2] - b[0]) * (b[3] - b[1]); if (a < ba) { ba = a; bestIn = e; } }
   }
   return { best, bd, bestIn, ba };
 }
@@ -7824,6 +7840,7 @@ function runSearch() {
     if (e.fid !== undefined) { const k = e.layer + ':' + e.fid; if (seen.has(k)) continue; seen.add(k); }
     if (t === q || (e.k !== 1 && t.split('\n').includes(q))) exact.push(e); else part.push(e);
   }
+  if (exact.length > 1 && q.length === 1 && typeof Gpmb !== 'undefined' && Gpmb.repeats) { Gpmb.repeats(D); exact.sort((a, b) => (a.low ? 1 : 0) - (b.low ? 1 : 0)); }          // gõ 2 thì thửa số 2 đứng trước các nhà 2 tầng
   const lab = e => {
     if (e.k === 1) return e.txt;
     if (e.name && fold(e.name).includes(q)) return e.name;
@@ -7831,7 +7848,7 @@ function runSearch() {
     return e.name || e.kind || 'Đối tượng';
   };
   const all = exact.concat(part), from = e => { const d = docs.length > 1 ? docOf(e) : null; return d ? '<small class="src">' + esc(d.name) + '</small>' : ''; }; let h = '';
-  for (const e of all.slice(0, 80)) h += '<li><button type="button" data-act="hit" data-i="' + e.i + '">' + esc(lab(e)) + from(e) + '</button><small>' + esc(layName(e)) + '</small></li>';
+  for (const e of all.slice(0, 80)) h += '<li><button type="button" data-act="hit" data-i="' + e.i + '">' + esc(lab(e)) + from(e) + '</button><small>' + esc(layName(e)) + (e.low && q.length === 1 ? ' · có lẽ là số tầng nhà' : '') + '</small></li>';
   if (all.length > 80) h += '<li><span class="note">Còn ' + (all.length - 80).toLocaleString('vi-VN') + ' kết quả nữa. Gõ thêm để thu hẹp.</span></li>';
   box.innerHTML = h || '<li><span class="note">Không có chữ hay thuộc tính nào chứa “' + esc(lastQ) + '”. Nếu chữ hiển thị sai dấu, thử đổi bảng mã trong mục Cài đặt.</span></li>';
 }
@@ -8657,21 +8674,36 @@ function zoomAt(px, py, k) {
   view.s = Math.max(Math.min(RW, RH) / ext / 400, Math.min(view.s * k, 20000));
   view.cx = vx - (r[0] - W / 2) / view.s; view.cy = vy + (r[1] - H / 2) / view.s;
 }
+// Nét hở e ở sát chỗ chạm là cạnh của vùng a, hoặc nằm gọn trong a (nét nhà, nét chia nhỏ). Nét chạy qua nhiều thửa (đường điện, tim đường, ranh dự án) thì không
+function edgeOf(e, a, vx, vy) {
+  const mu = D.mp || 1, t = 0.05 * D.kf / mu, b = e.bb, q = a.bb, m = e.m, p = e.p, n = m.length; if (b[0] >= q[0] - t && b[1] >= q[1] - t && b[2] <= q[2] + t && b[3] <= q[3] + t) return true;
+  if (n >= 8 && Math.hypot(p[n - 2] - p[0], p[n - 1] - p[1]) <= Math.max(0.5 / mu, 0.01 * geomStats(p).len)) return false;          // đường gần khép kín, lớn hơn thửa: có thể là ranh thu hồi vẽ hở
+  let k = 0, d0 = Infinity; for (let i = 0; i + 3 < n; i += 2) { const d = segDist(vx, vy, m[i], m[i + 1], m[i + 2], m[i + 3]); if (d < d0) { d0 = d; k = i; } }
+  const dx = m[k + 2] - m[k], dy = m[k + 3] - m[k + 1], L = Math.hypot(dx, dy); if (!L) return false; const u = Math.max(0, Math.min(1, ((vx - m[k]) * dx + (vy - m[k + 1]) * dy) / L / L)), h = 0.5 * D.kf / mu / L;
+  const on = w => { w = Math.max(0, Math.min(1, w)); const x = m[k] + w * dx, y = m[k + 1] + w * dy, r = a.m; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (segDist(x, y, r[j], r[j + 1], r[i], r[i + 1]) <= t) return true; return false; };
+  return on(u) && ((u >= h && on(u - h)) || (u <= 1 - h && on(u + h)) || (h > 1 && on(0) && on(1)));
+}
+const tiny = e => e.k === 0 && e.closed && Math.min(e.bb[2] - e.bb[0], e.bb[3] - e.bb[1]) * view.s < 24;          // hình quá nhỏ trên màn hình: ngón tay không nhắm được nét của nó
+const isPlot = a => /^Thửa /.test(hooks.selName.map(f => f(a, areaOf(selGroup(a), g => g.p))).find(Boolean) || '');
 function onTap(px, py) {
   const at = inV(px, py), vx = ux(at[0]), vy = uy(at[1]); flash = null;
   if (mode === 'measure') { measure.push(snapPt(vx, vy)); dirty = true; showMeasure(); return; }
   for (const f of hooks.tap) if (f(vx, vy)) { dirty = true; return; }
-  const hit = pickAt(vx, vy); let e = hit.e; grown = null;
+  const hit = pickAt(vx, vy), cur = sheetKind === 'sel' ? sel : null; let e = hit.e; grown = null;          // cur: đang xem phiếu của đối tượng này, chạm lần nữa mới đổi sang chữ, nét, vùng nhỏ
   if (e && !$('hello').hidden) hello(false);          // đã biết chạm vào bản đồ: thẻ bắt đầu không che chỗ nữa
+  const more = x => x && typeof Gpmb !== 'undefined' && Gpmb.waiting && Gpmb.waiting(x), small = e && tiny(e);          // more: thửa ở đây còn đang tìm
   if (hit.region) e = areaAt(vx, vy) || e;
+  else if (small) { const a = areaAt(vx, vy); if (a && (more(a) || isPlot(a))) e = a; else if (a !== e) swap(hooks.grow, e, vx, vy, true); }
   else if (e && e.k === 0 && e.closed) swap(hooks.grow, e, vx, vy, true);          // chạm đúng nét của hình: vẫn chọn hình ấy, chỉ xem nó có phải cả thửa không
-  if (e && e.k === 1) {              // chạm trúng chữ nằm trong một thửa: chọn thửa trước, chạm lần nữa mới chọn chính dòng chữ
-    const a = areaAt(vx, vy), more = x => x && typeof Gpmb !== 'undefined' && Gpmb.waiting && Gpmb.waiting(x);          // thửa ở đây còn đang tìm: chạm thêm vẫn chờ thửa, không nhảy sang dòng chữ
-    if (a && (more(a) || more(sel) || !(a === sel || (a.traced && sel && sel.traced && inside(vx, vy, sel.m))))) e = a;
+  if (small && e && typeof Gpmb !== 'undefined') { const t = Gpmb.whole(e); if (t && t !== e) { grown = { t, e }; e = t; } }          // nhà không ghi gì, đang xem xa: ra cả thửa trước
+  const open = e && e.k === 0 && !e.closed;
+  if (open && e === cur) e = areaAt(vx, vy) || e;                    // chạm lần nữa đúng nét vẽ ấy: ra thửa ở chỗ chạm
+  else if (open || (e && e.k === 1)) {              // chạm trúng chữ, cạnh thửa hay nét nằm trong một thửa: chọn thửa trước, chạm lần nữa mới chọn chính dòng chữ, nét ấy
+    const a = areaAt(vx, vy);          // thửa ở đây còn đang tìm (more): chạm thêm vẫn chờ thửa, không nhảy sang dòng chữ
+    if (a && (!open || ((more(a) || isPlot(a)) && edgeOf(e, a, vx, vy))) && (more(a) || more(cur) || !(a === cur || (a.traced && cur && cur.traced && inside(vx, vy, cur.m))))) e = a;
   }
   if (!e) e = areaAt(vx, vy);
-  else if (e === sel && e.k === 0 && !e.closed) e = areaAt(vx, vy) || e;          // chạm lần nữa đúng nét vẽ ấy: ra thửa ở chỗ chạm
-  if (grown && e && e === grown.t && e === sel) e = grown.e;          // chạm lần nữa: chọn riêng vùng nhỏ
+  if (grown && e && e === grown.t && e === cur) e = grown.e;          // chạm lần nữa: chọn riêng vùng nhỏ
   fromSearch = false;
   if (e) { sel = e; showSel(); reveal(e, vx, vy); } else if (sheetKind === 'sel') closeSheet(); else sel = null;
   dirty = true;
@@ -9329,10 +9361,10 @@ async function makePdf(job, f) {
 let job = null;
 function pdfForm(j) {
   job = j; const r = j.rec || {};
-  const fld = (id, label, v) => '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" autocomplete="off" maxlength="160" value="' + esc(v || '') + '"></div>';
+  const fld = (id, label, v, n) => '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" autocomplete="off" maxlength="' + (n || 160) + '" value="' + esc(v || '') + '"></div>', must = (j.must || []).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('. ').slice(0, 600);
   A.openSheet(j.kind, 'Sơ đồ thửa đất', '<div class="row"><button class="btn sm" data-act="pdf-back">‹ Quay lại</button></div>' +
     '<p class="note">' + (j.labels.length ? 'Chữ ghi trong vùng: <b>' + j.labels.map(esc).join(' · ') + '</b>. ' : '') + (r.no ? 'Số thửa' + (r.sheet ? ', số tờ' : '') + (r.owner ? ', người sử dụng đất' : '') + ' điền sẵn là đọc từ bản vẽ, hãy đối chiếu với hồ sơ. ' : 'Điền các ô dưới đây theo hồ sơ. ') + 'Ô bỏ trống sẽ in dấu chấm để điền tay.</p>' +
-    '<div class="row">' + fld('pfSo', 'Thửa đất số', r.no) + fld('pfTo', 'Tờ bản đồ số', r.sheet) + '</div>' + fld('pfDc', 'Địa chỉ thửa đất') + fld('pfChu', 'Người sử dụng đất', r.owner) + fld('pfGc', 'Ghi chú') +
+    '<div class="row">' + fld('pfSo', 'Thửa đất số', r.no) + fld('pfTo', 'Tờ bản đồ số', r.sheet) + '</div>' + fld('pfDc', 'Địa chỉ thửa đất') + fld('pfChu', 'Người sử dụng đất', r.owner) + fld('pfGc', 'Ghi chú', must, 600) + (must ? '<p class="warn">Diện tích thửa này có điều cần kiểm tra lại, đã ghi sẵn vào ô Ghi chú để in lên sơ đồ. Kiểm tra xong thì sửa hoặc xóa dòng ấy.</p>' : '') +
     '<div class="row"><label class="chk"><input type="checkbox" id="pfCtx" checked> Vẽ kèm các đường và chữ lân cận</label></div>' +
     '<div class="row"><button class="btn pri" data-act="pdf-make">Tạo tệp PDF</button></div>' +
     '<p class="note">Trang A4 gồm hình thửa có số hiệu góc và kích thước cạnh, bảng kê tọa độ' + (A.D.geo || j.geo ? ', tỷ lệ và mũi tên chỉ Bắc' : ' và tỷ lệ') + '. Sơ đồ chỉ để tham khảo, đối chiếu thực địa; không thay cho trích lục, trích đo bản đồ địa chính do cơ quan có thẩm quyền cấp.</p>');
@@ -9340,9 +9372,10 @@ function pdfForm(j) {
 A.acts['pdf-sel'] = () => {
   const e = A.sel; if (!e || e.k !== 0 || !e.closed) return;
   if (e.p.length < 6) { A.toast('Vùng phải có ít nhất 3 góc.'); return; }
+  if (typeof Gpmb !== 'undefined' && Gpmb.waiting && Gpmb.waiting(e)) { A.toast('Đang tìm đúng thửa ở chỗ này. Chờ vài giây rồi bấm lại.', 4000); return; }
   if (A.unit() !== 'm' && !A.D.mp) { A.toast('Bản vẽ này không dùng đơn vị mét nên chưa lập được sơ đồ theo tỷ lệ.', 5000); return; }
   const from = typeof A.docOf === 'function' ? A.docOf(e) : null, mp = A.D.mp || 1, q = partsOf(e), at = q.at || { p: Array.from(e.p) }, inn = e.cut || (e.auto && e.cut === undefined) ? 0 : A.innerOf(e).length;
-  pdfForm({ ring: at.p, holes: at.holes || [], left: inn, rec: e.gp && e.gp.no ? { no: e.gp.no } : parcelOf(e), labels: A.textsIn(e, 8).map(t => t.txt).filter(Boolean), kind: 'sel', source: 'tệp “' + (from ? from.name : A.D.name) + '”', traced: !!e.traced,
+  pdfForm({ ring: at.p, holes: at.holes || [], left: inn, rec: e.gp && e.gp.no ? { no: e.gp.no } : parcelOf(e), labels: A.textsIn(e, 8).map(t => t.txt).filter(Boolean), kind: 'sel', source: 'tệp “' + (from ? from.name : A.D.name) + '”', traced: !!e.traced, must: e.gp || e.cut || typeof Gpmb === 'undefined' || !Gpmb.guessed ? [] : Gpmb.guessed(e).must,
     part: e.gp && e.gp.T ? 'Sơ đồ ' + partSay(e.gp) + '.' : q.l.length > 1 ? 'Đối tượng gồm ' + q.l.length + ' vùng rời, tổng diện tích ' + vn(q.l.reduce((s, o) => s + netArea(o), 0) * mp * mp, 1) + ' m²; sơ đồ này chỉ thể hiện vùng đang chọn.' : '', back: () => A.showSel() });
 };
 A.acts['sv-pdf'] = () => {
@@ -9782,7 +9815,7 @@ const onGps = g => {
   if (!g) { stopTrack(false); return; }
   if (g.lost || g.acc > 35) return;                         // tín hiệu quá kém: bỏ qua mẫu này
   if (leap(rec._leap || (rec._leap = {}), g)) return;
-  if (rec._leap.lone && rec.ll.length === 2) rec.ll.length = 0;          // chính điểm đầu mới là điểm sai: bỏ
+  if (rec._leap.lone && rec.ll.length <= 4) rec.ll.length = 0;          // chính một, hai điểm đầu mới là điểm sai: bỏ
   const n = rec.ll.length;
   if (n && metres(rec.ll[n - 2], rec.ll[n - 1], g.lon, g.lat) < Math.max(2, g.acc * 0.4)) return;
   rec.ll.push(g.lon, g.lat);
@@ -9846,12 +9879,12 @@ async function shrink(file, max) {
   if (!blob) throw new Error('ảnh');
   return blob.arrayBuffer();
 }
-// Một lần định vị nhảy xa vô lý (nhanh hơn 60 m/giây): bỏ qua, trừ khi ba lần liền đều ở chỗ mới. o.lone: chỗ cũ chỉ được một lần, tức chính lần đầu mới sai. o giữ lần nhận trước giữa các lần gọi
+// Một lần định vị nhảy xa vô lý (nhanh hơn 60 m/giây): bỏ qua, trừ khi ba lần liền đều ở chỗ mới. o.lone: chỗ cũ chỉ được một, hai lần, tức chính các lần đầu mới sai. o giữ lần nhận trước giữa các lần gọi
 function leap(o, g) {
   const near = q => q && metres(q.lon, q.lat, g.lon, g.lat) <= Math.max(100, 60 * Math.max(1, (g.time - q.time) / 1000));
   const at = { lon: g.lon, lat: g.lat, time: g.time }; o.lone = false;
   if (!o.ok || near(o.ok)) { o.n = (o.n || 0) + 1; o.ok = at; o.odd = null; return false; }
-  const c = near(o.odd) ? o.c + 1 : 1; if (c > 2) { o.lone = o.n === 1; o.n = c; o.ok = at; o.odd = null; return false; }
+  const c = near(o.odd) ? o.c + 1 : 1; if (c > 2) { o.lone = o.n < 3; o.n = c; o.ok = at; o.odd = null; return false; }
   o.odd = at; o.c = c; return true;
 }
 // Lần định vị còn mới. Khi mở máy ảnh trình duyệt thường ngừng định vị, nên chụp xong phải chờ lần định vị kế tiếp (tối đa ms), không dùng vị trí cũ.
@@ -10370,7 +10403,7 @@ function read(txt) {
   memo.set(txt, r); return r;
 }
 // Dòng chữ của bản vẽ đưa cho label(). fr: 1 là tử số (số thửa), 2 là mẫu số (diện tích) của nhãn dạng phân số; odd, alt: chỗ máy đọc nét chữ còn ngờ
-const ofText = t => ({ txt: t.txt, h: t.h, c: mid(t), fr: t.fr, odd: t.odd, alt: t.alt });
+const ofText = t => ({ txt: t.txt, h: t.h, c: mid(t), fr: t.fr, odd: t.odd, alt: t.alt, low: t.low });
 // Đọc nhãn thửa từ các chữ nằm trong thửa. texts: chuỗi, hoặc {txt, h, p, rot, al}; area: diện tích tính từ hình (m²).
 // Trả về {no, land, area, sheet, notes…}; chỗ nào không đọc chắc chắn thì để trống ('' hoặc null) và nói rõ trong notes.
 function label(texts, area) {
@@ -10380,18 +10413,20 @@ function label(texts, area) {
     const o = t !== null && typeof t === 'object' ? t : { txt: t }; if (o.txt === undefined || o.txt === null) return;
     const r = read(String(o.txt)), h = +o.h > 0 ? +o.h : 0, c = o.c || (o.p ? mid(o) : null);
     if (o.fr === 2 && /^\d+([.,]\d+)?$/.test(o.txt)) { for (const q of numsOf(String(o.txt))) ars.push({ v: q.v, d: q.d, s: o.txt, ex: true, h, c, i }); return; }
-    for (const q of r.no) nos.push({ v: q.v, ex: q.ex, fr: q.fr || o.fr === 1, odd: o.odd, alt: o.alt, sf: q.sf, wk: q.wk, h, c, i });
+    for (const q of r.no) nos.push({ v: q.v, ex: q.ex, fr: q.fr || o.fr === 1, odd: o.odd, alt: o.alt, sf: q.sf, wk: q.wk, low: o.low, is: o.is, h, c, i });
     for (const q of r.ar) ars.push({ v: q.v, d: q.d, s: q.s, ex: q.ex, h, c, i });
     for (const q of r.code) codes.push({ cs: q.cs, kn: q.kn, i });
     if (r.pair) pairs.push(r.pair);
     if (r.sheet && !sheet) sheet = r.sheet;
   });
+  // số có lẽ là số tầng nhà mà thửa còn số khác chắc hơn thì bỏ ra, không phải thửa có hai số. Số kia gần bằng diện tích và đứng sát số này thì có khi lại là diện tích ghi số nguyên: để nguyên
+  const dist = (a, b) => a.c && b.c ? Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]) : NaN; let flo = [];
+  if (nos.some(x => x.low)) { const k = x => x.low || 0, top = nos.filter(x => !near(+x.v) || x.is || !nos.some(y => k(y) > k(x) && dist(x, y) <= 3.5 * Math.max(x.h, y.h))).reduce((m, x) => Math.min(m, k(x)), 9); if (top < 9) { flo = Array.from(new Set(nos.filter(x => k(x) > top).map(x => x.v))); nos = nos.filter(x => k(x) <= top); } }
   // 1. diện tích ghi trên nhãn: số có phần lẻ (hoặc ghi rõ m², S=) gần diện tích tính được nhất
   let lab = null, far = null, lone = false, many = [], no = '';
   for (const a of ars) if (near(a.v) && (!lab || Math.abs(a.v - A) < Math.abs(lab.v - A))) lab = a;
   // 2. số thửa: ưu tiên chữ ghi rõ "thửa", rồi dạng phân số, rồi số nguyên có cỡ chữ lớn nhất
   const uniq = l => Array.from(new Set(l.map(x => x.v))), take = l => { const u = uniq(l); if (u.length === 1) no = u[0]; else many = u; return u.length > 0; };
-  const dist = (a, b) => a.c && b.c ? Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]) : NaN;
   const ofPair = () => {                     // 145/575: số thửa / diện tích, chỉ nhận khi có một vế khớp diện tích
     for (const p of pairs) { const k = near(+p[1]) ? 1 : near(+p[0]) ? 0 : -1; if (k >= 0) { no = p[1 - k]; lab = lab || { v: +p[k], d: 0 }; return true; } }
     return false;
@@ -10449,7 +10484,7 @@ function label(texts, area) {
   }
   const dim = nos.find(x => x.v === no && (x.odd || x.alt)); if (dim) notes.push(dim.alt ? 'số thửa đọc từ nét chữ có thể là ' + dim.alt + ', nhìn lại trên bản đồ' : 'cạnh số thửa còn ký tự chưa đọc được, nhìn lại trên bản đồ');
   const single = !lab && !far && !many.length && uniq(nos).length === 1;      // cả nhãn chỉ có đúng một số nguyên
-  return { no, land, area: lab ? lab.v : null, dec: lab ? lab.d : far ? far.d : 0, sheet, owner: '', far: far ? far.v : null, lone, single, many, notes, nos: uniq(nos) };
+  return { no, land, area: lab ? lab.v : null, dec: lab ? lab.d : far ? far.d : 0, sheet, owner: '', far: far ? far.v : null, lone, single, many, notes, nos: uniq(nos), flo };
 }
 
 // Thuộc tính của đối tượng GIS. Tên trường so không dấu, không phân biệt hoa thường; tệp .dbf cắt tên còn 10 ký tự.
@@ -10661,23 +10696,58 @@ const ownIn = (t, hm, near) => {
 };
 // Đánh dấu các số dưới 10 lặp lại trong vòng 150 m giữa những số thửa từ 10 trở lên: xét trên cả bản vẽ, vì lúc tìm thửa quanh một điểm chỉ thấy vài thửa ở gần
 const repeats = D => {
-  if (!D.texts || D.reps === D.texts) return; D.reps = D.texts; runs(D); const g = 150 / (D.mp || 1), low = new Map(), big = new Map(), cell = c => [Math.floor(c[0] / g), Math.floor(c[1] / g)], put = (m, k, v) => { const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };
+  if (!D.texts || D.reps === D.texts) return; D.reps = D.texts; for (const e of D.texts) e.rep = e.seq = e.low = e.lone = false; const once = runs(D), g = 150 / (D.mp || 1), low = new Map(), big = new Map(), cell = c => [Math.floor(c[0] / g), Math.floor(c[1] / g)], put = (m, k, v) => { const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };
   for (const e of D.texts) { const s = String(e.txt).trim(); if (!/^\d{1,5}$/.test(s)) continue; const c = mid(e), q = cell(c); if (+s > 9) big.set(q.join(), (big.get(q.join()) || 0) + 1); else if (+s > 0) put(low, s + '|' + q.join(), { e, c, q, s }); }
   const all = (q, f) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if (f((q[0] + i) + ',' + (q[1] + j))) return true; return false; };
-  for (const l of low.values()) for (const o of l) { let n = 0; all(o.q, k => { n += big.get(k) || 0; return n > 2; }); if (n > 2 && all(o.q, k => (low.get(o.s + '|' + k) || []).slice(0, 200).some(x => { const d = Math.hypot(x.c[0] - o.c[0], x.c[1] - o.c[1]); return d > 0.3 / 150 * g && d < g; }))) o.e.rep = true; }
+  const amid = q => { let n = 0; all(q, k => { n += big.get(k) || 0; return n > 2; }); return n > 2; };          // quanh đó có từ ba số thửa từ 10 trở lên
+  for (const l of low.values()) for (const o of l) { if (amid(o.q) && all(o.q, k => (low.get(o.s + '|' + k) || []).slice(0, 200).some(x => { const d = Math.hypot(x.c[0] - o.c[0], x.c[1] - o.c[1]); return d > 0.3 / 150 * g && d < g; }))) o.e.rep = o.e.rep || true; }
+  // low: có lẽ là số tầng nhà. Tử số của nhãn dạng phân số, số có diện tích ghi ngay bên cạnh (mà diện tích ấy không phải của một số khác to rõ hơn ở gần) thì chắc là số thửa
+  const alike = (e, ok) => { const s = String(e.txt).trim(), c = mid(e), l = []; all(cell(c), k => { for (const x of low.get(s + '|' + k) || []) if (ok(x.e) && Math.hypot(x.c[0] - c[0], x.c[1] - c[1]) < g && !l.some(y => Math.hypot(x.c[0] - y[0], x.c[1] - y[1]) <= 0.3 / 150 * g)) l.push(x.c); return l.length > 2; }); return l.length; };          // số chỗ ghi cùng số ấy trong vòng 150 m, kể cả nó, đếm tới 3
+  const doc = new Map(), at = e => { const d = D.layers[e.layer] ? D.layers[e.layer].doc : 0; let o = doc.get(d); if (!o) doc.set(d, o = { n: 0, lay: new Map(), sz: new Map(), hs: [], hm: 0 }); return o; }, size = e => Math.round(10.5 * Math.log(e.h > 0 ? e.h : 1));
+  for (const e of D.texts) if (+e.txt > 9 && /^\d{1,5}$/.test(String(e.txt).trim())) { const o = at(e); o.n++; o.lay.set(e.layer, (o.lay.get(e.layer) || 0) + 1); if (!o.sz.has(e.layer)) o.sz.set(e.layer, new Set()); o.sz.get(e.layer).add(size(e)); if (o.hs.length < 5000) o.hs.push(e.h || 0); } for (const o of doc.values()) o.hm = median(o.hs);
+  // cùng lớp, cùng cỡ chữ với các số thửa khác
+  const usual = e => { const o = at(e); return (o.lay.get(e.layer) || 0) >= 0.1 * o.n && !(o.hm > 0 && Math.abs((e.h || 0) / o.hm - 1) > 0.1); };
+  // Tờ đánh số liền mạch, mỗi số một thửa, mà số dưới 10 này ghi ở nhiều chỗ hơn: có chỗ là số tầng nhà, dù các chỗ ấy cách nhau quá 150 m
+  const twice = new Set(), seen = new Map(); if (once.size) for (const l of low.values()) for (const o of l) { const d = D.layers[o.e.layer] ? D.layers[o.e.layer].doc : 0; if (once.has(d) && o.e.fr !== 1 && usual(o.e)) put(seen, d + '|' + o.s, Object.assign(o, { d })); }
+  for (const l of seen.values()) { const m = once.get(l[0].d), p = []; for (const o of l) { if (p.length > m) break; if (!p.some(c => Math.hypot(c[0] - o.c[0], c[1] - o.c[1]) <= 0.3 / 150 * g)) p.push(o.c); } if (p.length > m) for (const o of l) if (amid(o.q)) { o.e.rep = o.e.rep || true; twice.add(o.e); } }
+  // Lớp chữ riêng chỉ ghi số dưới 10, còn các số từ 10 trở lên ghi ở lớp khác: là số tầng nhà, dù mỗi số chỉ ghi một chỗ (bản vẽ nhỏ chỉ có một hai nhà). Cả lớp đánh liền từ 1 tới 4 trở lên, mỗi số một chỗ, thì là số lô.
+  // Cùng lớp với số thửa mà cỡ chữ không giống số thửa nào (odd) thì chưa chắc: chỉ nhắc. Cùng lớp, cùng cỡ mà chỉ ghi một chỗ (lone) thì coi là số thửa, nhưng hình vẽ giống nhà của thửa bên cạnh thì cũng nhắc
+  const lays = new Map(), odd = new Set(), solo = new Set(); for (const l of low.values()) for (const o of l) put(lays, o.e.layer, o);
+  for (const [k, l] of lays) {
+    const o = at(l[0].e), n = o.lay.get(k) || 0, v = new Set(l.map(x => +x.s)); let i = 0; while (v.has(i + 1)) i++; if (o.n < 3) continue;
+    if (n < 0.1 * o.n && 3 * n <= l.length) { if (!(i > 3 && i === l.length)) for (const x of l) if (x.e.fr !== 1 && amid(x.q)) { x.e.rep = x.e.rep || 3; x.e.seq = false; } }
+    else for (const x of l) { const z = size(x.e), w = o.sz.get(k); if (!x.e.rep && !x.e.seq && x.e.fr !== 1 && amid(x.q)) (w && !w.has(z) && !w.has(z - 1) && !w.has(z + 1) ? odd : solo).add(x.e); }
+  }
+  const h = new Map(), m = 1 / (D.mp || 1), cell2 = c => Math.floor(c[0] / (8 * m)) + ',' + Math.floor(c[1] / (8 * m)), L = []; for (const e of D.texts) { e.low = (!!e.rep && !e.seq && e.fr !== 1) || odd.has(e) ? 1 : 0; if (e.low || solo.has(e)) L.push(e); } if (!L.length) return;
+  const nearL = new Set(); for (const e of L) { const c = mid(e); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) nearL.add(cell2([c[0] + 8 * m * i, c[1] + 8 * m * j])); }
+  for (const e of D.texts) { const c = mid(e), k = cell2(c); if (!nearL.has(k)) continue; const r = read(String(e.txt)), dt = e.fr === 2 || (r.ar.length > 0 && !r.no.length), no = !e.low && e.fr !== 2 && r.no.length > 0; if (dt || no) put(h, k, { c, h: e.h || 0, dt }); }
+  const by = (c, f) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if ((h.get(cell2([c[0] + 8 * m * i, c[1] + 8 * m * j])) || []).some(f)) return true; return false; }, close = (a, b) => Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]) <= 3.5 * Math.max(a.h, b.h);
+  for (const e of L) { const o = { c: mid(e), h: e.h || 0 }; if (by(o.c, a => a.dt && close(a, o) && !by(a.c, b => !b.dt && close(a, b)))) { e.low = 0; solo.delete(e); if (e.rep === 3) e.rep = false; } }
+  // Trong các chữ cùng lớp, cùng cỡ với số thửa mà số ấy chỉ có một thì nó là số thửa (seq), những chữ trùng số ở lớp khác, cỡ khác là số tầng nhà
+  const one = [];
+  for (const e of L) if (e.low && !odd.has(e)) { if (!usual(e)) e.low = 2; else { const n = alike(e, usual); if (n > 2) e.low = 2; else if (n < 2 && e.rep !== 2 && !twice.has(e)) one.push(e); } }
+  for (const e of one) { e.low = 0; e.rep = false; e.seq = true; solo.add(e); }
+  for (const e of solo) e.lone = true;
 };
+// Chữ ghi trong hình nhà: ký hiệu loại nhà kèm số tầng (b2, g1, BT 3…), "nhà 2 tầng", "2T", "Nhà", "Sân"… Không kể M1, N1, S1 (tên mốc, tên phần diện tích) và nhà văn hóa, sân bóng… (đất công, có khi chưa có số thửa)
+const HOUSE = s => /^(?:(?:nha\s*)?(?:[bgk]|bt|btct|gach|ngoi|ton|tole)[\s.-]?\d{1,2}|nha(?:\s*(?:o|tam|bep|kho|ve sinh|wc|gach|ngoi|ton|tole|mai [a-z ]{2,12}|cap\s*\d|c\s?\d|\d{1,2}\s?(?:t|tang)?(?: mai [a-z ]{2,12})?))?|\d{1,2}\s?(?:t|tang)|san(?:\s*(?:gach|be tong|bt|xi mang))?|bep|kho|wc|gara)$/.test(plain(s).toLowerCase().trim());
 const FLOOR = (no, a) => 'số ' + no + ' trong vùng ' + fx(a, 1) + ' m² bên trong được coi là số tầng nhà, không phải thửa riêng: nếu là thửa thì phải trừ ra';
 // Tờ bản đồ đánh số liền mạch từ 1: số dưới 10 xuất hiện không nhiều lần hơn các số 10–29 của cùng tệp thì là số thửa (seq), nhiều lần hơn là có lẫn số tầng nhà
+// Trả về: bản vẽ → mỗi số thửa thường ghi mấy lần
 const runs = D => {
-  const by = new Map(); for (const e of D.texts) { const s = String(e.txt).trim(); if (!/^\d{1,5}$/.test(s) || !(+s > 0)) continue; const d = D.layers[e.layer] ? D.layers[e.layer].doc : 0; let o = by.get(d); if (!o) by.set(d, o = { n: new Map(), low: [], max: 0 }); const c = (o.n.get(+s) || 0) + 1; o.n.set(+s, c); if (+s < 10) o.low.push(e); o.max = Math.max(o.max, +s); }
-  for (const o of by.values()) {
+  const by = new Map(), once = new Map(); for (const e of D.texts) { const s = String(e.txt).trim(); if (!/^\d{1,5}$/.test(s) || !(+s > 0)) continue; const d = D.layers[e.layer] ? D.layers[e.layer].doc : 0; let o = by.get(d); if (!o) by.set(d, o = { n: new Map(), low: [], max: 0 }); const c = (o.n.get(+s) || 0) + 1; o.n.set(+s, c); if (+s < 10) o.low.push(e); o.max = Math.max(o.max, +s); }
+  for (const [d, o] of by) {
     // các số khác đều từ 40 trở lên (bản trích, tờ đánh số tiếp): số dưới 10 là số tầng nhà
-    let big = 0, least = Infinity; for (const [v, c] of o.n) if (v > 9) { big += c; least = Math.min(least, v); } if (big >= 3 && least >= 40) { for (const e of o.low) e.rep = true; continue; }
+    let big = 0, least = Infinity; for (const [v, c] of o.n) if (v > 9) { big += c; least = Math.min(least, v); } if (big >= 3 && least >= 40) { for (const e of o.low) e.rep = 2; continue; }
     const l = [], top = Math.min(29, o.max); for (let i = 10; i <= top; i++) if (o.n.get(i)) l.push(o.n.get(i)); if (l.length < 8 || l.length < 0.8 * (top - 9)) continue;
-    let k = 0; for (let i = 1; i < 10; i++) if (o.n.get(i)) k++; if (k < 7) continue; l.sort((a, b) => a - b); const m = l[l.length >> 1]; for (const e of o.low) if (o.n.get(+String(e.txt).trim()) <= m) e.seq = true;
+    let k = 0; for (let i = 1; i < 10; i++) if (o.n.get(i)) k++; if (k < 7) continue; l.sort((a, b) => a - b); const m = l[l.length >> 1]; once.set(d, m); for (const e of o.low) if (o.n.get(+String(e.txt).trim()) <= m) e.seq = true;
   }
+  return once;
 };
 const PLOT = (no, a, inn) => 'số ' + no + (inn ? ' trong vùng ' + fx(a, 1) + ' m² bên trong được coi là một thửa riêng và đã trừ ra: nếu là số tầng nhà thì không trừ, kiểm tra lại' : ' của vùng này nằm lọt trong thửa khác được coi là số thửa: nếu là số tầng nhà thì đây không phải thửa riêng, kiểm tra lại');
+const FLOOR1 = no => 'số ' + no + ' ghi trong thửa này được coi là số tầng nhà, không phải số của một thửa khác: kiểm tra lại';
+const ALONE = no => 'số ' + no + ' của vùng này được coi là số thửa: nếu là số tầng nhà thì đây không phải một thửa riêng, kiểm tra lại';
+const YARD = a => 'phần ' + fx(a, 1) + ' m² không có số thửa ở phía bên kia nhà đã tính vào thửa này, kiểm tra lại';
 const INNER = a => 'số thửa ghi trong vùng nhỏ hơn (' + fx(a, 1) + ' m²) nằm lọt bên trong';
 // Nét rời e có thuộc mạng cạnh thửa chung quanh không: nó, hoặc một nét trong chuỗi nét nối đuôi với nó, có đầu dừng ở giữa một nét rời khác, gặp từ hai nét rời trở lên, dừng ở cạnh một vùng khép kín, hay có nét rời khác dừng ở giữa nó.
 // Ranh dự án, mương, đường điện vẽ thêm thì cả chuỗi chỉ nối với nhau, hai đầu để trống, các nét khác thì chạy cắt qua. near(b): các đoạn { e, a, b } chạm khung b; l: dung sai; memo: nét → kết quả;
@@ -10747,7 +10817,7 @@ function* survey(src, bound, opt) {
   let V = wide(pad), F = reg.filter(f => meets(f.bb, V, 0)), tx = [];
   yield { t: 'Đang đọc nhãn thửa', i: 0, n: 1 };
   // 2. chữ ở gần ranh, gắn vào vùng nhỏ nhất của từng lớp chứa tâm chữ
-  const word = (e, c) => { const r = read(String(e.txt)), num = e.fr !== 2 && (r.no.length > 0 || !!r.pair); return { txt: e.txt, h: e.h, c, fr: e.fr, odd: e.odd, alt: e.alt, rep: e.rep, seq: e.seq, num, dt: e.fr === 2 || r.ar.length > 0, bb: [c[0], c[1], c[0], c[1]], inB: num && within(c[0], c[1], bR), e }; };
+  const word = (e, c) => { const r = read(String(e.txt)), num = e.fr !== 2 && (r.no.length > 0 || !!r.pair); return { txt: e.txt, h: e.h, c, fr: e.fr, odd: e.odd, alt: e.alt, rep: e.rep, seq: e.seq, num, low: num && e.low ? e.low : 0, lone: num && !!e.lone, hs: !num && e.fr !== 2 && HOUSE(e.txt), dt: e.fr === 2 || r.ar.length > 0, bb: [c[0], c[1], c[0], c[1]], inB: num && within(c[0], c[1], bR), e }; };
   const isTx = e => e.k === 1 && e.txt !== undefined && e.txt !== null && e.txt !== '', out = (c, b) => c[0] < b[0] || c[0] > b[2] || c[1] < b[1] || c[1] > b[3];
   for (let i = 0; i < ents.length; i++) {
     const e = ents[i]; if (!isTx(e)) continue; const c = mid(e); if (out(c, V)) continue; const t = word(e, c);
@@ -10783,15 +10853,16 @@ function* survey(src, bound, opt) {
   let mode = want, N = null, size = 40, far = 0; const kept = [], apart = new Set(), stray = new Map(), hue = new Map(), loop = new Map(), doubt = [], spots = [], maybe = new Set(), alien = [];       // loop: nét rời → số lớp riêng của nhóm nét lạ; maybe: nét trong loop mà chưa chắc là nét lạ; doubt, spots: đoạn nét, chỗ hai nét cắt nhau chưa rõ nét nào là cạnh thửa; hue: lớp → kiểu nét → số lớp riêng; stray: các vùng khép kín bị nét thửa cùng lớp chạy xuyên qua, kèm số lớp riêng của nó; alien: vùng như vậy mà chứa đúng một số thửa
   if (want === 'auto' || want === 'trace') yield* strays();
   // 3. chọn lớp có nhiều vùng khép kín chứa số thửa nhất; chữ trong ranh phần lớn không nằm trong vùng nào thì dò từ các đoạn ranh rời
-  const st = new Map(), inB = tx.filter(t => t.inB);
-  for (const f of F) { let s = st.get(f.layer); if (!s) st.set(f.layer, s = { id: f.layer, name: L[f.layer] ? L[f.layer].name : '—', n: 0, no: 0, hit: 0, attr: false, cov: 0 }); if (f.twin && !(f.rec.attr && f.rec.no)) continue; s.n++; if (meets(f.bb, bB, 0)) s.hit++; if (f.rec.no && f.rec.far === null) { s.no++; if (f.rec.attr) s.attr = true; } }
+  const st = new Map(), inB = real(tx.filter(t => t.inB));
+  for (const f of F) { let s = st.get(f.layer); if (!s) st.set(f.layer, s = { id: f.layer, name: L[f.layer] ? L[f.layer].name : '—', n: 0, no: 0, lo: 0, hit: 0, attr: false, cov: 0 }); if (f.twin && !(f.rec.attr && f.rec.no)) continue; s.n++; if (meets(f.bb, bB, 0)) s.hit++; if (f.rec.no && f.rec.far === null) { if (floored(f)) s.lo++; else s.no++; if (f.rec.attr) s.attr = true; } }
+  const plainMap = !Array.from(st.values()).some(s => s.no); if (plainMap) for (const s of st.values()) s.no = s.lo;          // quanh ranh chỉ có số dưới 10: đành coi là số thửa
   for (const t of inB) for (const [k, f] of t.own) if (named(f) && (!f.twin || (f.rec.no && st.get(k).no))) st.get(k).cov++;       // vùng trùng ranh thu hồi vẫn là một thửa khi nó chỉ có một số và lớp của nó còn các thửa có số khác
   const rank = Array.from(st.values()).sort((a, b) => b.no - a.no || b.no / (b.n || 1) - a.no / (a.n || 1) || b.hit - a.hit);
   const one = f => !!f && !f.twin && f.rec.no !== '' && f.rec.far === null;
   // số thửa ghi đè lên hình nhà thì lớp nhà cũng "có số thửa": cùng một số mà lớp kia có vùng bao ngoài lớn hơn thì lớp kia mới là ranh thửa
   for (let again = 0; again < 4 && rank.length > 1 && rank[0].no && !rank[0].attr; again++) {
     const c = new Map(); let n = 0;
-    for (const t of tx) { const f = t.num ? t.own.get(rank[0].id) : null; if (!one(f)) continue; n++; for (const [k, g] of t.own) if (g !== f && one(g) && g.rec.no === f.rec.no && g.a > 1.05 * f.a) c.set(k, (c.get(k) || 0) + 1); }
+    for (const t of tx) { const f = t.num && (plainMap || !t.low) ? t.own.get(rank[0].id) : null; if (!one(f)) continue; n++; for (const [k, g] of t.own) if (g !== f && one(g) && g.rec.no === f.rec.no && g.a > 1.05 * f.a) c.set(k, (c.get(k) || 0) + 1); }
     const top = Array.from(c).sort((a, b) => b[1] - a[1])[0]; if (!top || top[1] < 0.5 * n) break;
     const s = st.get(top[0]); rank.splice(rank.indexOf(s), 1); rank.unshift(s);
   }
@@ -10810,7 +10881,7 @@ function* survey(src, bound, opt) {
   for (let i = 0; i < kept.length; i++) {
     if (i % 100 === 99) yield { t: 'Đang tính diện tích từng thửa', i, n: kept.length };
     const f = kept[i]; if (!meets(f.bb, bB, 0)) continue;
-    const s = cut(f.rings, H); if (s.none) continue;
+    const s = cut(f.rings, H); if (s.none) continue; yield* sift(f); floors(f);
     const q = f.rec, notes = q.notes.concat(f.add || []); if (s.odd) notes.push('ranh thửa tự cắt, kiểm tra diện tích');
     res.rows.push(Object.assign(s, { no: q.no, land: q.land, sheet: q.sheet, owner: q.owner, notes, info: f.inf || [], rings: f.rings, bb: f.bb, a: f.a, f, tr: !!f.tr, whole: f.tr || !!f.sub }));
   }
@@ -10837,6 +10908,31 @@ function* survey(src, bound, opt) {
   // phần còn lại tính trên các số đã làm tròn để người đọc cộng trừ trên bảng thấy khớp
   res.rest = bA - sum + res.lap > MIN ? Math.max(0, rnd(rnd(bA, 1) - res.tot.I + rnd(res.lap, 1), 1)) : 0;
   return res;
+
+  // Trong thửa chỉ toàn số dưới 10 có lẽ là số tầng nhà: số nằm trong một vùng nhỏ hơn (hình nhà) là số tầng, còn đúng một số ở ngoài các hình ấy thì đó là số thửa
+  function* sift(f) {
+    const l = f.tx.filter(t => t.num); if (f.rec.attr || (f.e && (f.e.attrs || f.e.name)) || fit(f.rec, f.a) || l.length < 2 || l.length > 12 || l.some(t => !t.low) || new Set(l.map(t => String(t.txt).trim())).size < 2) return;
+    // 0: không nằm trong vùng nào nhỏ hơn; 1: trong phần đất lõm vào, như sân có nhà dựa vào cạnh thửa; 2: không rõ; 3: trong một phần lồi như hình nhà; 4: trong một hình khép kín của lớp khác
+    yield* net(); const at = t => { for (const g of t.own ? t.own.values() : []) if (g !== f && g.a < 0.9 * f.a && covers(f.bb, g.bb, 0.05)) return 4; const g = N.T1 ? N.T1(t.c[0], t.c[1], size, 260) : null; if (!g || g.a >= 0.9 * f.a || !covers(f.bb, g.bb, 0.05)) return 0; const b = bulge(g.rings[0].p, g.a); return b < 0.9 ? 1 : b > 0.95 ? 3 : 2; };
+    const w = l.map(at), least = Math.min(...w), out = l.filter((t, i) => w[i] === least), over = least ? least > 1 ? 4 : 3 : 1;
+    if (out.length === l.length || w.some(v => v !== least && v < over) || new Set(out.map(t => String(t.txt).trim())).size !== 1) return;
+    const q = label(f.tx.filter(t => !t.num || out.includes(t)), f.a); if (q.no !== '') f.rec = q;
+  }
+
+  // Lời nhắc về các số dưới 10: số nào bị bỏ ra vì coi là số tầng nhà, số nào đành coi là số thửa. Diện tích ghi trên nhãn đã khớp hẳn thì không còn gì phải nhắc
+  function floors(f) {
+    f.add = f.add || []; f.inf = f.inf || []; if (f.rec.no === '' || f.rec.attr || fit(f.rec, f.a0 || f.a) === 2) return; const all = f.add.concat(f.inf), txt = t => String(t.txt).trim();
+    if (f.tx.some(t => t.low && txt(t) === f.rec.no) && !f.tx.some(t => t.num && !t.low && txt(t) === f.rec.no) && !all.some(s => /được coi là số thửa/.test(s))) f.add.push(ALONE(f.rec.no));
+    const l = f.tx.filter(t => t.low && txt(t) !== f.rec.no);
+    for (const v of new Set(l.map(txt))) {
+      const q = l.filter(t => txt(t) === v), have = all.filter(s => s.startsWith('số ' + v + ' trong vùng')).length;
+      for (const t of q.slice(have, have + 3)) {
+        let a = Infinity; for (const g of t.own ? t.own.values() : []) if (g !== f && g.a < 0.98 * f.a) a = Math.min(a, g.a);
+        if (a === Infinity && N && N.T1) { const g = N.T1(t.c[0], t.c[1], size, 260); if (g && g.a < 0.98 * f.a) a = g.a; }
+        const s = a < Infinity ? FLOOR(v, a) : FLOOR1(v); if (!f.inf.includes(s)) f.inf.push(s);
+      }
+    }
+  }
 
   // ----- các vùng khép kín của một lớp hoặc của mọi lớp -----
   function* regions(S) {
@@ -11369,7 +11465,11 @@ function* survey(src, bound, opt) {
     const k = Array.from(new Set(F.filter(g => g.twin && same(g, f, 0.995)).map(g => g.layer))), nm = k.map(i => plain(L[i] ? L[i].name : '').toLowerCase().replace(/[^a-z0-9]+/g, ' ')).filter(s => !/thu ?hoi|gpmb|gioi|du ?an|quy ?hoach|^qh|hanh ?lang|moc|hatch|to ?mau/.test(s));
     return f.self = k.length > 1 ? nm.length > 0 : nm.some(s => /thua|parcel|dia ?chinh/.test(s));
   }
-  function numsIn(l) { return new Set(l.filter(t => t.num).map(t => String(t.txt).trim())).size; }
+  // các số thửa trong l; đã có số thửa khác thì không kể số có lẽ là số tầng nhà
+  function real(l) { const n = l.filter(t => t.num), k = n.reduce((m, t) => Math.min(m, t.low || 0), 9); return n.filter(t => (t.low || 0) === k); }
+  function count(l) { return new Set(l.map(t => String(t.txt).trim())).size; }
+  function numsIn(l) { return count(real(l)); }
+  function floored(f) { return f.tx.some(t => t.low) && !f.tx.some(t => t.num && !t.low) && !f.rec.attr; }          // vùng chỉ ghi số có lẽ là số tầng nhà
   function good(f) { return f && f.rec.no && f.rec.far === null; }
   function sure(f) { return f && f.rec.no && f.rec.area !== null; }
   function exact(f) { return sure(f) && Math.abs(f.rec.area - f.a) <= 0.06; }        // khớp tới số lẻ của nhãn: chắc chắn đúng vùng
@@ -11380,14 +11480,14 @@ function* survey(src, bound, opt) {
   }
   // vùng dò được có các vòng khép kín rời bên trong: vòng có số thửa khác, hoặc trừ đi thì mới khớp diện tích ghi, là đất của thửa khác nên trừ ra; còn lại coi là nhà, ao trong thửa
   function carve(f, by, lim) {
-    if (!f || (sure(f) && (fit(f.rec, f.a) || numsIn(f.tx) < 2))) return f;
-    const ns = f.tx.filter(t => t.num), many = numsIn(ns) > 1, lab0 = f.rec.far, near0 = sure(f) ? Math.abs(f.rec.area - f.a) : null; let H = f.inn || [];          // near0: diện tích ghi gần đúng cả vùng: chỉ trừ khi trừ rồi còn đúng hơn
+    if (!f || (sure(f) && (fit(f.rec, f.a) || count(f.tx.filter(t => t.num)) < 2))) return f;
+    const ns = f.tx.filter(t => t.num), many = count(ns) > 1, lab0 = f.rec.far, near0 = sure(f) ? Math.abs(f.rec.area - f.a) : null; let H = f.inn || [];          // near0: diện tích ghi gần đúng cả vùng: chỉ trừ khi trừ rồi còn đúng hơn
     if (!H.length && many && ns.length <= 40) { H = []; for (const t of ns) if (!H.some(g => inF(g, t))) { const g = by(t.c[0], t.c[1], size, lim); if (g && g.a < 0.98 * f.a && covers(f.bb, g.bb, 0.02)) H.push(sharpen(g)); } }
     if (!H.length || H.length > 200) return f;
     const free = ns.filter(t => !H.some(g => inF(g, t))), hm = free.reduce((m, t) => Math.max(m, t.h || 0), 0), sum = H.reduce((s, g) => s + g.a, 0);
     let near = null; const around = () => near || (near = N.tq([f.bb[0] - 150, f.bb[1] - 150, f.bb[2] + 150, f.bb[3] + 150]).filter(t => t.num));
     // số tầng ghi trong nhà, chữ to bằng số thửa: bỏ ra để đọc được số thửa
-    const flo = many && free.length ? ns.filter(t => t.rep && !free.includes(t) && !N.buddy.has(t) && !ownIn(t, hm, around())) : [];
+    const flo = many && free.length ? ns.filter(t => (t.rep || +t.txt < 10) && !free.includes(t) && !N.buddy.has(t) && !ownIn(t, hm, around())) : [];
     if (flo.length && free.length < ns.length) { f.flo = (f.flo || []).concat(flo); f.tx = f.tx.filter(t => !flo.includes(t)); f.rec = label(f.tx, f.a); }
     let sub = many && free.length ? H.filter(g => ns.some(t => inF(g, t) && (N.buddy.has(t) || ownIn(t, hm, around())))) : [];
     if (near0 !== null && !(sub.length && Math.abs(f.rec.area - f.a + sub.reduce((s, g) => s + g.a, 0)) < near0)) return f;
@@ -11431,9 +11531,9 @@ function* survey(src, bound, opt) {
     return { need: ks.filter(q => need.has(q)), cut };
   }
   // vùng khép kín dò bằng by (nét của một lớp), quanh số thửa của f, và chỉ chứa đúng số thửa đó
-  function solo(by, f) { const t = f.tx.find(q => q.num); if (!t) return null; const g = probe(by, t.c[0], t.c[1], 260); return g && g.rec.no === f.rec.no && numsIn(g.tx) === 1 ? g : null; }
+  function solo(by, f) { const t = real(f.tx)[0]; if (!t) return null; const g = probe(by, t.c[0], t.c[1], 260); return g && g.rec.no === f.rec.no && numsIn(g.tx) === 1 ? g : null; }
   // tối đa 24 số thửa trong ranh và gần ranh nhất, để xem lớp nào là ranh thửa
-  function closest() { const gap = t => Math.hypot(Math.max(0, bB[0] - t.c[0], t.c[0] - bB[2]), Math.max(0, bB[1] - t.c[1], t.c[1] - bB[3])); return some(tx.filter(t => t.num).sort((a, b) => b.inB - a.inB || gap(a) - gap(b)).slice(0, 48), 24); }
+  function closest() { const gap = t => Math.hypot(Math.max(0, bB[0] - t.c[0], t.c[0] - bB[2]), Math.max(0, bB[1] - t.c[1], t.c[1] - bB[3])); return some(real(tx).sort((a, b) => b.inB - a.inB || gap(a) - gap(b)).slice(0, 48), 24); }
   function* cutters() { return N.cut || (N.cut = (yield* peel(N.lays, closest(), N.these)).cut); }
   function some(l, n) { return l.length <= n ? l : l.filter((_, i) => Math.floor(i * n / l.length) !== Math.floor((i - 1) * n / l.length)); }
 
@@ -11450,7 +11550,7 @@ function* survey(src, bound, opt) {
     }
     if (top && top.k === mode) split(mode); return top;
   }
-  function plainNo(f) { return f.rec.no && f.rec.area === null && !f.rec.attr && f.tx.some(t => t.num); }        // có số thửa, không có diện tích ghi để đối chiếu
+  function plainNo(f) { return f.rec.no && f.rec.area === null && !f.rec.attr && f.tx.some(t => t.num) && (plainMap || !floored(f)); }        // có số thửa, không có diện tích ghi để đối chiếu
   // tối đa 12 vùng: các vùng chạm ranh trước, rồi tới các vùng ở gần
   function some3(C) { const mx = (bB[0] + bB[2]) / 2, my = (bB[1] + bB[3]) / 2, far = f => (meets(f.bb, bB, 0) ? 0 : 1e9) + Math.hypot((f.bb[0] + f.bb[2]) / 2 - mx, (f.bb[1] + f.bb[3]) / 2 - my); return C.slice().sort((a, b) => far(a) - far(b)).slice(0, 12); }
   // Bao nhiêu vùng trong S (của lớp k) nằm lọt trong một vùng lớn hơn dò bằng by, cũng chỉ chứa đúng số thửa ấy.
@@ -11459,7 +11559,7 @@ function* survey(src, bound, opt) {
     let n = 0, sum = 0; const wide = (g, f) => g && g.a > 1.05 * f.a && covers(g.bb, f.bb, 0.05);
     for (let i = 0; i < S.length; i++) { if (i % 8 === 7) yield { t: 'Đang đối chiếu các lớp', i, n: S.length }; const g = solo(by, S[i]); if (wide(g, S[i])) { n++; if (sure(g) && !fit(S[i].rec, S[i].a)) sum++; } }
     if (S.length > 2 || !n || sum === n) return n;
-    const mx = (bB[0] + bB[2]) / 2, my = (bB[1] + bB[3]) / 2, far = t => Math.hypot(t.c[0] - mx, t.c[1] - my), l = tx.filter(t => t.num && !t.own.has(k)).sort((a, b) => far(a) - far(b)).slice(0, 8); let m = 0;
+    const mx = (bB[0] + bB[2]) / 2, my = (bB[1] + bB[3]) / 2, far = t => Math.hypot(t.c[0] - mx, t.c[1] - my), l = real(tx).filter(t => !t.own.has(k)).sort((a, b) => far(a) - far(b)).slice(0, 8); let m = 0;
     for (const t of l) { const g = probe(by, t.c[0], t.c[1], 260); if (g && good(g) && numsIn(g.tx) === 1) m++; } return m >= 2 ? n : 0;
   }
   function lines0(k) { return ents.some(e => e.k === 0 && e.layer === k && !e.closed && e.p.length >= 4 && on(e)); }           // lớp k có nét rời không
@@ -11498,15 +11598,16 @@ function* survey(src, bound, opt) {
     const dress = f => { f.inf = f.sub ? ['đã trừ ' + f.sub.length + ' vùng thuộc thửa khác nằm lọt bên trong'] : f.big ? [f.big] : []; if (f.skip) f.inf.push(...f.skip); f.add = f.shut && !ownRing(f) ? [SHUT] : []; if (f.plot) for (const [t, a] of f.plot) { f.add.push(PLOT(String(t.txt).trim(), a, true)); t.plot = true; } f.layer = -1; };
     const accept = f => {
       if (!free(f)) return false;
-      sharpen(f); for (const t of f.tx.concat(f.flo || [])) used.add(t); dress(f); got.push(f);
+      sharpen(f); for (const t of f.tx.concat(f.flo || [])) used.add(t); if (numsIn(f.tx) === 1) for (const t of real(f.tx)) t.is = true; dress(f); got.push(f);          // is: đã là số của một thửa dò được, dù có khi trùng với diện tích của cả thửa
       sizes.push(0.7 * Math.max(f.bb[2] - f.bb[0], f.bb[3] - f.bb[1])); if (sizes.length % 8 === 1) size = Math.max(10, Math.min(200, sizes.slice(-40).sort((a, b) => a - b)[Math.floor(Math.min(40, sizes.length) * 0.6)]));
       return true;
     };
     for (const o of better) accept(o[1]);
-    seeds.sort((a, b) => (a.rep ? 1 : 0) - (b.rep ? 1 : 0) || (b.inB - a.inB));          // số có thể là số tầng nhà thì dò sau cùng, thửa bao quanh nhận trước
+    seeds.sort((a, b) => (a.rep ? 1 : 0) - (b.rep ? 1 : 0) || (b.inB - a.inB));
+    const lows = [], later = [], hit = tx.some(t => t.num && !t.low) || got.some(f => f.rec.no);          // lows: các số có lẽ là số tầng nhà, để tới khi đã biết hết các thửa mới xét; later: vùng chỉ ghi số như vậy gặp khi đi dọc ranh
     for (let i = 0; i < seeds.length; i++) {
       const t = seeds[i]; yield { t: 'Đang dò ranh từng thửa', i, n: seeds.length };
-      if (used.has(t)) continue;
+      if (used.has(t)) continue; if (t.low && hit) { lows.push(t); continue; }
       const f = look(t.c[0], t.c[1], t);
       if (!f || !accept(f)) { if (t.inB) miss.push(t); }
     }
@@ -11533,20 +11634,30 @@ function* survey(src, bound, opt) {
         const x = pts[i][0], y = pts[i][1]; if (idx([x, y, x, y]).some(f => within(x, y, f.rings)) || fresh.some(f => within(x, y, f.rings))) continue;
         let f = look(x, y, null); if (!f) { fails = tr.cost - c1; continue; }
         // mảnh không có số: có thể do nét của lớp khác cắt rời khỏi phần có số của thửa, dò lại chỉ bằng nét của lớp ranh thửa
-        if (main !== null && !f.tx.some(t => t.num)) { const g = probe(only(main), x, y, 260); if (g && g.a > f.a && numsIn(g.tx) === 1) { const h = probe(T1, ...g.tx.find(t => t.num).c, 260); f = h && h.rec.no === g.rec.no ? h : g; } }
-        if (f.tx.some(t => t.num) && !f.tx.some(t => used.has(t)) && accept(f)) f.side = true; else if (!f.tx.some(t => t.num) && idle.length < 400) idle.push(f);
+        if (main !== null && !f.tx.some(t => t.num && !(t.low && hit))) { const g = probe(only(main), x, y, 260); if (g && g.a > f.a && numsIn(g.tx) === 1) { const h = probe(T1, ...real(g.tx)[0].c, 260); f = h && h.rec.no === g.rec.no ? h : g; } }
+        if (hit && floored(f)) later.push(f); else if (f.tx.some(t => t.num) && !f.tx.some(t => used.has(t)) && accept(f)) f.side = true; else if (!f.tx.some(t => t.num) && idle.length < 400) idle.push(f);
         fresh.push(f); if (fresh.length > 60) { idx = index(got.concat(fresh)); fresh = []; }
       }
     }
     if (main === null) yield* pickMain();
-    yield* check();
+    let mass = false; yield* check();
+    // các số có lẽ là số tầng nhà mà chưa nằm trong thửa nào đã nhận: đành coi là số thửa, có lời nhắc
+    if (lows.length + later.length) {
+      const q = index(got.slice()), inn = (x, y) => q([x, y, x, y]).some(f => within(x, y, f.rings)) || got.slice(n0).some(f => within(x, y, f.rings)), n0 = got.length;
+      for (let i = 0; i < lows.length; i++) {
+        const t = lows[i]; yield { t: 'Đang dò ranh từng thửa', i, n: lows.length }; if (used.has(t) || inn(t.c[0], t.c[1])) continue;
+        const f = look(t.c[0], t.c[1], t); if (!f || !accept(f)) { if (t.inB) miss.push(t); }
+      }
+      for (const f of later) if (!inn(f.at[0], f.at[1]) && !f.tx.some(t => used.has(t))) accept(f);
+      if (got.length > n0) yield* check(got.slice(n0));
+    }
     // đường ranh vẽ lẫn trong lớp ranh thửa có thể cắt rời một thửa: hai cạnh bên của thửa đi thẳng tiếp sang bên kia ranh, mà bên đó không có số
     for (let i = 0; i < got.length; i++) {
       if (i % 20 === 19) yield { t: 'Đang kiểm tra thửa bị ranh cắt', i, n: got.length };
       const f = got[i], o = beyond(f, onLoose, (x, y) => f.by(x, y, size, 260)); if (!o) continue;
       if (!tq(o.bb).some(t => t.num && inF(o, t))) f.add.push(SPLIT(o.a));
     }
-    for (const [q, t, plain] of N.tell) { const n = q.tx.find(k => k.num), f = got.find(g => g.tx.includes(n)), l = f && (plain ? f.inf : f.add); if (f && !exact(f) && !l.includes(t)) l.push(t); }
+    for (const [q, t, plain] of N.tell) { const n = real(q.tx)[0], f = got.find(g => g.tx.includes(n)), l = f && (plain ? f.inf : f.add); if (f && !exact(f) && !l.includes(t)) l.push(t); }
     // cạnh thửa chỉ có mỗi nét của đường ranh thu hồi: vài chỗ thì nhắc ở từng thửa, cả vòng đều vậy (hình bao khu đất, bản trích chỉ vẽ phần trong ranh) thì nhắc chung một câu
     const lone = new Set(); for (const c of N.edge) { const f = got.find(g => [1, -1].some(k => { const x = c.x + 0.03 * k * c.nx, y = c.y + 0.03 * k * c.ny; return meets(g.bb, [x, y, x, y], 0) && within(x, y, g.rings); })); if (!f || exact(f) || ownRing(f)) continue; if (!c.few) lone.add(f); else if (!f.add.includes(SHUT)) f.add.push(SHUT); }
     res.edge = lone.size;
@@ -11558,19 +11669,19 @@ function* survey(src, bound, opt) {
       if (main !== null || lays.length < 2) return;
       const all = withNo(), S = some(all.filter(f => !sure(f)), 40).concat(some(all.filter(sure), 20)), sc = [];
       if (S.length < 12) {               // trong ranh có ít thửa: xem thêm các thửa ở quanh ranh, chỉ để biết lớp nào là ranh thửa
-        const mx = (bB[0] + bB[2]) / 2, my = (bB[1] + bB[3]) / 2, o = tx.filter(t => t.num && !t.inB && !used.has(t)).sort((a, b) => Math.hypot(a.c[0] - mx, a.c[1] - my) - Math.hypot(b.c[0] - mx, b.c[1] - my)).slice(0, 20);
+        const mx = (bB[0] + bB[2]) / 2, my = (bB[1] + bB[3]) / 2, o = real(tx).filter(t => !t.inB && !used.has(t)).sort((a, b) => Math.hypot(a.c[0] - mx, a.c[1] - my) - Math.hypot(b.c[0] - mx, b.c[1] - my)).slice(0, 20);
         for (let i = 0; i < o.length; i++) { if (i % 4 === 3) yield { t: 'Đang đối chiếu các lớp', i, n: o.length }; const f = probe(T1, o[i].c[0], o[i].c[1], 260); if (good(f) && numsIn(f.tx) === 1) S.push(f); }
       }
       if (!S.length) return;
       for (const k of lays) { const g = []; for (let i = 0; i < S.length; i++) { if (i % 8 === 7) yield { t: 'Đang đối chiếu các lớp', i, n: S.length }; const o = solo(only(k), S[i]); g.push(o && (!sure(S[i]) || Math.abs(o.a - S[i].a) <= 0.02 * S[i].a) ? o : null); } sc.push({ k, g, n: g.filter(Boolean).length }); }
-      const l = (yield* peel(lays, some(S, 24).map(f => f.tx.find(t => t.num)), N.these)).need; if (l.length > 1) { const by = N.these(new Set(l)), g = S.map(f => solo(by, f)).map((o, i) => o && (!sure(S[i]) || Math.abs(o.a - S[i].a) <= 0.02 * S[i].a) ? o : null); sc.push({ k: l[0], l, g, n: g.filter(Boolean).length }); }
+      const l = (yield* peel(lays, some(S, 24).map(f => real(f.tx)[0]), N.these)).need; if (l.length > 1) { const by = N.these(new Set(l)), g = S.map(f => solo(by, f)).map((o, i) => o && (!sure(S[i]) || Math.abs(o.a - S[i].a) <= 0.02 * S[i].a) ? o : null); sc.push({ k: l[0], l, g, n: g.filter(Boolean).length }); }
       sc.sort((a, b) => b.n - a.n || (a.l ? 1 : 0) - (b.l ? 1 : 0)); let m = sc[0];
       for (const s of sc) if (s !== m && s.n >= 0.4 * m.n) { let c = 0, o = 0; s.g.forEach((g, i) => { if (g && m.g[i]) { c++; if (g.a > 1.05 * m.g[i].a) o++; } }); if (c && o >= 0.6 * c) m = s; }
       if (m.n && m.n >= 0.3 * S.length) { main = m.k; firm = m.n >= 0.6 * S.length && m.n >= 5; if (m.l) { team = m.l; N.join(team); } }
     }
     // Vùng vừa dò có thể nhỏ hơn thửa: số ghi đè lên hình nhà, hoặc nét của lớp khác (ranh dự án, tim đường, đường dây…) cắt ngang thửa
-    function* check() {
-      const all = withNo(), todo = main === null ? all.filter(f => !exact(f)) : all, num = f => f.tx.find(t => t.num); if (!todo.length) return;
+    function* check(few0) {          // few0: chỉ xét các vùng này
+      const all = withNo(), todo = (few0 ? few0.filter(f => all.includes(f)) : all).filter(f => main !== null || !exact(f)), num = f => real(f.tx)[0]; if (!todo.length) return;
       const cutUp = e => { const p = e.p, n = p.length, l = []; for (let i = 0; i + 3 < n || (e.closed && i + 1 < n); i += 2) { const j = (i + 2) % n; l.push({ bb: boxP([p[i], p[i + 1], p[j], p[j + 1]]), l: keep.has(e) && main !== null ? main : lid(e), e, s: [p[i], p[i + 1], p[j], p[j + 1]] }); } return l; };
       const segs = () => index([].concat.apply([], part.map(cutUp))), sq = lays.length < 2 ? null : segs(); let sq1 = sq;
       const hits = (x, y, d) => { const b = [x - d, y - d, x + d, y + d], l = (sq1 || (sq1 = segs()))(b); if (!covers(V, b, 0)) for (const o of more(b)) if (inPart(o.e)) l.push.apply(l, o.sg || (o.sg = cutUp(o.e))); return l.filter(o => segDist(x, y, o.s[0], o.s[1], o.s[2], o.s[3]) <= d); }, laysAt = (x, y) => new Set(hits(x, y, 0.03).map(o => o.l));
@@ -11593,7 +11704,7 @@ function* survey(src, bound, opt) {
         for (let s = 0; s < n; s++) if (cut[s] && !cut[(s + n - 1) % n]) { let e = s; while (cut[(e + 1) % n]) e++; if (!goes(s, X(s), Y(s)) || !goes(e, X(e + 1), Y(e + 1))) return false; any = true; }
         return any;
       };
-      const swap = (f, g, why, ok) => { const t = why(f.a); delete f.sub; delete f.big; delete f.skip; delete f.plot; delete f.shut; Object.assign(f, g); dress(f); if (exact(f)) return; if (ok) f.inf.unshift(t); else f.add.push(t + ', đã lấy vùng bao quanh, kiểm tra lại'); };
+      const swap = (f, g, why, ok) => { const t = why ? why(f.a) : ''; delete f.sub; delete f.big; delete f.skip; delete f.plot; delete f.shut; Object.assign(f, g); dress(f); if (exact(f) || !t) return; if (ok) f.inf.unshift(t); else f.add.push(t + ', đã lấy vùng bao quanh, kiểm tra lại'); };
       // chưa rõ số thửa thuộc phần nào mà phần có số lại nằm ngoài ranh: phần còn lại của g thành một hàng riêng không số, không gán đại số của f cho nó
       const left = (f, g, why) => { const rs = CL.split(g.rings, f.rings).outRings, h = { rings: rs, a: ringsArea(rs), bb: boxOf(rs), tx: [], inn: [], by: g.by, tr: true, at: spot(rs) }; if (!rs.length) return; h.rec = label([], h.a); dress(h); h.add.push(why + ', kiểm tra lại'); got.push(h); };
       // Lớp khác ngăn được hai số thửa bao nhiêu lần, và chỉ chia nhỏ một thửa bao nhiêu lần: lớp hầu như chỉ chia nhỏ (tường nhà vẽ dựa vào cạnh thửa, sân, tường rào…) thì không phải ranh thửa
@@ -11609,28 +11720,30 @@ function* survey(src, bound, opt) {
       // Chỉ xét trên các nét có thể là ranh thửa: bỏ ra những lớp chỉ cắt ngang, chia nhỏ thửa (đường điện, ranh dự án khác, tường nhà…)
       const skip = new Set(); if (sq && main !== null) for (const [k, n] of sub) if (k !== main && n > 2 * (div.get(k) || 0)) skip.add(k);
       const base0 = e => inPart(e) && (keep.has(e) || !skip.has(lid(e))), by0 = skip.size ? (x, y, half, lim) => tr(x, y, half, lim, base0) : T1, hits0 = skip.size ? (x, y, d) => hits(x, y, d).filter(o => keep.has(o.e) || !skip.has(lid(o.e))) : hits;
-      const blanks = [], near = index(got.slice()), face = (x, y, f) => {                        // phần không có số ở quanh (x, y)
-        const at = [x, y, x, y]; if (near(at).some(o => o !== f && within(x, y, o.rings))) return null;
+      const blanks = [], near = index(got.slice()), face = (x, y, f, solo) => {                  // phần không có số ở quanh (x, y); solo: đúng vùng ấy, đã thành một hàng
+        const at = [x, y, x, y]; if (solo) return f !== solo.row && meets(solo.bb, at, 0) && within(x, y, solo.rings) ? solo : null; if (near(at).some(o => o !== f && within(x, y, o.rings))) return null;
         let b = blanks.find(b => meets(b.bb, at, 0) && within(x, y, b.rings) && !b.inn.some(h => within(x, y, h.rings))); if (b) return b;
-        const g = by0(x, y, size, 260); if (!g) return null; b = { rings: g.rings, bb: g.bb, a: g.a, inn: g.inn, l: tq(g.bb).filter(t => t.num && inF(g, t)) }; blanks.push(b); return b;
+        const g = by0(x, y, size, 260); if (!g) return null; const l = tq(g.bb).filter(t => inF(g, t)), fl = t => t.num ? t.low && hit : t.hs; b = { rings: g.rings, bb: g.bb, a: g.a, inn: g.inn, l: l.filter(t => t.num && !fl(t)), flo: l.filter(fl), say: l.some(t => !t.num && !t.hs) }; blanks.push(b); return b;          // l: số thửa; flo: số tầng, ký hiệu nhà; say: có chữ khác
       };
-      // các phần không có số giáp f: c là số góc của f thò vào phần ấy, r là số góc của phần ấy thò vào f, thru: hai cạnh bên của f đi thẳng tiếp sang phần ấy, stop: nét ngăn dừng ở hai cạnh bên ấy, không chạy tiếp như cạnh chung của cả dãy thửa; E là các cạnh ngăn, len là tổng chiều dài
-      const sides = f => {
+      // các phần không có số giáp f: c là số góc của f thò vào phần ấy, r là số góc của phần ấy thò vào f, thru: hai cạnh bên của f đi thẳng tiếp sang phần ấy, run: nét ngăn chạy tiếp ở mấy đầu, stop: dừng ở cả hai cạnh bên ấy, không chạy tiếp như cạnh chung của cả dãy thửa; E là các cạnh ngăn, len là tổng chiều dài
+      const sides = (f, solo) => {          // solo: chỉ xét chỗ giáp với vùng ấy
         const p = f.rings[0].p, n = p.length / 2, up = area2(p) > 0 ? 1 : -1, E = [], o = new Map(); if (n > 60) return [];
-        for (let i = 0; i < n; i++) { const j = (i + 1) % n, x = p[2 * j] - p[2 * i], y = p[2 * j + 1] - p[2 * i + 1], d = Math.hypot(x, y), mx = (p[2 * i] + p[2 * j]) / 2, my = (p[2 * i + 1] + p[2 * j + 1]) / 2; if (d > 0.2) E.push({ a: [p[2 * i], p[2 * i + 1]], b: [p[2 * j], p[2 * j + 1]], x: mx, y: my, u: x / d, v: y / d, d, g: face(mx + up * y / d * 0.05, my - up * x / d * 0.05, f) }); }
-        const m = E.length, goes = (q, u, v) => hits0(q[0] + 0.3 * u, q[1] + 0.3 * v, 0.03).length > 0, rim = a => { const l = hits0(a.x, a.y, 0.03); return l.length > 0 && l.every(o => keep.has(o.e)); };        // rim: chỉ có nét ranh thu hồi ngăn, đã xét ở trên
+        for (let i = 0; i < n; i++) { const j = (i + 1) % n, x = p[2 * j] - p[2 * i], y = p[2 * j + 1] - p[2 * i + 1], d = Math.hypot(x, y), mx = (p[2 * i] + p[2 * j]) / 2, my = (p[2 * i + 1] + p[2 * j + 1]) / 2; if (d > 0.2) E.push({ a: [p[2 * i], p[2 * i + 1]], b: [p[2 * j], p[2 * j + 1]], x: mx, y: my, u: x / d, v: y / d, d, g: face(mx + up * y / d * 0.05, my - up * x / d * 0.05, f, solo) }); }
+        const m = E.length, goes = (q, u, v) => hits0(q[0] + 0.3 * u, q[1] + 0.3 * v, 0.03).length > 0,
+          // từ q có nét đi tiếp theo hướng (u, v), lệch không quá 30 độ: cạnh chung của một dãy thửa thường gãy nhẹ ở góc thửa
+          runs1 = (q, u, v) => hits0(q[0], q[1], 0.03).some(o => [0, 2].some(k => { const x = o.s[k] - q[0], y = o.s[k + 1] - q[1], d = Math.hypot(x, y); return d > 0.1 && (x * u + y * v) / d > 0.866; })), rim = a => { const l = hits0(a.x, a.y, 0.03); return l.length > 0 && l.every(o => keep.has(o.e)); };        // rim: chỉ có nét ranh thu hồi ngăn, đã xét ở trên
         E.forEach((a, i) => {
-          if (!a.g || !a.g.l.every(t => f.tx.includes(t)) || rim(a)) return; const b = E[(i + 1) % m], z = E[(i + m - 1) % m]; let q = o.get(a.g); if (!q) o.set(a.g, q = { g: a.g, at: [a.x + up * a.v * 0.05, a.y - up * a.u * 0.05], c: 0, r: 0, len: 0, ends: 0, E: [] }); q.len += a.d; q.E.push(a);
-          if (a.g === b.g) { const k = up * (a.u * b.v - a.v * b.u); if (k > 0.3) q.c++; else if (k < -0.3) q.r++; } else if (goes(a.b, -b.u, -b.v)) q.ends++;
-          if (z.g !== a.g && goes(a.a, z.u, z.v)) q.ends++;
+          if (!a.g || !a.g.l.every(t => f.tx.includes(t) || solo) || rim(a)) return; const b = E[(i + 1) % m], z = E[(i + m - 1) % m]; let q = o.get(a.g); if (!q) o.set(a.g, q = { g: a.g, at: [a.x + up * a.v * 0.05, a.y - up * a.u * 0.05], c: 0, r: 0, len: 0, ends: 0, E: [] }); q.len += a.d; q.E.push(a);
+          if (a.g === b.g) { const k = up * (a.u * b.v - a.v * b.u); if (k > 0.3) q.c++; else if (k < -0.3) q.r++; } else if (Math.abs(a.u * b.v - a.v * b.u) > 0.3 && goes(a.b, -b.u, -b.v)) q.ends++;
+          if (z.g !== a.g && Math.abs(z.u * a.v - z.v * a.u) > 0.3 && goes(a.a, z.u, z.v)) q.ends++;          // cạnh kề phải rẽ khỏi cạnh ngăn: cạnh thẳng hàng thì nét đi tiếp chính là cạnh ngăn
         });
-        for (const q of o.values()) { q.thru = !q.c && !q.r && q.ends === 2; q.stop = q.E.length === 1 && !goes(q.E[0].a, -q.E[0].u, -q.E[0].v) && !goes(q.E[0].b, q.E[0].u, q.E[0].v); }
+        for (const q of o.values()) { q.thru = !q.c && !q.r && q.ends === 2; q.run = q.E.length === 1 ? (runs1(q.E[0].a, -q.E[0].u, -q.E[0].v) ? 1 : 0) + (runs1(q.E[0].b, q.E[0].u, q.E[0].v) ? 1 : 0) : 2; q.stop = !q.run; }
         return Array.from(o.values()).sort((a, b) => b.c - a.c || b.len - a.len).slice(0, 5);
       };
       const join = (f, l) => {                          // cả vùng khi bỏ các nét ngăn f với các phần l
-        const t = num(f), W = new Set(); for (const q of l) for (const a of q.E) for (const o of hits0(a.x, a.y, 0.03)) W.add(o.e); if (!W.size) return null;
+        const t = num(f), W = new Set(f.w); let n = W.size; for (const q of l) for (const a of q.E) for (const o of hits0(a.x, a.y, 0.03)) W.add(o.e); if (W.size === n) return null;          // f.w: các nét đã bỏ ở những lần gộp trước
         const h = probe((x, y, half, lim) => tr(x, y, half, lim, e => base0(e) && !W.has(e)), t.c[0], t.c[1], 260);
-        return h && h.rec.no === f.rec.no && numsIn(h.tx) === 1 && h.a > 1.02 * f.a && covers(h.bb, f.bb, 0.02) ? sharpen(h) : null;
+        if (!h || h.rec.no !== f.rec.no || numsIn(h.tx) !== 1 || !(h.a > 1.02 * f.a) || !covers(h.bb, f.bb, 0.02)) return null; h.w = W; return sharpen(h);
       };
       // diện tích ghi trên nhãn cho biết phải gộp những phần nào, kể cả phần nối qua một phần khác; không có thì gộp các phần mà f thò góc vào
       const mate = f => {
@@ -11640,8 +11753,35 @@ function* survey(src, bound, opt) {
           for (let m = 1; m < 1 << l.length; m++) { const h = take(l.filter((q, i) => m >> i & 1)); if (h) return h; }
           for (const q of l) if (!q.g.l.length) for (const o of sides({ rings: q.g.rings, tx: f.tx })) if (o.g !== q.g && !l.some(z => z.g === o.g)) for (const w of [[q, o]].concat(l.filter(z => z !== q).map(z => [q, o, z]))) { const h = take(w); if (h) return h; }
         }
-        const w = l.filter(q => q.c); return w.length ? join(f, w) : null;
+        const w = l.filter(q => q.c && !q.g.flo.some(t => t.num)); return w.length ? join(f, w) : null;          // phần đất bao quanh f mà ghi số dưới 10 thì số ấy là số thửa của phần đất ấy
       };
+      // Phần chỉ ghi số có lẽ là số tầng nhà: nhà dựa vào cạnh thửa, ở góc thửa, hay rộng hết bề ngang. Thò góc vào đúng một thửa, hoặc chỉ một thửa có hai cạnh bên đi thẳng sang, thì gộp vào thửa ấy và nói rõ; không rõ của thửa nào thì chỉ nhắc
+      const side = b => 'phần ' + fx(b.a, 1) + ' m² bên cạnh ghi ' + ((t, s) => t.hs ? '“' + s + '”' : 'số ' + s)(b.flo[0] || b.l[0], String((b.flo[0] || b.l[0]).txt).trim()) + ' có thể là nhà trong thửa này, chưa tính vào diện tích, kiểm tra lại';
+      const TWO = (b, f) => 'phần nhà ' + fx(b.a, 1) + ' m² đã tính vào thửa này cũng có thể là của thửa ' + f.rec.no + ', kiểm tra lại';
+      function* homes(list) {
+        const wide1 = [], not = new Map(), gone = new Map(), ask = new Map(); let typ = 0;          // not: các thửa đã thử gộp phần nhà ấy mà không được; gone: phần nhà đã gộp → thửa nhận nó; ask: phần nhà chưa rõ của thửa nào
+        const doubt = (b, l) => { if (!ask.has(b)) ask.set(b, new Set()); for (const f of l) ask.get(b).add(f); };
+        for (let turn = 0; turn < 4; turn++) {
+          const by = new Map(), own = new Map(); let i = 0;
+          for (const f of list) { if (++i % 8 === 0) yield { t: 'Đang đối chiếu các lớp', i, n: list.length }; if (!exact(f)) for (const q of sides(f)) if (!q.g.l.length && q.g.flo.length && !got.some(o => o !== f && within(q.at[0], q.at[1], o.rings))) { if (!by.has(q.g)) by.set(q.g, []); by.get(q.g).push([f, q]); } }
+          // typ: cỡ thường gặp của những thửa không giáp phần nào như vậy. Phần ghi số rộng gần bằng thế mà gộp vào thì thành quá lớn: là hai thửa kề nhau chứ không phải nhà với sân
+          if (!turn) { const odd = new Set(); for (const l of by.values()) for (const [f] of l) odd.add(f); const l = got.filter(f => f.rec.no && !odd.has(f) && !floored(f)).map(f => f.a); typ = l.length > 2 ? median(l) : 0; }
+          for (const [b, l0] of by) {
+            const l = l0.filter(o => !not.has(b) || !not.get(b).has(o[0])), poke = l.filter(o => !o[1].c && o[1].r), thru = l.filter(o => o[1].thru), sure2 = b.flo.some(t => t.low > 1 || t.hs), few = thru.reduce((m, o) => Math.min(m, o[1].run), 2), o = poke.length ? poke : thru.filter(o => o[1].run === few);
+            if (o.length === 1 && (o === poke || (sure2 && !(typ && b.a > 0.6 * typ && b.a + o[0][0].a > 1.5 * typ && b.flo.every(t => !t.hs))))) { const f = o[0][0]; if (!own.has(f)) own.set(f, []); own.get(f).push(o[0][1]); if (o !== poke && few && thru.length > 1) doubt(b, thru.map(q => q[0]).filter(q => q !== f)); }
+            else doubt(b, o.map(q => q[0]));
+          }
+          let n = 0; for (const [f, l] of own) { const g = join(f, l); if (g && free(g)) { const w = f.homes || []; swap(f, g, null); f.home = true; n++; if (l.some(q => q.thru)) wide1.push(f); for (const q of l) gone.set(q.g, f); for (const q of l) if (q.g.flo.every(t => t.hs)) w.push('đã gồm phần nhà ghi “' + String(q.g.flo[0].txt).trim() + '” (' + fx(q.g.a, 1) + ' m²)'); f.homes = w; } else for (const q of l) { doubt(q.g, [f]); if (!not.has(q.g)) not.set(q.g, new Set()); not.get(q.g).add(f); n++; } }
+          if (!n) break;
+        }
+        for (const [b, l] of ask) for (const f of l) if (f !== gone.get(b) && !exact(f)) { f.add.push(side(b)); const g = gone.get(b); if (g && !exact(g)) g.add.push(TWO(b, f)); }
+        // nhà rộng hết bề ngang đứng giữa thửa: phần không có số ở phía bên kia nhà, hai cạnh bên vẫn đi thẳng sang, không giáp như vậy với thửa nào khác, là sân của chính thửa ấy
+        for (const f of new Set(wide1)) for (const q of sides(f)) {
+          if (q.g.l.length || q.g.flo.length || !q.thru || !(q.g.a < f.a) || got.some(o => o !== f && (within(q.at[0], q.at[1], o.rings) || (o.rec.no && meets(o.bb, q.g.bb, 0.05) && sides(o).some(z => z.g === q.g && (z.c || z.r || z.thru)))))) continue;
+          const g = join(f, [q]), a = q.g.a; if (g && free(g)) { swap(f, g, null); f.home = true; if (!exact(f)) f.add.push(YARD(a)); break; }
+        }
+        for (const f of list) if (f.homes && !exact(f)) f.inf.push(...f.homes);
+      }
       const nest = [], pair = [], pure = new Set();          // pure: các thửa mà vùng dò chỉ còn gồm nét có thể là ranh thửa
       for (let i = 0; i < todo.length; i++) {
         if (i % 8 === 7) yield { t: 'Đang đối chiếu các lớp', i, n: todo.length };
@@ -11669,16 +11809,16 @@ function* survey(src, bound, opt) {
         if (done || sure(f)) continue;
         if (house) { f.add.push('ranh dò được nằm ở lớp ' + name(s.top) + ', khác phần lớn các thửa, kiểm tra lại'); continue; }
         pure.add(f);
-        // một vùng rời nằm lọt trong vùng khác cũng chỉ có số thửa ấy: chưa rõ số thuộc vùng nào
+        // một vùng rời nằm lọt trong vùng khác cũng chỉ có số thửa ấy: chưa rõ số thuộc vùng nào. Số dưới 10 ghi trong một hình nhà khác thì không kể, ghi ngay trên phần đất bao quanh thì là số thửa của phần đất ấy
         const p = f.rings[0].p, n = p.length; let k = 0, d = -1; for (let j = 0; j < n; j += 2) { const w = (j + 2) % n, e = Math.hypot(p[w] - p[j], p[w + 1] - p[j + 1]); if (e > d) { d = e; k = j; } }
         const w = (k + 2) % n, up = area2(p) > 0 ? 1 : -1, ox = up * (p[w + 1] - p[k + 1]) / d * 0.05, oy = -up * (p[w] - p[k]) / d * 0.05, g = by0((p[k] + p[w]) / 2 + ox, (p[k + 1] + p[w + 1]) / 2 + oy, size, 260);
-        if (g && g.a > 1.02 * f.a && covers(g.bb, f.bb, 0) && within(f.at[0], f.at[1], g.rings) && !tq(g.bb).some(q => q.num && inF(g, q) && !f.tx.includes(q))) { g.by = by0; nest.push([f, sharpen(g)]); }
+        if (g && g.a > 1.02 * f.a && covers(g.bb, f.bb, 0) && within(f.at[0], f.at[1], g.rings) && !tq(g.bb).some(q => q.num && inF(g, q) && !f.tx.includes(q) && !(q.low && hit && g.inn.some(h => inF(h, q))))) { g.by = by0; nest.push([f, sharpen(g)]); }
         else if ((h = mate(f)) && (exact(h) || bulge(h.rings[0].p, h.a) > 0.7)) pair.push([f, h]);
       }
       // phần không có số nằm dọc ranh: số thửa của nó có khi ghi trong hình nhà nằm ngoài ranh
       if (!sq || main !== null) for (let i = 0; i < idle.length; i++) {
         if (i % 8 === 7) yield { t: 'Đang đối chiếu các lớp', i, n: idle.length };
-        const g = skip.size ? probe(by0, idle[i].at[0], idle[i].at[1], 260) : idle[i]; if (!g || g.tx.some(t => t.num)) continue; const l = tq(g.bb).filter(t => t.num && !used.has(t) && !(within(t.c[0], t.c[1], g.rings) && !g.inn.some(h => inF(h, t)))); if (l.length > 12) continue;
+        const g = skip.size ? probe(by0, idle[i].at[0], idle[i].at[1], 260) : idle[i]; if (!g || g.tx.some(t => t.num)) continue; const l = tq(g.bb).filter(t => t.num && !(t.low && hit) && !used.has(t) && !(within(t.c[0], t.c[1], g.rings) && !g.inn.some(h => inF(h, t)))); if (l.length > 12) continue;
         for (const t of l) {
           if (used.has(t)) continue; const f = probe(by0, t.c[0], t.c[1], 260); if (!f || !f.rec.no || numsIn(f.tx) !== 1 || !(f.a < 0.95 * g.a) || !free(f)) continue; sharpen(f);
           const isle = within(f.at[0], f.at[1], g.rings), q = isle ? null : sides(f).find(q => q.c && within(q.at[0], q.at[1], g.rings)), h = isle ? sharpen(Object.assign({}, g, { by: by0 })) : q ? mate(f) : null; if (!h || !(exact(h) || bulge(h.rings[0].p, h.a) > 0.9) || !covers(h.bb, f.bb, 0.02)) continue;
@@ -11688,7 +11828,7 @@ function* survey(src, bound, opt) {
       // cỡ gần với các thửa khác hơn, hoặc phần lớn trong cả loạt đều như vậy: số ghi đè lên hình nhà, lấy vùng bao quanh
       // phần không có số thò góc vào vùng mang số cũng là nhà, công trình dựa vào cạnh thửa. Phần lớn các thửa có một trong các dấu hiệu ấy thì cả bản vẽ có nhà vẽ chung lớp với ranh thửa
       const twos = nest.concat(pair), inside = new Set(twos.map(q => q[0])), one0 = !sq || main !== null, rest = todo.filter(f => pure.has(f)), pokes = f => sides(f).filter(q => !q.g.l.length && !q.c && q.r && q.g.a < f.a), dent = new Map(); if (one0) for (const f of rest) if (!exact(f) && !inside.has(f)) { const l = pokes(f); if (l.length) dent.set(f, l); }
-      const typ = median(all.filter(f => !inside.has(f)).map(f => f.a)), like = (f, g) => typ > 0 && closer(g.a, f.a, typ), signs = twos.length + dent.size, many = signs > 2 && signs >= 0.5 * rest.length;
+      const typ = median(all.filter(f => !inside.has(f)).map(f => f.a)), like = (f, g) => typ > 0 && closer(g.a, f.a, typ), signs = twos.length + dent.size, many = mass || (signs > 2 && signs >= 0.5 * rest.length); if (many) mass = true;
       const vote = nest.filter(([f, g]) => !typ || like(f, g)).length, most = many || (nest.length > 2 && vote >= 0.5 * nest.length), made = new Set(); let odd = 0; const sum = l => fx(l.reduce((s, q) => s + q.g.a, 0), 1) + ' m²', big = g => 'nằm trong vùng lớn hơn (' + fx(g.a, 1) + ' m²), kiểm tra số thửa thuộc vùng nào';
       const merge = (f, g, why) => { swap(f, g, why, false); made.add(f); }, around = f => 'vùng này bao quanh vùng mang số ' + f.rec.no + ' (' + fx(f.a, 1) + ' m², nằm ngoài ranh)';
       for (const [f, g] of nest) {
@@ -11699,13 +11839,21 @@ function* survey(src, bound, opt) {
       // góc thò vào phần không số cũng gặp ở thửa nằm góc đường: gộp lại mà không thành hình lồi thì không phải nhà trong thửa
       for (const [f, g] of pair) { const b = bulge(g.rings[0].p, g.a); if (free(g) && (exact(g) || (many && b > 0.7) || (like(f, g) && b > 0.95))) merge(f, g, INNER); else if (b > 0.9) { if (CL.split(f.rings, H).inside <= MIN) left(f, g, around(f)); else f.add.push(big(g)); odd++; } }
       if (made.size) for (const f of made) if (!exact(f) && one0) { const l = pokes(f); if (l.length) dent.set(f, l); }          // thửa vừa gộp có khi còn nhà khác
-      for (const [f, l] of dent) {
-        const g = many || made.has(f) ? join(f, l) : null; if (g && free(g)) merge(f, g, () => 'vùng khép kín ' + sum(l) + ' không có số thửa thò vào thửa này được coi là nhà trong thửa');
+      if (one0) yield* homes(rest);
+      // hai vùng đều chỉ ghi số dưới 10, giáp nhau như nhà với sân: chưa rõ số nào là số thửa nên không gộp, chỉ nhắc
+      if (one0 && few0 && few0.length > 1 && few0.length < 60) for (const f of few0) if (f.rec.no && floored(f) && !exact(f)) for (const h of few0) if (h !== f && floored(h) && got.includes(h) && got.includes(f) && meets(f.bb, h.bb, 0.05)) { const t = h.tx.find(t => t.num), b = { row: h, rings: h.rings, bb: h.bb, a: h.a, l: [t], flo: [] }; for (const q of sides(f, b)) if ((!q.c && q.r) || (q.thru && !q.run)) f.add.push(side(b)); }
+      for (const [f, l0] of dent) {
+        const l = f.home ? pokes(f) : l0; if (!l.length) continue; const bare = l.every(q => !q.g.say && q.g.a < 0.8 * f.a), h = many || made.has(f) || bare ? join(f, l) : null, fits = h ? bulge(h.rings[0].p, h.a) : 0, g = h && (many || made.has(f) || fits > 0.9 || h.a / fits <= 1.02 * f.a / bulge(f.rings[0].p, f.a)) ? h : null; if (g && free(g)) merge(f, g, () => 'vùng khép kín ' + sum(l) + ' không có số thửa thò vào thửa này được coi là nhà trong thửa');
         else f.add.push('vùng khép kín ' + sum(l) + ' không có số thửa thò vào thửa này, chưa tính vào diện tích, kiểm tra lại');
       }
       // nhà rộng hết bề ngang thì chia thửa thành các khúc: chỉ có nét ngang ngăn, hai cạnh bên đi thẳng sang phần không có số
-      const far = new Map(); if (made.size + odd) for (const f of rest) {
-        if (made.has(f) || exact(f)) continue; let l = sides(f).filter(q => !q.g.l.length && q.thru); if (l.some(q => q.stop)) l = l.filter(q => q.stop); if (!l.length) continue;
+      const mixed = tx.some(t => t.low) || tx.filter(t => t.lone).length > 1; if (one0) for (const h of got.slice()) {          // mixed: quanh đó còn số dưới 10 khác, tường các nhà liền nhau có khi thẳng hàng như cạnh chung của dãy thửa
+        const t = h.tr && !exact(h) && h.rec.no ? h.tx.find(t => t.lone && String(t.txt).trim() === h.rec.no) : null; if (!t) continue; let some = false; const b = { row: h, rings: h.rings, bb: h.bb, a: h.a, l: [t], flo: [] }, open = !mixed && sides(h).some(q => q.thru && !q.g.l.length);          // open: phía bên kia còn phần không có số, như sân sau nhà
+        for (const f of rest) if (f !== h && f.rec.no && !exact(f) && h.a < Math.max(4 * f.a, 400) && meets(f.bb, h.bb, 0.05)) for (const q of sides(f, b)) if ((!q.c && q.r) || (q.thru && (q.stop || mixed || open))) { some = true; f.add.push(side(b)); }
+        if (some) h.add.push(ALONE(h.rec.no));
+      }
+      const far = new Map(), some = made.size + odd > 0; for (const f of rest) {
+        if (made.has(f) || f.home || exact(f)) continue; let l = sides(f).filter(q => !q.g.l.length && !q.g.flo.length && q.thru && (some || q.g.a < Math.max(4 * f.a, 400))); if (l.some(q => q.stop)) l = l.filter(q => q.stop); if (!l.length) continue;
         if (CL.split(f.rings, H).inside > MIN) f.add.push('hai cạnh bên đi thẳng sang phần ' + sum(l) + ' không có số thửa, có thể cùng một thửa, kiểm tra lại');
         else for (const q of l) if (!got.some(o => o !== f && within(q.at[0], q.at[1], o.rings)) && CL.split(q.g.rings, H).inside > MIN) { if (!far.has(q.g)) far.set(q.g, []); far.get(q.g).push([f, q]); }
       }
@@ -11730,6 +11878,11 @@ function* survey(src, bound, opt) {
       const l = q(a.bb).filter(g => g !== a.f && g.row && named(g) && g.tx.some(t => t.num && within(t.c[0], t.c[1], a.rings))), g = l[0]; if (l.length !== 1 || !(a.T > 0.2 * g.a && a.T < 5 * g.a)) continue;       // vùng bỏ đi chỉ chứa một số thửa: có khi số ấy là của nó
       const w = both(g, a.rings, a.T); if (w && !g.row.notes.includes(w)) g.row.notes.push(w);
     }
+    // vùng chỉ ghi số có lẽ là số tầng nhà mà nằm phần lớn trên một thửa có số thửa: hình nhà vẽ lấn qua cạnh thửa, không phải một thửa riêng
+    for (const a of R) if (!dead.has(a) && a.no !== '' && floored(a.f)) {
+      let g = null, v = 0; for (const o of q(a.bb)) if (o !== a.f && named(o) && !floored(o) && o.a > 1.02 * a.T && mayLap(a, o)) { const w = CL.split(a.rings, o.rings).inside; if (w > v) { v = w; g = o; } }
+      if (!(v > 0.5 * a.T)) continue; dead.add(a); res.drop.nho++; if (g.row) { const s = FLOOR(a.no, a.T); if (!g.row.info.includes(s)) g.row.info.push(s); }
+    }
     // hai vùng chồng nhau mà chỉ một vùng có số, số ấy lại ghi đúng ở phần chung: không chắc số thuộc vùng nào
     const mark = (a, g, b) => {
       const p = named(a.f) ? a.f : g, o = p === g ? a.f : g; if (!named(p) || named(o)) return;
@@ -11740,7 +11893,7 @@ function* survey(src, bound, opt) {
       const a = R[i];
       for (const g of q(a.bb)) {
         const b = g.row; if (dead.has(a)) break;
-        if (g === a.f || (b ? b.ord < i || dead.has(b) : !named(g)) || !mayLap(a, g)) continue;
+        if (g === a.f || (b ? b.ord < i || dead.has(b) : !named(g) || floored(g)) || !mayLap(a, g)) continue;
         const s = CL.split(a.rings, g.rings), v = s.inside, small = Math.min(a.T, g.a); if (v <= MIN) continue;
         if (b && !named(a.f) && !named(g) && v > 0.5 * small) { kill(a.T < b.T ? a : b); continue; }      // hai vùng không số chồng nhau: chỉ tính vùng lớn
         if (b) res.lap += CL.split(s.inRings, H).inside;
@@ -11835,7 +11988,7 @@ function fromNorth(p) {
 }
 const perim = p => { let s = 0; for (let i = 0, n = p.length, j = n - 2; i < n; j = i, i += 2) s += Math.hypot(p[i] - p[j], p[i + 1] - p[j + 1]); return s; };
 const pct = r => r.all ? '100' : r.none ? '0' : r.I / r.T > 0.9995 ? '> 99.9' : r.I / r.T < 0.0005 ? '< 0.1' : fx(100 * r.I / r.T, 1);
-const Core = { NOTE, TITLE, BLANK, HEAD, label, fromAttrs, survey, cut, figures, statusOf, noteOf, remarks, tsv, book, dxfItems, order, ringsArea, spot, mid, pieces, fromNorth, pct };
+const Core = { NOTE, repeats, TITLE, BLANK, HEAD, label, fromAttrs, survey, cut, figures, statusOf, noteOf, remarks, tsv, book, dxfItems, order, ringsArea, spot, mid, pieces, fromNorth, pct };
 if (typeof App === 'undefined') return Core;
 
 // ====================== Giao diện ======================
@@ -12016,7 +12169,9 @@ function rel(e) {
   last = { e, b, r, c: e.auto }; return r;
 }
 const partial = e => !!said && said.e === e && !!said.t && !said.twin && !said.bar;          // e chỉ là hình nhà mang số thửa, hoặc một phần của thửa
+const whole = e => e && partial(e) ? said.t : e;          // thửa chứa hình đang chọn, khi hình ấy chỉ là nhà hoặc một phần của thửa
 function recOf(e, area) {
+  repeats(A.D);
   if (partial(e) && !said.soft) return label([], m2(area));
   area = m2(area); const l = A.textsIn(e, 200), inn = e.cut || l.length < 2 ? [] : A.innerOf(e), own = inn.length ? l.filter(t => !inn.some(h => A.inside(t.m[0], t.m[1], h.m))) : l;
   const read1 = v => label(v.map(ofText), area); let q = read1(own); if (own.length < l.length && !q.no) q = read1(l);
@@ -12043,8 +12198,11 @@ function carveOut(e) {
   e.auto = e.skip = e.plot = undefined; e.autoK = k; let l = []; try { l = nested(e); } catch (x) { console.error(x); } e.auto = l.length ? l : undefined; return e;
 }
 // Các chỗ phải đoán số dưới 10 là số thửa hay số tầng nhà trong thửa e, để phiếu kiểm kê cũng nhắc
-function guessed(e) { const r = rowFor(e), t = tips.get(e), l = (r ? r.notes.concat(r.info || []) : t && t.k === epoch() ? t.l : []).concat(e.auto && e.cut !== false ? e.plot || [] : [], e.skip || []); return l.filter((s, i) => GUESS.test(s) && l.indexOf(s) === i).slice(0, 3); }
-function nosIn(e, area) { area = m2(area); const q = label(A.textsIn(e, 400).map(ofText), area); return { nos: q.nos, sure: !!q.no && q.area !== null && !q.many.length }; }
+function guessed(e) {          // must: những điều phải kiểm tra lại (cột Ghi chú của bảng nhắc), còn lại chỉ để biết
+  const r = rowFor(e), t = tips.get(e), s = r ? { n: r.notes, l: r.info || [] } : t && t.k === epoch() ? t : { n: [], l: [] }, n = s.n.concat(e.auto && e.cut !== false ? e.plot || [] : []), all = n.concat(s.l, e.skip || []);
+  const l = all.filter((v, i) => GUESS.test(v) && all.indexOf(v) === i).slice(0, 3); l.must = l.filter(v => n.includes(v) && /kiểm tra lại/.test(v)); return l;
+}
+function nosIn(e, area) { repeats(A.D); area = m2(area); const q = label(A.textsIn(e, 400).map(ofText), area); return { nos: q.nos, sure: !!q.no && q.area !== null && !q.many.length }; }
 
 // Số thửa và loại đất đọc từ nhãn, dùng làm tiêu đề bảng; vùng không đọc được số thì lấy tên của đối tượng
 A.hooks.selName.push((e, area) => {
@@ -12247,7 +12405,7 @@ function tapEnt(r) {
   return r.tap = bind(e, r);
 }
 // Hàng của bảng ứng với vùng đang chọn, để phiếu thửa nói lại các lời nhắc của hàng ấy. Ranh hoặc bản vẽ đổi thì hàng cũ không còn dùng được
-const GUESS = /được coi là (một thửa riêng|số thửa|số tầng)/, tips = new WeakMap(), tip = (e, r) => { if (e && r) tips.set(e, { k: epoch(), l: (r.notes || []).concat(r.info || []).filter(s => GUESS.test(s)) }); return e; };          // lời nhắc về số dưới 10 của hàng mà e là thửa ấy
+const GUESS = /được coi là (một thửa riêng|số thửa|số tầng)|kiểm tra lại|đã gồm phần nhà/, tips = new WeakMap(), tip = (e, r) => { if (e && r) tips.set(e, { k: epoch(), n: r.notes || [], l: r.info || [] }); return e; };          // lời nhắc của hàng mà e là thửa ấy, để phiếu kiểm kê cũng nói rõ
 const rowOf = new WeakMap(), epoch = () => ver + '|' + fileV, bind = (e, r) => { if (e && r) rowOf.set(e, { r, k: epoch() }); return e; };
 function rowFor(e) { const q = rowOf.get(e); if (q && q.k === epoch()) return q.r; const t = kept(tkKey()); return t && t.res.rows.find(r => !r.whole && r.f.e === e) || null; }
 // Các vùng khép kín ở lớp mang tên ranh thu hồi, dùng như ranh để tìm thửa khi người dùng chưa đặt ranh trên bản vẽ này
@@ -12272,10 +12430,10 @@ let checked = null, said = null;                       // { e: vùng tại chỗ
 function around(e, at) {               // at: chỉ thử quanh điểm này, e là vùng bị nét thửa chạy xuyên qua
   const D = A.D, k = D.mp || 1, b = at ? [at[0] - 1 / k, at[1] - 1 / k, at[0] + 1 / k, at[1] + 1 / k] : boxP(e.p), w = Math.max(b[2] - b[0], b[3] - b[1]), doc = e.traced ? e.doc : D.layers[e.layer].doc, far = Math.max(3 * w, 120 / k);
   // khung đủ rộng để có thêm vài thửa có số chung quanh: từ các thửa ấy mới biết được số thửa có hay ghi trong hình nhà không
-  const d = nearby(b, far, doc).filter(o => o.k === 1 && o.fr !== 2 && read(String(o.txt)).no.length).map(o => { const c = mid(o); return Math.max(b[0] - c[0], c[0] - b[2], b[1] - c[1], c[1] - b[3]); }).filter(v => v > 0).sort((p, q) => p - q);
+  repeats(D); const l = nearby(b, far, doc).filter(o => o.k === 1 && o.fr !== 2 && read(String(o.txt)).no.length), sureNo = l.filter(o => !o.low), d = (sureNo.length ? sureNo : l).map(o => { const c = mid(o); return Math.max(b[0] - c[0], c[0] - b[2], b[1] - c[1], c[1] - b[3]); }).filter(v => v > 0).sort((p, q) => p - q);
   const m = Math.max(0.75 * w, 12 / k, d.length ? Math.min(far, d[Math.min(3, d.length - 1)] + 1 / k) : 0), src = nearby(b, m + Math.max(3 * w, 200 / k), doc);
   const rings = [{ p: [b[0] - m, b[1] - m, b[2] + m, b[1] - m, b[2] + m, b[3] + m, b[0] - m, b[3] + m], hole: false }];
-  return { rings, net: rings, area: (b[2] - b[0] + 2 * m) * (b[3] - b[1] + 2 * m), bb: boxOf(rings), twist: false, src, nums: d.length, odd: at ? [e] : null, trial: '|quanh ' + rings[0].p.map(v => fx(v, 3)).join() + ' ' + doc + (at ? ' ' + e.i : '') };
+  return { rings, net: rings, area: (b[2] - b[0] + 2 * m) * (b[3] - b[1] + 2 * m), bb: boxOf(rings), twist: false, src, nums: l.length, odd: at ? [e] : null, trial: '|quanh ' + rings[0].p.map(v => fx(v, 3)).join() + ' ' + doc + (at ? ' ' + e.i : '') };
 }
 // Bản vẽ có cả nét thửa cũ lẫn thửa mới: hai hình khép kín cùng mang một số đè lên nhau. e chưa khớp hẳn diện tích ghi mà có hình khác khớp hẳn thì lấy hình ấy, như bảng thống kê
 function double(e, q, a, vx, vy) {
@@ -12322,10 +12480,10 @@ A.hooks.grow.push((e, vx, vy, keep) => {
   // cả vùng nhỏ phải nằm trong thửa
   const holds = t => { const bb = boxP(t.p), l = 0.05 / k; if (!covers(bb, boxP(e.p), l)) return false; for (let i = 0, st = 2 * Math.ceil(e.p.length / 400); i < e.p.length; i += st) if (!within(e.p[i], e.p[i + 1], alone(t.p)) && ringDist(e.p[i], e.p[i + 1], t.p) > l) return false; return true; };
   // số dưới 10 đứng một mình có thể là số tầng ghi trong hình nhà: bảng thống kê đã xếp chỗ này vào thửa khác bao quanh thì lấy thửa ấy
-  const floor = !!q.no && +q.no < 10 && q.area === null && q.far === null && !q.attr;
+  const floor = !!q.no && +q.no < 10 && q.area === null && q.far === null && !q.attr, house = soft && A.textsIn(e, 60).some(t => HOUSE(String(t.txt)));          // house: hình ghi b2, g1, Nhà… cũng vậy: chạm lần đầu ra cả thửa, chạm lần nữa mới ra riêng hình nhà
   const fits = r => !!r && r.no !== '' && (!q.no || r.no === q.no || floor), take = r => {
     said = null; if (!fits(r)) return null; let t = touch(r);
-    if (q.no && r.no !== q.no) { if (!t || t === e || Math.abs(area2(t.p)) <= a || !holds(t)) return null; said = { e, t, r, a }; return t; }
+    if (house || (q.no && r.no !== q.no)) { if (t && t !== e && Math.abs(area2(t.p)) > a && (holds(t) || CL.split(ringsOf(e), r.rings).inside > 0.5 * a)) { said = { e, t, r, a }; return t; } if (!house) return null; }
     // hai hình vẽ sẵn cùng mang số ấy (nét thửa cũ và thửa mới…): theo hình mà bảng thống kê dùng
     if (q.no && !e.traced && t && t !== e && !t.traced && !r.tr && Math.abs(area2(t.p)) < 1.2 * a && a < 1.2 * Math.abs(area2(t.p)) && A.inside(vx, vy, t.m)) { if (fx(m2(a), 1) === fx(m2(Math.abs(area2(t.p))), 1)) return null; said = { e, t, r, a, twin: 1 }; return t; }
     // thửa mang số ấy lại nằm lệch sang chỗ khác, không bao trùm hình này: hình này không phải thửa, cũng không phải một phần của thửa
@@ -12512,7 +12670,7 @@ A.acts['gp-tsv'] = () => { if (tk) A.copy(tsv(tk.res, squ())); };
   box.appendChild(el);
 })();
 setTimeout(restore, 0);
-return Object.defineProperty(Object.assign(Core, { active, showMain, recOf, nosIn, carveOut, guessed, waiting, ask }), 'result', { get: () => tk && tk.res });
+return Object.defineProperty(Object.assign(Core, { active, showMain, recOf, nosIn, carveOut, guessed, waiting, ask, whole }), 'result', { get: () => tk && tk.res });
 })();
 if (typeof module !== 'undefined') module.exports = Gpmb;
 </script>
@@ -12786,7 +12944,7 @@ function clean(o) {
   r.items = (Array.isArray(o.items) ? o.items : []).slice(0, 2000).map(cleanItem).filter(Boolean);
   const all = (l, geo) => l === undefined || l === null ? [] : Array.isArray(l) && l.every(h => okRing(h, geo)) ? l : null, h = all(o.hll, true), p = all(o.pll, true), x = all(o.hxy, false), ok = okRing(o.ll, true) && h && p, okx = okRing(o.xy, false) && x;
   r.ll = ok ? o.ll.slice() : null; r.hll = ok ? h : []; if (ok && p.length) r.pll = p; r.c = okPt(o.c, true) ? o.c.slice() : null; r.xy = okx ? o.xy.slice() : null; if (okx && x.length) r.hxy = x; if (okPt(o.cxy, false)) r.cxy = o.cxy.slice();
-  r.file = str(o.file, 200); r.k = str(o.k, 200); r.t0 = okT(o.t0, okT(o.t, now)); r.t = okT(o.t, r.t0);
+  r.ck = str(o.ck, 600); r.file = str(o.file, 200); r.k = str(o.k, 200); r.t0 = okT(o.t0, okT(o.t, now)); r.t = okT(o.t, r.t0);
   const f = o.fix; r.fix = f && isNum(f.lon) && isNum(f.lat) && Math.abs(f.lon) <= 180 && Math.abs(f.lat) <= 90 ? { lon: f.lon, lat: f.lat, acc: isNum(f.acc) && f.acc >= 0 ? f.acc : 0, t: okT(f.t, r.t) } : null;
   const ids = l => Array.from(new Set((Array.isArray(l) ? l : []).filter(v => typeof v === 'string' && ID.test(v)))).slice(0, 2000); r.ph = ids(o.ph); const px = ids(o.phx); if (px.length) r.phx = px;
   const g = o.g; if (g && isNum(g.lon0) && isNum(g.k0) && Math.abs(g.lon0) <= 180 && g.k0 > 0.99 && g.k0 < 1.01) r.g = { lon0: g.lon0, k0: g.k0, wgs: !!g.wgs, fe: isNum(g.fe) ? g.fe : 500000, f: str(g.f, 200), k: str(g.k, 200) };
@@ -12821,24 +12979,24 @@ function book(recs, photos, set, o) {
     rows.push(cols.map(c => T(c[0], 'head'))); const freeze = rows.length; for (const r of body) rows.push(r); if (tail) rows.push(tail); rows.push([]); for (const t of (notes || []).concat(NOTE)) line(t, 'note');
     return { name, widths: cols.map(c => c[1]), rows, merges, freeze, landscape: true };
   };
-  const C1 = [['STT', 6], ['Tờ', 7], ['Thửa', 8], ['Chủ sử dụng', 26], ['Điện thoại', 14], ['Địa chỉ', 26], ['Giấy tờ về đất', 22], ['Diện tích đo trên bản vẽ (m²)', 13], ['Diện tích ghi trên bản đồ, danh sách (m²)', 14], ['Chênh lệch (m²)', 11], ['Loại đất theo bản đồ', 10], ['Loại đất hiện trạng', 10], ['Trạng thái', 14], ['Số dòng tài sản', 9], ['Số ảnh', 8], ['Ghi chú', 30], ['Người kiểm kê', 18], ['Lập phiếu lúc', 17], ['Sửa lần cuối', 17], ['X giữa thửa (m)', 14], ['Y giữa thửa (m)', 13], ['Sai số GPS lúc ghi (m)', 10], ['Bản vẽ', 22]];
+  const C1 = [['STT', 6], ['Tờ', 7], ['Thửa', 8], ['Chủ sử dụng', 26], ['Điện thoại', 14], ['Địa chỉ', 26], ['Giấy tờ về đất', 22], ['Diện tích đo trên bản vẽ (m²)', 13], ['Diện tích ghi trên bản đồ, danh sách (m²)', 14], ['Chênh lệch (m²)', 11], ['Loại đất theo bản đồ', 10], ['Loại đất hiện trạng', 10], ['Trạng thái', 14], ['Số dòng tài sản', 9], ['Số ảnh', 8], ['Ghi chú', 30], ['Người kiểm kê', 18], ['Lập phiếu lúc', 17], ['Sửa lần cuối', 17], ['X giữa thửa (m)', 14], ['Y giữa thửa (m)', 13], ['Sai số GPS lúc ghi (m)', 10], ['Bản vẽ', 22], ['Lưu ý về diện tích đo', 46]];
   let sa = 0, sp = 0, na = 0, np = 0; const b1 = recs.map((r, i) => {
     const a = r.ar === null ? null : round(r.ar, 1), p = r.pr === null ? null : round(r.pr, 1), c = xy(r); if (a !== null) { sa = round(sa + a, 1); na++; } if (p !== null) { sp = round(sp + p, 1); np++; }
-    return [{ v: i + 1, s: 'int' }, intOr(r.to), intOr(r.no), T(r.own), T(r.tel), T(r.adr), T(r.gcn), N1(a), N1(p), a !== null && p !== null ? { v: round(a - p, 1), s: 'n1' } : T(''), T(r.ld), T(r.ln), T(ST[r.st]), { v: r.items.length, s: 'int' }, { v: r.ph.length, s: 'int' }, T(r.note), T(r.who), T(when(r.t0)), T(when(r.t)), c ? { v: round(c[0], 3), s: 'n3' } : T(''), c ? { v: round(c[1], 3), s: 'n3' } : T(''), r.fix && r.fix.acc ? { v: round(r.fix.acc, 1), s: 'n1' } : T(''), T(r.file)];
-  });
+    return [{ v: i + 1, s: 'int' }, intOr(r.to), intOr(r.no), T(r.own), T(r.tel), T(r.adr), T(r.gcn), N1(a), N1(p), a !== null && p !== null ? { v: round(a - p, 1), s: 'n1' } : T(''), T(r.ld), T(r.ln), T(ST[r.st]), { v: r.items.length, s: 'int' }, { v: r.ph.length, s: 'int' }, T(r.note), T(r.who), T(when(r.t0)), T(when(r.t)), c ? { v: round(c[0], 3), s: 'n3' } : T(''), c ? { v: round(c[1], 3), s: 'n3' } : T(''), r.fix && r.fix.acc ? { v: round(r.fix.acc, 1), s: 'n1' } : T(''), T(r.file), T(a !== null ? r.ck || '' : '')];
+  }), nk = recs.filter(r => r.ar !== null && r.ck).length;
   const t1 = C1.map((c, i) => i === 3 ? T('Tổng cộng', 'total') : i === 7 && na ? { v: sa, s: 'total1' } : i === 8 && np ? { v: sp, s: 'total1' } : T('', 'total')), tw = twins(recs).size;
   const C2 = [['STT', 6], ['Tờ', 7], ['Thửa', 8], ['Chủ sử dụng', 26], ['Nhóm', 18], ['Tên tài sản', 26], ['Quy cách', 28], ['Diễn giải', 26], ['Đơn vị', 9], ['Số lượng', 12], ['Ghi chú', 28]], b2 = []; let miss = 0;
   for (const r of recs) for (const it of r.items) { if (it.v === null) miss++; b2.push([{ v: b2.length + 1, s: 'int' }, intOr(r.to), intOr(r.no), T(r.own), T(it.g), T(it.n), T(it.q), T(exprOf(it)), T(it.u), it.v === null ? T('') : { v: round(it.v, 2), s: 'n2' }, T(it.c)]); }
   const C3 = [['STT', 6], ['Tên tệp', 58], ['Tờ', 7], ['Thửa', 8], ['Chủ sử dụng', 24], ['Chú thích', 26], ['Chụp lúc', 17], ['X (m)', 14], ['Y (m)', 13], ['Vĩ độ WGS-84', 14], ['Kinh độ WGS-84', 14], ['Sai số (m)', 9], ['Nguồn vị trí', 18]], b3 = [];
   for (const r of recs) for (const id of r.ph) { const p = photos && photos.get(id), c = p && p.ll ? pxy(p) : null; b3.push([{ v: b3.length + 1, s: 'int' }, T(!p ? '(không đọc được ảnh)' : p.name || '(không kèm ảnh)'), intOr(r.to), intOr(r.no), T(r.own), T(p ? p.cap : ''), T(p ? when(p.t) : ''), c ? { v: round(c[0], 3), s: 'n3' } : T(''), c ? { v: round(c[1], 3), s: 'n3' } : T(''), p && p.ll ? { v: +p.ll[1].toFixed(8), s: 'n8' } : T(''), p && p.ll ? { v: +p.ll[0].toFixed(8), s: 'n8' } : T(''), p && p.acc ? { v: round(p.acc, 1), s: 'n1' } : T(''), T(!p ? '' : p.src === 'gps' ? 'GPS' : p.src === 'exif' ? 'ghi sẵn trong ảnh' : 'không có vị trí')]); }
   const C4 = [['STT', 6], ['Nhóm', 20], ['Tên tài sản', 32], ['Đơn vị', 10], ['Tổng số lượng', 15], ['Số thửa có', 11], ['Ghi chú', 40]], b4 = totals(recs).map((q, i) => [{ v: i + 1, s: 'int' }, T(q.g), T(q.n), T(q.u), q.none === q.rows ? T('') : { v: q.v, s: 'n2' }, { v: q.recs.size, s: 'int' }, T(q.none ? q.none + ' dòng chưa có số lượng, chưa tính vào tổng' : '')]);
-  return [sheet('Thửa đất', 'TỔNG HỢP KIỂM KÊ CÁC THỬA ĐẤT', C1, b1, recs.length ? t1 : null, ['Tổng diện tích là tổng các số đã làm tròn ghi trong cột' + (na < recs.length ? '; ' + (recs.length - na) + ' thửa chưa có hình trên bản vẽ nên chưa có diện tích đo' : '') + '.', 'X là hướng Bắc, Y là hướng Đông.'].concat(tw ? ['Có ' + tw + ' phiếu trùng thửa với phiếu khác trong bảng, tổng diện tích tính cả các phiếu này; cần xem lại.'] : [])),
+  return [sheet('Thửa đất', 'TỔNG HỢP KIỂM KÊ CÁC THỬA ĐẤT', C1, b1, recs.length ? t1 : null, ['Tổng diện tích là tổng các số đã làm tròn ghi trong cột' + (na < recs.length ? '; ' + (recs.length - na) + ' thửa chưa có hình trên bản vẽ nên chưa có diện tích đo' : '') + '.', 'X là hướng Bắc, Y là hướng Đông.'].concat(nk ? ['Có ' + nk + ' thửa mà diện tích đo cần kiểm tra lại trước khi dùng, lý do ghi ở cột cuối.'] : [], tw ? ['Có ' + tw + ' phiếu trùng thửa với phiếu khác trong bảng, tổng diện tích tính cả các phiếu này; cần xem lại.'] : [])),
     sheet('Tài sản', 'CHI TIẾT TÀI SẢN TRÊN ĐẤT', C2, b2, null, miss ? ['Có ' + miss + ' dòng chưa có số lượng.'] : []), sheet('Ảnh', 'DANH SÁCH ẢNH', C3, b3, null, []), sheet('Tổng hợp tài sản', 'TỔNG HỢP TÀI SẢN THEO TÊN VÀ ĐƠN VỊ', C4, b4, null, ['Mỗi dòng cộng các tài sản cùng nhóm, cùng tên, cùng đơn vị; quy cách khác nhau vẫn cộng chung.'])];
 }
 const itemText = it => one(it.n || 'Tài sản chưa đặt tên') + (it.q ? ' (' + it.q + ')' : '') + ': ' + (it.v === null ? 'chưa có số lượng' : (exprOf(it) ? calc(it.e).say + ' = ' : '') + qty(it.v) + ' ' + it.u) + (it.c ? '; ' + it.c : '');
 function shareText(r, set) {
   const l = ['KIỂM KÊ THỬA ĐẤT' + (set && set.proj ? ' · ' + set.proj : ''), nameOf(r), 'Trạng thái: ' + ST[r.st]], add = (k, v) => { if (v) l.push(k + ': ' + v); };
-  add('Chủ sử dụng', r.own); add('Điện thoại', r.tel); add('Địa chỉ', r.adr); add('Giấy tờ về đất', r.gcn); if (r.ar !== null) add('Diện tích đo trên bản vẽ', fx(r.ar, 1) + ' m²'); if (r.pr !== null) add('Diện tích ghi trên bản đồ, danh sách', fx(r.pr, 1) + ' m²'); add('Loại đất theo bản đồ', r.ld); add('Loại đất hiện trạng', r.ln);
+  add('Chủ sử dụng', r.own); add('Điện thoại', r.tel); add('Địa chỉ', r.adr); add('Giấy tờ về đất', r.gcn); if (r.ar !== null) add('Diện tích đo trên bản vẽ', fx(r.ar, 1) + ' m²'); if (r.pr !== null) add('Diện tích ghi trên bản đồ, danh sách', fx(r.pr, 1) + ' m²'); if (r.ar !== null) add('Lưu ý về diện tích đo', r.ck); add('Loại đất theo bản đồ', r.ld); add('Loại đất hiện trạng', r.ln);
   if (r.items.length) { l.push('Tài sản (' + r.items.length + '):'); for (const g of Array.from(new Set(r.items.map(i => i.g)))) { l.push('- ' + g); for (const it of r.items) if (it.g === g) l.push('   + ' + itemText(it)); } } else l.push('Tài sản: chưa ghi');
   if (r.ph.length) l.push('Ảnh: ' + r.ph.length); add('Ghi chú', r.note); add('Người kiểm kê', r.who); l.push('Cập nhật ' + when(r.t)); if (r.c) l.push('Vị trí: https://www.google.com/maps?q=' + r.c[1].toFixed(7) + ',' + r.c[0].toFixed(7)); return l.join('\n');
 }
@@ -12861,6 +13019,7 @@ const HELP = [
   'Ảnh chụp trong phiếu lấy vị trí GPS lúc chụp. Ảnh chọn từ thư viện chỉ có vị trí khi trong tệp ảnh có ghi sẵn.',
   '“Đã xong, sang thửa gần nhất chưa làm” đánh dấu thửa này rồi mở thửa chưa kiểm kê gần chỗ bạn đứng nhất.',
   'Lập danh sách trước khi đi: lấy từ bảng thống kê thu hồi, từ số thửa ghi trên bản vẽ, hoặc nhập danh sách chủ sử dụng từ Excel.',
+  'Phiếu ghi “cần kiểm tra” là thửa mà ứng dụng chưa chắc về diện tích đo, thường do nhà vẽ liền cạnh thửa. Lý do ghi trong phiếu và ở cột cuối của tệp Excel.',
   'Nhập danh sách chủ sử dụng chỉ điền vào ô còn trống; số liệu đã ghi tại thực địa được giữ nguyên trừ khi bạn chọn “Ghi đè”.',
   'Cuối ngày xuất Excel, kèm ảnh đã đóng dấu tọa độ nếu cần, và bấm “Sao lưu (.zip)” để giữ thêm một bản ngoài máy.',
   'Nhiều người cùng làm: lập danh sách trên một máy, gửi bản sao lưu cho các máy khác khôi phục rồi chia nhau đi. Cuối ngày khôi phục các bản sao lưu vào một máy để gộp; cùng một phiếu thì bản sửa sau cùng được giữ.'
@@ -12924,21 +13083,32 @@ async function photoOf(id) {
   const k = 'ka:' + id, x = wait.get(k) || fly.get(k); if (x && x.v) return x.v; let p = null;
   await A.tx('readonly', s => { const q = s.get(id); q.onsuccess = () => { p = q.result || null; }; }, 'ka'); if (!p || !p.b || !p.b.byteLength) throw new Error('không đọc được ảnh trong bộ nhớ của máy'); return p;
 }
+// Các lần nhập có ghi đè, mới nhất ở cuối (tối đa 3 lần, giữ 7 ngày): { t, l: [[mã phiếu, [[ô, trước khi nhập, sau khi nhập], …]], …] }. Nhớ xuống máy ở kho 'f' để đóng ứng dụng rồi vẫn lấy lại được
+const IMPF = ['to', 'own', 'tel', 'adr', 'gcn', 'ld', 'ln', 'note', 'pr'], OVK = 'kk-ghide', BOOT = Date.now(); let overs = [];
+const overPut = () => A.tx('readwrite', s => { if (overs.length) s.put(overs, OVK); else s.delete(OVK); }).catch(() => { /* máy hết chỗ: chỉ lấy lại được tới khi đóng ứng dụng */ });
+const overCut = ids => { let k = 0; for (const o of overs) { const n = o.l.length; o.l = o.l.filter(x => !ids.has(x[0])); k += n - o.l.length; } if (k) { overs = overs.filter(o => o.l.length); overPut(); } };          // xóa phiếu thì bỏ luôn thông tin cũ của phiếu ấy
+async function overBack() {
+  let l = null; try { l = await A.tx('readonly', (s, get, done) => get(OVK, done)); } catch (e) { return; } if (!Array.isArray(l)) return; const now = Date.now(), val = (i, v) => i === 8 ? v === null || isNum(v) : typeof v === 'string';
+  const ok = l.filter(o => o && now - o.t < 7 * 864e5 && o.t - now < 864e5 && Array.isArray(o.l)).map(o => ({ t: o.t, l: o.l.filter(x => Array.isArray(x) && typeof x[0] === 'string' && Array.isArray(x[1]) && x[1].every(d => Array.isArray(d) && IMPF[d[0]] && val(d[0], d[1]) && val(d[0], d[2]))) })).filter(o => o.l.length);
+  overs = ok.concat(overs).slice(-3); if (ok.length !== l.length) overPut();
+}
 async function loadAll() {
   try {
     let got = []; await A.tx('readonly', s => { const q = s.getAll(); q.onsuccess = () => { got = q.result || []; }; }, 'kk');
     const have = new Set(recs.map(r => r.id)); for (const o of got) if (o && o.id && !have.has(o.id) && !gone.has(o.id)) { for (const f of Object.keys(MAX)) if (typeof o[f] !== 'string') o[f] = ''; for (const f of ['items', 'ph', 'hll']) if (!Array.isArray(o[f])) o[f] = []; o.hll = o.hll.filter(Array.isArray); if (o.pll) o.pll = Array.isArray(o.pll) ? o.pll.filter(Array.isArray) : undefined; if (!ST[o.st]) o.st = 0; for (const f of ['ar', 'pr']) if (!isNum(o[f])) o[f] = null; recs.push(o); }
     noRead = false;
   } catch (e) { noRead = true; }
-  if (!noRead) await capBack(); loaded = true; ver++; A.redraw(); if (A.sheetKind === 'kk') showList();
+  if (!noRead) { await capBack(); await overBack(); } loaded = true; ver++; A.redraw(); if (A.sheetKind === 'kk') showList();
 }
 
 // ---------- Thửa trên bản vẽ -> dữ kiện của phiếu ----------
 const docLabel = d => d ? d.name : A.D.name;
 const toOf = name => typeof set.tos[name] === 'string' ? set.tos[name] : sheetOf(name);
 const mp2 = () => { const k = A.D.mp || 1; return k * k; }, net = l => l.reduce((s, g) => s + (g.hole ? -1 : 1) * A.ringArea(g.p).a, 0);
+const up1 = s => s[0].toUpperCase() + s.slice(1), CK = /kiểm tra lại/, ckOf = l => (l || []).filter(s => CK.test(s)).map(up1).join('. ').slice(0, 600);          // ck: điều phải kiểm tra lại về diện tích đo, đi theo phiếu ra Excel và khi chia sẻ
+const GEO = ['ll', 'hll', 'pll', 'c', 'xy', 'hxy', 'cxy', 'g', 'file', 'k', 'ar', 'ck'];          // các phần lấy theo hình thửa trên bản vẽ
 const llOf = p => { const o = []; for (let i = 0; i < p.length; i += 2) { const w = A.toLL(p[i], p[i + 1]); o.push(w[1], w[0]); } return o; };
-const blankRec = o => Object.assign({ id: Survey.uid(), to: '', no: '', ar: null, pr: null, ld: '', ln: '', own: '', tel: '', adr: '', gcn: '', st: 0, items: [], note: '', who: '', ll: null, hll: [], c: null, xy: null, file: '', k: '', t0: 0, t: 0, fix: null, ph: [] }, o);
+const blankRec = o => Object.assign({ id: Survey.uid(), to: '', no: '', ar: null, pr: null, ld: '', ln: '', ck: '', own: '', tel: '', adr: '', gcn: '', st: 0, items: [], note: '', who: '', ll: null, hll: [], c: null, xy: null, file: '', k: '', t0: 0, t: 0, fix: null, ph: [] }, o);
 // rings: [{ p: E, N…, hole, ll }] -> phần hình của phiếu
 function shape(rings, geo) {
   const outs = rings.filter(r => !r.hole).sort((a, b) => Math.abs(area2(b.p)) - Math.abs(area2(a.p))), hs = rings.filter(r => r.hole), o = {}; if (!outs.length) return o;
@@ -12949,7 +13119,7 @@ function shape(rings, geo) {
 function factsOf(e) {
   Gpmb.carveOut(e); const D = A.D, grp = A.selGroup(e), raw = net(grp), d = A.docOf(e) || (A.docs.length === 1 ? A.docs[0] : null), q = Gpmb.recOf(e, raw), at = attrsOf(e);
   const r = blankRec(Object.assign({ no: String(q.no || ''), to: String(q.sheet || '') || toOf(docLabel(d)), ar: raw * mp2(), pr: q.area !== null && q.area > 0 ? q.area : null, ld: q.land || '', own: at.owner || q.owner || '', file: docLabel(d), k: d ? d.key || '' : '' }, shape(grp.map(g => ({ p: g.p, hole: !!g.hole, ll: g.g })), D.geo)));
-  if (D.geo && Survey.origin) Object.assign(r, Survey.origin(d)); r._notes = q.notes || []; r._hint = Gpmb.guessed(e); r._raw = raw; return r;
+  if (D.geo && Survey.origin) Object.assign(r, Survey.origin(d)); r._notes = q.notes || []; r._hint = Gpmb.guessed(e); r.ck = ckOf(r._hint.must); r._raw = raw; return r;
 }
 const attrsOf = e => { const q = e.attrs ? Gpmb.fromAttrs(e.attrs, e.name, NaN) : null; return q || {}; };
 let memo = new WeakMap(), memoV = '';
@@ -12959,7 +13129,8 @@ function lookup(e) {
 }
 const live = r => recs.indexOf(r) >= 0;
 const okEnt = e => !!e && e.k === 0 && !!e.closed && !e.gp && e.p.length >= 6;
-A.hooks.selBtns.push(e => { if (!okEnt(e)) return ''; const r = lookup(e).rec; return btn('kk-open', r ? 'Kiểm kê: ' + ST[r.st].toLowerCase() : 'Kiểm kê', 'kk-go'); });
+const inPlot = e => { const t = Gpmb.whole(e); return okEnt(t) ? t : e; };          // đang chọn hình nhà nằm trong thửa thì phiếu là phiếu của thửa ấy
+A.hooks.selBtns.push(e => { if (!okEnt(e)) return ''; const t = inPlot(e), m = lookup(t), r = m.rec, n = t !== e && m.q.no ? ' thửa ' + esc(m.q.no) : ''; return btn('kk-open', 'Kiểm kê' + n + (r ? ': ' + ST[r.st].toLowerCase() : ''), 'kk-go'); });
 A.hooks.stand.push(e => {
   if (!okEnt(e)) return null; const r = lookup(e).rec;
   return { text: r ? [r.own, ST[r.st].toLowerCase()].filter(Boolean).join(' · ') : recs.length ? 'chưa có phiếu kiểm kê' : '', btn: '<button type="button" class="btn sm" data-act="kk-open" data-from="stand">Kiểm kê</button>', color: r ? (A.pal.dark ? L : C)[r.st] : '' };
@@ -12967,7 +13138,7 @@ A.hooks.stand.push(e => {
 X['kk-open'] = el => {
   const e = el && el.dataset && el.dataset.from === 'stand' ? A.standing || (A.gps && A.gps.v && A.areaAt(A.gps.v[0], A.gps.v[1])) : A.sel; if (!okEnt(e)) { A.toast('Chưa xác định được thửa khép kín ở chỗ này. Chạm vào giữa thửa rồi bấm Kiểm kê.', 5000); return; }
   if (Gpmb.waiting && Gpmb.waiting(e)) { A.toast('Đang tìm đúng thửa ở chỗ này. Chờ vài giây rồi bấm lại.', 4000); return; }
-  const m = lookup(e); openRec(m.rec || m.q, m.rec ? m : { q: null, amb: m.amb, notes: m.q._notes });
+  const m = lookup(inPlot(e)); openRec(m.rec || m.q, m.rec ? m : { q: null, amb: m.amb, notes: m.q._notes });
 };
 
 // ---------- Phiếu của một thửa ----------
@@ -12975,7 +13146,7 @@ let cur = null, ed = -1, grpSel = GROUPS[2].g, undo = null, armDel = '', info = 
 // Ghi vào phiếu lần đầu: lập phiếu, nối hình thửa, ghi vị trí GPS và người kiểm kê
 function touch(r, soft) {
   if (!live(r)) { r.t0 = Date.now(); recs.push(r); gone.delete(r.id); if ($('kkDel')) $('kkDel').hidden = false; try { if (recs.length === 1 && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* không hỗ trợ */ } }
-  if (r._link) { const q = r._link; r._link = null; for (const f of ['ll', 'hll', 'pll', 'c', 'xy', 'hxy', 'cxy', 'g', 'file', 'k', 'ar']) if (q[f] !== undefined) r[f] = q[f]; if (!r.to) r.to = q.to; if (r.pr === null) r.pr = q.pr; if (!r.ld) r.ld = q.ld; forget(r); A.redraw(); }
+  if (r._link) { const q = r._link; r._link = null; for (const f of GEO) if (q[f] !== undefined) r[f] = q[f]; if (!r.to) r.to = q.to; if (r.pr === null) r.pr = q.pr; if (!r.ld) r.ld = q.ld; forget(r); A.redraw(); }
   const g = A.gps; if (g && !g.lost && isFinite(g.lat)) { const f = { lon: g.lon, lat: g.lat, acc: g.acc || 0, t: Date.now() }, far = q => r.c ? metres(r.c[0], r.c[1], q.lon, q.lat) : Infinity; if (!r.fix || far(f) < far(r.fix)) r.fix = f; }
   if (set.who) r.who = set.who; if (!soft && r.st === 0 && r._st0 !== true) { r.st = 1; drawSt(); A.redraw(); }
 }
@@ -12988,17 +13159,37 @@ const better = (m, q) => { const g = geomOf(q), h = m.rec && geomOf(m.rec); retu
 // m: kết quả tra phiếu khi mở từ bản vẽ (q: dữ kiện của thửa đang mở)
 function openRec(r, m) {
   m = m || {}; hurry(); if (cur && cur !== r) { closeEd(); cur._link = null; } cur = r; ed = -1; undo = null; armDel = ''; info = m; if (m.q && better(m, m.q)) r._link = m.q;
-  if (!m.q && !r._link) { const g = geomOf(r), v = g && !g.rings.length ? viewOf(r) : null, e = v && A.areaAt(v.c[0], v.c[1]); if (okEnt(e)) { const q = factsOf(e); if (keyNo(q.no) === keyNo(r.no) && geomOf(q)) { r._link = q; info = { by: 'hình' }; } } }      // phiếu lập từ chữ số thửa: lấy hình thửa tại chỗ chữ đó
+  if (!m.q && !r._link) { const g = geomOf(r), v = g && !g.rings.length ? viewOf(r) : null, e = v && A.areaAt(v.c[0], v.c[1]); seeking = null; if (v && !(okEnt(e) && !(Gpmb.waiting && Gpmb.waiting(e)) && join(r, e))) seek(r, v); }      // phiếu lập từ chữ số thửa: lấy hình thửa tại chỗ chữ đó
   showForm();
+}
+const join = (r, e) => { const q = factsOf(e); if (keyNo(q.no) !== keyNo(r.no) || !geomOf(q)) return false; r._link = q; info = { by: 'hình' }; return true; };
+// Thửa có số tại một điểm, tính ở nền bằng cách của dải báo GPS nên đúng cả khi máy chậm; still(): còn cần kết quả không
+function askAt(v, still, done) {
+  let g = null; try { g = Gpmb.ask && Gpmb.ask(v[0], v[1]); } catch (e) { console.error(e); }
+  const go = () => {
+    if (!still()) return; const t = performance.now(); let s = { done: true, value: null };
+    try { if (g) do s = g.next(); while (!s.done && performance.now() - t < 14); } catch (e) { console.error(e); s = { done: true, value: null }; }
+    if (!s.done) { setTimeout(go, 3); return; } const o = s.value && s.value.live() ? s.value.at(v[0], v[1]) : null; done(o && okEnt(o.e) ? o.e : null);
+  };
+  setTimeout(go, 0);
+}
+// Chưa ra ngay đúng thửa (bản vẽ nét rời, máy chậm) thì tính tiếp ở nền rồi mới nối hình; không lấy tạm vùng đang dở vì có thể thiếu diện tích
+let seeking = null;
+function seek(r, v) {
+  seeking = r; const t0 = r.t;
+  askAt(v.c, () => { if (seeking === r && cur === r) return true; if (seeking === r) seeking = null; return false; }, e => {
+    seeking = null; const h = geomOf(r); if (e && !r._link && !(h && h.rings.length) && join(r, e) && r.t !== t0) { touch(r, true); put(r); }          // đã gõ trong lúc chờ: ghi luôn hình vào phiếu
+    if ($('kkArea')) $('kkArea').innerHTML = areaHtml(r) + insideHtml(r); A.redraw();
+  });
 }
 const F = (k, label, val, more) => '<div class="field"><label for="kk_' + k + '">' + label + '</label><input id="kk_' + k + '" data-kk="' + k + '" data-id="' + cur.id + '" autocomplete="off" maxlength="' + MAX[k] + '" value="' + esc(val) + '"' + (more || '') + '></div>';
 function areaHtml(r) {
   const q = r._link || r, a = q.ar, p = r.pr !== null ? r.pr : q.pr, kv = [], d = a !== null && p !== null ? a - p : 0;
   if (a !== null) kv.push(['Diện tích đo trên bản vẽ', fx(a, 1)]); if (p !== null) kv.push(['Diện tích ghi trên bản đồ', fx(p, 1)]); const big = a !== null && p !== null && Math.abs(d) > Math.max(1, 0.01 * p);
-  let h = kv.length ? '<div class="kv">' + kv.map(x => '<div><label>' + x[0] + '</label><b>' + x[1] + ' <small>m²</small></b></div>').join('') + '</div>' : '<p class="note">Thửa này chưa nối với hình trên bản vẽ nên chưa có diện tích đo. Chạm vào thửa trên bản đồ rồi bấm Kiểm kê để nối.</p>';
+  let h = a === null && seeking === r ? '<p class="note">Đang tìm hình thửa trên bản vẽ…</p>' : kv.length ? '<div class="kv">' + kv.map(x => '<div><label>' + x[0] + '</label><b>' + x[1] + ' <small>m²</small></b></div>').join('') + '</div>' : '<p class="note">Thửa này chưa nối với hình trên bản vẽ nên chưa có diện tích đo. Chạm vào thửa trên bản đồ rồi bấm Kiểm kê để nối.</p>';
   if (big) h += '<p class="warn">Hai diện tích chênh nhau ' + fx(Math.abs(round(a, 1) - round(p, 1)), 1) + ' m² (' + fx(Math.abs(d) / p * 100, 1) + '%). Kiểm tra lại số thửa hoặc ranh thửa.</p>';
-  if (q._hint && q._hint.length) h += '<p class="note">' + esc(q._hint.map(s => s[0].toUpperCase() + s.slice(1)).join('. ')) + '.</p>';
-  return h;
+  const say = q._hint && q._hint.length ? q._hint : [], must = say.length ? say.must || [] : q.ck ? [q.ck] : [], more = say.filter(s => !must.includes(s)), line = (l, c) => l.length ? '<p class="' + c + '">' + esc(l.map(up1).join('. ')) + '.</p>' : '';
+  return h + line(must, 'warn') + line(more, 'note');
 }
 // Phần trong, ngoài ranh thu hồi: chỉ khi đang đặt ranh và thửa có hình
 function insideHtml(r) {
@@ -13017,7 +13208,7 @@ function showForm() {
   if (r._link && info.by === 'số') h += '<p class="note">Phiếu có sẵn được nối với thửa đang chọn theo số thửa. Kiểm tra tên chủ trước khi ghi.</p>';
   if (info.amb && info.amb.length) h += '<p class="warn">Có ' + info.amb.length + ' phiếu cùng số thửa này, chưa rõ phiếu nào của thửa đang chọn. Chọn đúng phiếu, hoặc ghi tiếp để lập phiếu mới.</p><div class="row">' + info.amb.slice(0, 6).map(a => btn('kk-amb', esc([a.to ? 'Tờ ' + a.to : 'Chưa rõ tờ', a.own].filter(Boolean).join(' · ')), 'sm', ' data-id="' + a.id + '"')).join('') + '</div>';
   for (const t of tw.slice(0, 3)) h += '<p class="warn">Thửa này còn một phiếu khác' + (t.own ? ' ghi tên ' + esc(t.own) : '') + ', sửa ' + when(t.t) + '.</p><div class="row">' + btn('kk-row', 'Mở phiếu kia', 'sm', ' data-id="' + t.id + '"') + '</div>';
-  h += '<div class="kk-2">' + F('to', 'Tờ', r.to || (r._link ? r._link.to : ''), ' inputmode="numeric"') + F('no', 'Thửa', r.no) + '</div>' + '<div id="kkArea">' + areaHtml(r) + '</div>' + insideHtml(r);
+  h += '<div class="kk-2">' + F('to', 'Tờ', r.to || (r._link ? r._link.to : ''), ' inputmode="numeric"') + F('no', 'Thửa', r.no) + '</div>' + '<div id="kkArea">' + areaHtml(r) + insideHtml(r) + '</div>';
   if (!isLive && info.notes && info.notes.length) h += '<p class="note">Nhãn trên bản vẽ: ' + esc(info.notes.join('; ')) + '.</p>';
   if (isLive && q && info.by === 'hình' && geomOf(r) && r.ar !== null && Math.abs(q.ar - r.ar) > 0.05) h += '<p class="note">Thửa đang mở trên bản vẽ có diện tích ' + fx(q.ar, 1) + ' m², khác hình đã ghi trong phiếu.</p><div class="row">' + btn('kk-relink', 'Lấy hình theo bản vẽ đang mở', 'sm') + '</div>';
   h += '<div class="kk-st" id="kkSt" role="group" aria-label="Trạng thái">' + stHtml(r) + '</div>' +
@@ -13039,27 +13230,27 @@ function look(r, zoom) {
 function entOf(v) {
   const b = v.bb, w = b[2] - b[0], h = b[3] - b[1], off = e => Math.abs(e.bb[0] - b[0]) + Math.abs(e.bb[1] - b[1]) + Math.abs(e.bb[2] - b[2]) + Math.abs(e.bb[3] - b[3]);
   let best = null, d = Infinity; const ok = () => d < 0.02 * (w + h), test = (x, y) => { const e = A.areaAt(x, y); if (!e) return; const k = off(e); if (k < d) { d = k; best = { e, at: [x, y] }; } };
-  test(v.c[0], v.c[1]); if (!v.m.length || ok()) return best;
+  test(v.c[0], v.c[1]); if (best && Gpmb.waiting && Gpmb.waiting(best.e)) return Object.assign(best, { slow: true }); if (!v.m.length || ok()) return best;          // slow: còn đang dò
   const inn = (x, y) => { let c = false; for (const q of v.m) for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) if ((q[i + 1] > y) !== (q[j + 1] > y) && x < (q[j] - q[i]) * (y - q[i + 1]) / (q[j + 1] - q[i + 1]) + q[i]) c = !c; return c; };
   const until = Date.now() + 1500; for (const n of [4, 9, 23]) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = b[0] + w * (i + 0.5) / n, y = b[1] + h * (j + 0.5) / n; if (inn(x, y)) { test(x, y); if (ok() || Date.now() > until) return best; } }
   return best;
 }
-X['kk-sel'] = () => { const v = cur && viewOf(cur._link || cur); if (!v) { A.toast(A.D.geo ? 'Phiếu này chưa có vị trí trên bản đồ.' : 'Bản vẽ đang mở không phải bản vẽ của phiếu này.', 4500); return; } const h = entOf(v); if (h) A.selectEnt(h.e, h.at); else A.toast('Bản vẽ đang mở không có thửa khép kín ở vị trí này.', 4500); };
+X['kk-sel'] = () => { const v = cur && viewOf(cur._link || cur); if (!v) { A.toast(A.D.geo ? 'Phiếu này chưa có vị trí trên bản đồ.' : 'Bản vẽ đang mở không phải bản vẽ của phiếu này.', 4500); return; } const r = cur, h = entOf(v), go = h => { if (h) A.selectEnt(h.e, h.at); else A.toast('Bản vẽ đang mở không có thửa khép kín ở vị trí này.', 4500); }; if (!h || !h.slow) { go(h); return; } A.toast('Đang tìm thửa trên bản vẽ…', 4000); askAt(v.c, () => cur === r && A.sheetKind === 'kk-f', e => go(e ? { e, at: v.c } : h)); };
 X['kk-amb'] = el => { const r = recs.find(x => x.id === el.dataset.id), q = cur; if (!r || !q || live(q)) return; openRec(r, { q, by: 'số', amb: [] }); };
-X['kk-relink'] = () => { const r = cur, q = info.q; if (!r || !q) return; for (const f of ['pll', 'hxy', 'g']) delete r[f]; for (const f of ['ll', 'hll', 'pll', 'c', 'xy', 'hxy', 'cxy', 'g', 'file', 'k', 'ar']) if (q[f] !== undefined) r[f] = q[f]; forget(r); put(r); info = {}; showForm(); said('Đã lấy hình và diện tích theo bản vẽ đang mở.'); };
+X['kk-relink'] = () => { const r = cur, q = info.q; if (!r || !q) return; for (const f of ['pll', 'hxy', 'g']) delete r[f]; for (const f of GEO) if (q[f] !== undefined) r[f] = q[f]; forget(r); put(r); info = {}; showForm(); said('Đã lấy hình và diện tích theo bản vẽ đang mở.'); };
 X['kk-st'] = el => { const r = cur; if (!r) return; const v = +el.dataset.v; touch(r, true); r.st = v; r._st0 = v === 0; put(r); drawSt(); saidSave(); A.redraw(); };
 $('sheetBody').addEventListener('input', ev => {
   const t = ev.target, k = t.dataset ? t.dataset.kk : ''; if (!k) return; const r = cur && cur.id === t.dataset.id ? cur : recs.find(x => x.id === t.dataset.id); if (!r) return;
   const v = k === 'note' ? t.value.slice(0, MAX.note) : one(t.value).slice(0, MAX[k]); if (r[k] === v) return; touch(r); r[k] = v; later(r);
   if (r !== cur) return; if (k === 'tel') $('kkCall').innerHTML = telHtml(r); if (k === 'no' || k === 'to') { $('sheetTitle').textContent = nameOf(r); A.redraw(); }
 });
-X['kk-share'] = async () => { if (!cur) return; hurry(); const text = shareText(cur._link ? Object.assign({}, cur, { ar: cur._link.ar, c: cur._link.c }) : cur, set); if (navigator.share) { try { await navigator.share({ title: nameOf(cur), text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } A.copy(text, 'Đã sao chép nội dung phiếu. Dán vào Zalo hoặc tin nhắn.'); };
+X['kk-share'] = async () => { if (!cur) return; hurry(); const text = shareText(cur._link ? Object.assign({}, cur, { ar: cur._link.ar, ck: cur._link.ck, c: cur._link.c }) : cur, set); if (navigator.share) { try { await navigator.share({ title: nameOf(cur), text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } A.copy(text, 'Đã sao chép nội dung phiếu. Dán vào Zalo hoặc tin nhắn.'); };
 X['kk-go'] = () => { const c = cur && (cur.c || (cur._link && cur._link.c)); if (!c || !A.D.geo) return; const p = A.fromLL(c[1], c[0]), n = inText(cur); A.closeSheet(); A.setTarget(p[0], p[1], n, true); };
 X['kk-del'] = el => {
   const r = cur; if (!r || !live(r)) return; if (armDel !== r.id) { armDel = r.id; el.textContent = 'Bấm lần nữa để xóa hẳn' + (r.ph.length ? ' phiếu và ' + r.ph.length + ' ảnh' : ''); return; }
   drop([r]); cur = null; said('Đã xóa phiếu ' + inText(r) + '.'); showList(); A.redraw();
 };
-function drop(l) { const s = new Set(l); recs = recs.filter(x => !s.has(x)); ver++; for (const r of l) { gone.add(r.id); soon.delete(r); wait.set('kk:' + r.id, { s: 'kk', id: r.id, v: null }); for (const id of r.ph) wait.set('ka:' + id, { s: 'ka', id, v: null }); } return flush(); }
+function drop(l) { const s = new Set(l); recs = recs.filter(x => !s.has(x)); ver++; overCut(new Set(l.map(r => r.id))); for (const r of l) { gone.add(r.id); soon.delete(r); wait.set('kk:' + r.id, { s: 'kk', id: r.id, v: null }); for (const id of r.ph) wait.set('ka:' + id, { s: 'ka', id, v: null }); } return flush(); }
 X['kk-next'] = () => {
   const r = cur; if (!r) return; closeEd(); touch(r, true); r.st = 2; put(r); A.redraw();
   const g = gpsNow(), v = r.c || (g ? [g.lon, g.lat] : null), from = g && r.c && metres(g.lon, g.lat, r.c[0], r.c[1]) < 3000 ? [g.lon, g.lat] : v, todo = recs.filter(x => x !== r && x.st === 0), pool = todo.length ? todo : recs.filter(x => x !== r && x.st === 1); let best = null, bd = Infinity;
@@ -13238,7 +13429,7 @@ function chosen() {
   else out = set.sort === 'last' ? o.slice().sort((a, b) => b.t - a.t) : sortNo(o);
   if (s) { const i = new Map(out.map((r, j) => [r, j])); out.sort((a, b) => (k.get(b) > 2) - (k.get(a) > 2) || i.get(a) - i.get(b)); } return out;
 }
-const rowHtml = r => { const d = distOf(r), a = r.ar !== null ? r.ar : r.pr; return '<li><button type="button" class="kk-row" data-act="kk-row" data-id="' + r.id + '">' + badge(r.st) + '<span><b>' + esc(nameOf(r)) + '</b>' + (r.own ? ' · ' + esc(r.own) : '') + '<br><span class="sub2">' + [ST[r.st], a !== null ? fx(a, 1) + ' m²' : '', r.items.length ? r.items.length + ' tài sản' : '', r.ph.length ? r.ph.length + ' ảnh' : ''].filter(Boolean).join(' · ') + '</span></span><small data-d="' + r.id + '">' + (d === null ? '' : far(d)) + '</small></button></li>'; };
+const rowHtml = r => { const d = distOf(r), a = r.ar !== null ? r.ar : r.pr; return '<li><button type="button" class="kk-row" data-act="kk-row" data-id="' + r.id + '">' + badge(r.st) + '<span><b>' + esc(nameOf(r)) + '</b>' + (r.own ? ' · ' + esc(r.own) : '') + '<br><span class="sub2">' + [ST[r.st], a !== null ? fx(a, 1) + ' m²' + (r.ck ? ' (cần kiểm tra)' : '') : '', r.items.length ? r.items.length + ' tài sản' : '', r.ph.length ? r.ph.length + ' ảnh' : ''].filter(Boolean).join(' · ') + '</span></span><small data-d="' + r.id + '">' + (d === null ? '' : far(d)) + '</small></button></li>'; };
 function rowsHtml() {
   const l = chosen(), n = l.length; return (n ? '<ul class="list kk-l">' + l.slice(0, shown).map(rowHtml).join('') + '</ul>' : '<p class="note">' + (q ? 'Không có thửa nào khớp “' + esc(q) + '”.' : 'Không có thửa nào ở trạng thái này.') + '</p>') + (n > shown ? '<div class="row">' + btn('kk-more', 'Hiện thêm') + '</div><p class="note">Đang hiện ' + int(shown) + ' trên ' + int(n) + ' thửa.</p>' : '');
 }
@@ -13247,14 +13438,15 @@ function showList(keepTop) {
   hurry(); const n = recs.length, k = counts(recs), t = twinSet().size, top = keepTop ? $('sheetBody').scrollTop : 0, chip = (v, s, i) => '<button type="button" class="chip" data-act="kk-flt" data-v="' + v + '" aria-pressed="' + (flt === String(v)) + '">' + (i === undefined ? '' : badge(i)) + s + '</button>'; if (flt === 't' && !t) flt = ''; let h = '<div id="kkFail">' + failHtml() + '</div>';
   const setup = '<details class="hd kk-set"' + (n || set.who || set.proj ? '' : ' open') + '><summary>Thông tin chung</summary><div>' + [['proj', 'Tên dự án', 160], ['area', 'Địa bàn (xã, phường)', 120], ['who', 'Người kiểm kê', 80]].map(f => '<div class="field"><label for="kks_' + f[0] + '">' + f[1] + '</label><input id="kks_' + f[0] + '" data-set="' + f[0] + '" maxlength="' + f[2] + '" autocomplete="off" value="' + esc(set[f[0]]) + '"></div>').join('') +
     (A.docs.length ? A.docs.slice(0, 8) : A.D && !A.D.blank ? [{ name: A.D.name }] : []).map((d, i) => '<div class="field"><label for="kkt_' + i + '">Số tờ của bản vẽ ' + esc(d.name) + '</label><input id="kkt_' + i + '" data-to="' + esc(d.name) + '" maxlength="20" autocomplete="off" inputmode="numeric" value="' + esc(toOf(d.name)) + '" placeholder="chưa rõ"></div>').join('') + '<p class="note">Tên dự án, địa bàn ghi ở đầu tệp Excel. Số tờ được điền sẵn khi lập phiếu mới; phiếu đã lập không đổi.</p></div></details>';
-  const tail = '<p class="note">Nhiều người cùng làm: gửi bản sao lưu cho nhau rồi khôi phục, các phiếu được gộp lại, cùng một phiếu thì giữ bản sửa sau cùng.</p><div class="row">' + btn('kk-backup', 'Sao lưu (.zip)') + btn('sv-restore', 'Khôi phục, gộp số liệu') + '</div>';
+  const ov = overs[overs.length - 1], ovH = s => '<div class="kk-undo"><span>' + s + '</span>' + btn('kk-unover', 'Lấy lại thông tin cũ', 'sm') + '</div>';
+  const tail = (ov && ov.t < BOOT ? ovH('Đã ghi đè ' + int(ov.l.length) + ' phiếu lúc ' + when(ov.t) + '.') : '') + '<p class="note">Nhiều người cùng làm: gửi bản sao lưu cho nhau rồi khôi phục, các phiếu được gộp lại, cùng một phiếu thì giữ bản sửa sau cùng.</p><div class="row">' + btn('kk-backup', 'Sao lưu (.zip)') + btn('sv-restore', 'Khôi phục, gộp số liệu') + '</div>';
   if (noRead) h += '<p class="warn">Ứng dụng chưa đọc được kho dữ liệu trên máy này. Nếu trước đây đã có phiếu kiểm kê, hãy đóng hẳn ứng dụng rồi mở lại.</p>';
   if (!n) h += '<p>' + (loaded ? 'Chưa có phiếu kiểm kê nào.' : 'Đang đọc số liệu…') + ' Lập sẵn danh sách thửa trước khi đi, hoặc chạm vào một thửa trên bản đồ rồi bấm “Kiểm kê”.</p><div class="row">' + btn('kk-new', 'Lập danh sách thửa', 'pri') + btn('kk-imp', 'Nhập danh sách chủ') + '</div>' + setup + tail;
   else {
     const bar = [2, 1, 3, 4].filter(i => k[i]).map(i => '<i style="width:' + (k[i] / n * 100) + '%;background:' + C[i] + '"></i>').join('');
     h += '<p class="kk-pr">Đã xong <b>' + int(k[2]) + '/' + int(n) + '</b> thửa</p><div class="kk-bar" aria-hidden="true">' + bar + '</div><div class="chips">' + chip('', 'Tất cả ' + int(n)) + ST.map((s, i) => k[i] ? chip(i, s + ' ' + int(k[i]), i) : '').join('') + (t ? chip('t', 'Trùng thửa ' + int(t)) : '') + '</div>';
     if (made) h += '<div class="kk-undo"><span>Vừa lập ' + int(made.length) + ' thửa.</span>' + btn('kk-unmake', 'Bỏ danh sách vừa lập', 'sm') + '</div>';
-    if (over0) h += '<div class="kk-undo"><span>Vừa ghi đè ' + int(over0.length) + ' phiếu.</span>' + btn('kk-unover', 'Lấy lại thông tin cũ', 'sm') + '</div>';
+    if (ov && ov.t >= BOOT) h += ovH('Vừa ghi đè ' + int(ov.l.length) + ' phiếu.');
     h += '<div class="kk-2 kk-find"><div class="field"><label for="kkQ">Tìm số thửa, tên chủ</label><input id="kkQ" type="search" autocomplete="off" placeholder="Ví dụ 263 hoặc 2/263" value="' + esc(q) + '"></div><div class="field"><label for="kkSort">Xếp theo</label><select id="kkSort">' + [['no', 'Số thửa'], ['near', 'Gần tôi nhất'], ['last', 'Mới sửa']].map(o => '<option value="' + o[0] + '"' + (set.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div></div>' +
       '<div class="row">' + btn('kk-new', 'Lập thêm') + btn('kk-imp', 'Nhập danh sách chủ') + btn('kk-x', 'Xuất Excel, ảnh', 'pri') + '</div><label class="chk"><input type="checkbox" id="kkPaint"' + (set.paint ? ' checked' : '') + '> Tô màu trạng thái trên bản đồ</label><div id="kkRows">' + rowsHtml() + '</div>' + setup + tail;
   }
@@ -13272,12 +13464,13 @@ let waitSort = false, gpsT = 0;
 A.hooks.gps.push(g => { if (!g || A.sheetKind !== 'kk') return; if (waitSort) { waitSort = false; drawRows(); return; } if (Date.now() - gpsT < 3000) return; gpsT = Date.now(); const by = new Map(recs.map(r => [r.id, r])); for (const el of $('sheetBody').querySelectorAll('[data-d]')) { const r = by.get(el.dataset.d), d = r ? distOf(r) : null; el.textContent = d === null ? '' : far(d); } });
 
 // ---------- Lập danh sách thửa ----------
-// Số thửa ghi trên bản vẽ, gom theo lớp: Map lớp -> [{ no, to, land, own, c: tọa độ vẽ, e: vùng có thuộc tính }]
+// Số thửa ghi trên bản vẽ, gom theo lớp: Map lớp -> [{ no, to, land, own, c: tọa độ vẽ, e: vùng có thuộc tính }]. Số có lẽ là số tầng nhà (xem repeats ở gpmb.js) thì bỏ ra, trừ khi bản vẽ hầu như không có số nào khác
 function numbers() {
-  const D = A.D, m = new Map(), near = 100 * D.kf / (D.geo ? 1 : D.mp || 1), add = (e, q, v, ring) => { if (!q.no) return; const d = A.docOf(e); let l = m.get(e.layer); if (!l) m.set(e.layer, l = { i: e.layer, list: [], by: new Map(), dup: 0, twice: 0 }); const to = String(q.sheet || '') || toOf(docLabel(d || (A.docs.length === 1 ? A.docs[0] : null))), k = keyNo(to) + '|' + keyNo(q.no), o = l.by.get(k) || []; if (o.some(x => Math.hypot(x.v[0] - v[0], x.v[1] - v[1]) < near)) { l.dup++; return; } if (o.length) l.twice++; const x = { no: String(q.no), to, land: q.land || '', own: q.owner || '', v, e: ring ? e : null, d }; o.push(x); l.by.set(k, o); l.list.push(x); };
+  const D = A.D, m = new Map(), all = [], near = 100 * D.kf / (D.geo ? 1 : D.mp || 1), put1 = (e, q, v, ring) => { const d = A.docOf(e); let l = m.get(e.layer); if (!l) m.set(e.layer, l = { i: e.layer, list: [], by: new Map(), dup: 0, twice: 0, floor: 0 }); if (e.low && sure) { l.floor++; return; } const to = String(q.sheet || '') || toOf(docLabel(d || (A.docs.length === 1 ? A.docs[0] : null))), k = keyNo(to) + '|' + keyNo(q.no), o = l.by.get(k) || []; if (o.some(x => Math.hypot(x.v[0] - v[0], x.v[1] - v[1]) < near)) { l.dup++; return; } if (o.length) l.twice++; const x = { no: String(q.no), to, land: q.land || '', own: q.owner || '', v, e: ring ? e : null, d }; o.push(x); l.by.set(k, o); l.list.push(x); }, add = (e, q, v, ring) => { if (q.no) all.push([e, q, v, ring]); }; let sure = false; if (Gpmb.repeats) Gpmb.repeats(D);
   for (const e of D.texts) { if (e.k !== 1 || !D.layers[e.layer] || D.layers[e.layer].visible === false) continue; const w = e.m.length >= 4 ? [e.m[2], e.m[3]] : [e.m[0], e.m[1]]; add(e, Gpmb.label([{ txt: e.txt }], NaN), w); }
   for (const e of D.ents) { if (e.k === 1 || e.k === 3 || e.hole || (!e.attrs && e.name === undefined) || !D.layers[e.layer] || D.layers[e.layer].visible === false) continue; if (e.k === 0 && !e.closed) continue; const q = Gpmb.fromAttrs(e.attrs, e.name, NaN); if (!q.no || (!q.attr && !/\d/.test(String(e.name || '')))) continue; if (e.fid !== undefined) { const g = A.selGroup(e); if (g.find(x => !x.hole) !== e) continue; } const c = e.k === 0 ? heart(Array.from(e.m)) : [e.m[0], e.m[1]]; add(e, q, c, e.k === 0); }
-  return Array.from(m.values()).sort((a, b) => b.list.length - a.list.length);
+  sure = all.filter(o => !o[0].low).length > 2; for (const o of all) put1(o[0], o[1], o[2], o[3]);
+  return Array.from(m.values()).filter(l => l.list.length).sort((a, b) => b.list.length - a.list.length);
 }
 let nums = null;
 function showNew() {
@@ -13287,7 +13480,7 @@ function showNew() {
   h += '<p class="sec">Từ danh sách có sẵn</p><p class="note">Tệp Excel, CSV hoặc bảng dán vào, có cột số thửa.</p><div class="row">' + btn('kk-imp', 'Nhập danh sách chủ') + '</div>'; A.openSheet('kk-n', 'Lập danh sách thửa', h);
 }
 const layPick = v => v === '*' ? nums.reduce((a, l) => a.concat(l.list), []) : nums[+v].list;
-function layNote(v) { const l = layPick(v), s = v === '*' ? { dup: 0, twice: 0 } : nums[+v], ex = l.slice(0, 8).map(x => x.no).join(', '); return 'Ví dụ: ' + esc(ex) + (l.length > 8 ? '…' : '.') + (s.dup ? ' Bỏ ' + int(s.dup) + ' số ghi lặp gần nhau.' : '') + (s.twice ? ' Có ' + int(s.twice) + ' số xuất hiện lại ở chỗ khác xa hơn 100 m, được lập thành phiếu riêng để bạn xem lại.' : ''); }
+function layNote(v) { const l = layPick(v), s = v === '*' ? { dup: 0, twice: 0, floor: nums.reduce((n, l) => n + l.floor, 0) } : nums[+v], ex = l.slice(0, 8).map(x => x.no).join(', '); return 'Ví dụ: ' + esc(ex) + (l.length > 8 ? '…' : '.') + (s.dup ? ' Bỏ ' + int(s.dup) + ' số ghi lặp gần nhau.' : '') + (s.floor ? ' Bỏ ' + int(s.floor) + ' số dưới 10 có lẽ là số tầng nhà.' : '') + (s.twice ? ' Có ' + int(s.twice) + ' số xuất hiện lại ở chỗ khác xa hơn 100 m, được lập thành phiếu riêng để bạn xem lại.' : ''); }
 A.changes.kkLay = t => { $('kkLayN').innerHTML = layNote(t.value); };
 // l: các phiếu mới dự kiến. Thửa đã có phiếu thì chỉ điền vị trí còn thiếu
 function make(l) {
@@ -13297,7 +13490,7 @@ function make(l) {
   const reg = r => { const g = geomOf(r); if (!g) { const k = keyNo(r.no); if (!loose.has(k)) loose.set(k, []); loose.get(k).push(r); } else for (const k of keys(g.bb)) { let s = cells.get(k); if (!s) cells.set(k, s = new Set()); s.add(r); } }; for (const r of pool) reg(r);
   for (const q of l) {
     const g = geomOf(q), near = new Set(loose.get(keyNo(q.no)) || []); if (g) for (const k of keys(g.bb)) { const s = cells.get(k); if (s) s.forEach(r => near.add(r)); }
-    const m = find(Array.from(near), q); if (m.rec) { old++; if (better(m, q)) { const r = m.rec, i = loose.get(keyNo(r.no)); for (const f of ['ll', 'hll', 'pll', 'c', 'xy', 'hxy', 'cxy', 'g', 'file', 'k', 'ar']) if (q[f] !== undefined && q[f] !== null) r[f] = q[f]; if (!r.to) r.to = q.to; if (r.pr === null) r.pr = q.pr; if (!r.ld) r.ld = q.ld; forget(r); if (i && i.indexOf(r) >= 0) i.splice(i.indexOf(r), 1); reg(r); if (fresh.indexOf(r) < 0) { linked++; r.t = now; wait.set('kk:' + r.id, { s: 'kk', id: r.id, v: r }); } } continue; }
+    const m = find(Array.from(near), q); if (m.rec) { old++; if (better(m, q)) { const r = m.rec, i = loose.get(keyNo(r.no)); for (const f of GEO) if (q[f] !== undefined && q[f] !== null) r[f] = q[f]; if (!r.to) r.to = q.to; if (r.pr === null) r.pr = q.pr; if (!r.ld) r.ld = q.ld; forget(r); if (i && i.indexOf(r) >= 0) i.splice(i.indexOf(r), 1); reg(r); if (fresh.indexOf(r) < 0) { linked++; r.t = now; wait.set('kk:' + r.id, { s: 'kk', id: r.id, v: r }); } } continue; }
     q.t0 = q.t = now; fresh.push(q); reg(q);
   }
   for (const q of fresh) { recs.push(q); wait.set('kk:' + q.id, { s: 'kk', id: q.id, v: q }); } ver++; made = fresh.length ? fresh : null; flush(); flt = ''; q = ''; shown = PAGE; showList(); A.redraw();
@@ -13310,7 +13503,7 @@ const ringAt = (x, end) => {
   for (const e of l) { const q = factsOf(e); if (keyNo(q.no) === keyNo(x.no) && geomOf(q)) return q; } return null;
 };
 X['kk-n-tx'] = () => { const l = layPick($('kkLay').value); A.busy(true, 'Đang lập danh sách…'); setTimeout(() => { try { const end = Date.now() + 2000; make(l.map(x => { const w = x.e ? null : ringAt(x, end); if (w) { if (!w.to) w.to = x.to; if (!w.own) w.own = x.own; if (!w.ld) w.ld = x.land; return w; } if (x.e) { const q = factsOf(x.e); if (!q.no) q.no = x.no; return q; } const o = { no: x.no, to: x.to, ld: x.land, own: x.own, file: docLabel(x.d), k: x.d ? x.d.key || '' : '' }; if (A.D.geo) { const w = Geo.fromMerc(x.v[0], x.v[1]); o.c = [w[1], w[0]]; Object.assign(o, Survey.origin(x.d)); } else o.cxy = x.v.slice(); return blankRec(o); })); } finally { A.busy(false); } }, 40); };
-X['kk-n-tk'] = () => { const res = Gpmb.result; if (!res) return; A.busy(true, 'Đang lập danh sách…'); setTimeout(() => { try { const D = A.D, d = A.docs[0] || null, k = mp2(); make(res.rows.map(r => { const q = r.f && r.f.rec || {}; return blankRec(Object.assign({ no: String(r.no || ''), to: String(r.sheet || '') || toOf(docLabel(d)), ar: (r.a || r.T) * k, pr: q.area > 0 ? q.area : null, ld: r.land || '', own: r.owner || '', file: docLabel(d), k: d ? d.key || '' : '' }, shape(r.rings, D.geo), D.geo ? Survey.origin(d) : {})); })); } finally { A.busy(false); } }, 40); };
+X['kk-n-tk'] = () => { const res = Gpmb.result; if (!res) return; A.busy(true, 'Đang lập danh sách…'); setTimeout(() => { try { const D = A.D, d = A.docs[0] || null, k = mp2(); make(res.rows.map(r => { const q = r.f && r.f.rec || {}; return blankRec(Object.assign({ no: String(r.no || ''), to: String(r.sheet || '') || toOf(docLabel(d)), ar: (r.a || r.T) * k, pr: q.area > 0 ? q.area : null, ld: r.land || '', own: r.owner || '', ck: ckOf(r.notes), file: docLabel(d), k: d ? d.key || '' : '' }, shape(r.rings, D.geo), D.geo ? Survey.origin(d) : {})); })); } finally { A.busy(false); } }, 40); };
 X['kk-unmake'] = el => { if (!made) return; const l = made.filter(r => live(r) && r.st === 0 && !r.items.length && !r.ph.length && r.t === r.t0), rest = made.filter(live).length - l.length; if (!armUndo) { armUndo = true; el.textContent = 'Bấm lần nữa để bỏ ' + int(l.length) + ' thửa'; setTimeout(() => { armUndo = false; }, 6000); return; } armUndo = false; made = null; drop(l); showList(); A.redraw(); said('Đã bỏ ' + int(l.length) + ' thửa vừa lập.' + (rest ? ' Giữ lại ' + rest + ' thửa đã có ghi chép.' : '')); };
 
 // ---------- Nhập danh sách chủ sử dụng ----------
@@ -13349,25 +13542,24 @@ function drawPlan() {
     const e = entries(imp.rows, imp.from, imp.cols, imp.down), p = plan(recs, e.list), amb = p.amb.concat(e.amb); imp.plan = p; const sh = l => l.slice(0, 12).map(x => esc(x.no)).join(', ') + (l.length > 12 ? '…' : '');
     h = '<div class="kv"><div><label>Thửa trong danh sách</label><b>' + int(e.list.length + e.amb.length) + '</b></div><div><label>Khớp phiếu đã có</label><b>' + int(p.hit.length) + '</b></div><div><label>Thửa mới</label><b>' + int(p.fresh.length) + '</b></div><div><label>Chưa rõ thửa nào</label><b>' + int(amb.length) + '</b></div></div>' +
       (amb.length ? '<p class="warn">Bỏ qua ' + int(amb.length) + ' dòng vì cùng số thửa có ở nhiều tờ mà không rõ tờ nào: thửa ' + sh(amb) + '. Thêm cột số tờ vào danh sách rồi nhập lại.</p>' : '') + (e.dup ? '<p class="note">' + int(e.dup) + ' dòng lặp lại số thửa đã có trong danh sách, được ghép vào một thửa; tên chủ khác nhau thì ghi nối tiếp.</p>' : '') + (e.skip ? '<p class="note">' + int(e.skip) + ' dòng không có số thửa nên bỏ qua (dòng cộng, tên xóm…).</p>' : '') +
-      (e.gap || imp.down ? '<label class="chk"><input type="checkbox" id="kkDown"' + (imp.down ? ' checked' : '') + '> Ô tên chủ, số tờ để trống thì lấy theo dòng trên</label>' : '') + (p.hit.length ? '<label class="chk"><input type="checkbox" id="kkOver"' + (imp.over ? ' checked' : '') + '> Ghi đè lên thông tin đã có trong phiếu</label><p class="note">Không chọn ghi đè thì chỉ điền vào ô còn trống; số liệu đã ghi tại thực địa được giữ nguyên.</p>' : '') +
+      (e.gap || imp.down ? '<label class="chk"><input type="checkbox" id="kkDown"' + (imp.down ? ' checked' : '') + '> Ô tên chủ, số tờ để trống thì lấy theo dòng trên</label>' : '') + (p.hit.length ? '<label class="chk"><input type="checkbox" id="kkOver"' + (imp.over ? ' checked' : '') + '> Ghi đè lên thông tin đã có trong phiếu</label><p class="note">Không chọn ghi đè thì chỉ điền vào ô còn trống; số liệu đã ghi tại thực địa được giữ nguyên. Ghi đè nhầm thì bấm “Lấy lại thông tin cũ” trong danh sách kiểm kê, trong vòng 7 ngày.</p>' : '') +
       '<div class="row">' + btn('kk-i-go', 'Nhập ' + int(p.hit.length + p.fresh.length) + ' thửa', 'pri', p.hit.length + p.fresh.length ? '' : ' disabled') + '</div>';
   }
   $('kkPlan').innerHTML = h;
 }
 A.changes.kkPage = t => setPage(+t.value); A.changes.kkFrom = t => { imp.from = +t.value; showMap(); }; A.changes.kkDown = t => { imp.down = t.checked; drawPlan(); }; A.changes.kkOver = t => { imp.over = t.checked; };
 $('sheetBody').addEventListener('change', ev => { const t = ev.target; if (!imp || !t.dataset || t.dataset.col === undefined) return; const j = +t.dataset.col, v = t.value; imp.cols = imp.cols.map((f, i) => i === j ? v : v && (f === v || (v === 'no' && f === 'tt') || (v === 'tt' && f === 'no')) ? '' : f); for (const s of $('sheetBody').querySelectorAll('select[data-col]')) s.value = imp.cols[+s.dataset.col]; drawPlan(); });
-// Lần nhập có ghi đè gần nhất: [phiếu, các ô trước khi nhập, các ô sau khi nhập], để lấy lại
-const IMPF = ['to', 'own', 'tel', 'adr', 'gcn', 'ld', 'ln', 'note', 'pr']; let over0 = null;
+// Lấy lại thông tin trước lần nhập có ghi đè gần nhất; ô đã sửa tay sau khi nhập thì giữ theo bản sửa tay
 X['kk-unover'] = () => {
-  const l = over0; over0 = null; if (!l) return; const now = Date.now(); let n = 0;
-  for (const [r, a, b] of l) { if (recs.indexOf(r) < 0) continue; let k = 0; IMPF.forEach((f, i) => { if (r[f] === b[i] && a[i] !== b[i]) { r[f] = a[i]; k++; } }); if (k) { n++; r._q = undefined; r.t = now; wait.set('kk:' + r.id, { s: 'kk', id: r.id, v: r }); } }
-  ver++; flush(); showList(true); A.redraw(); said('Đã trả lại thông tin cũ cho ' + int(n) + ' phiếu.');
+  const o = overs.pop(); if (!o) return; const now = Date.now(), by = new Map(recs.map(r => [r.id, r])); let n = 0;
+  for (const [id, d] of o.l) { const r = by.get(id); if (!r) continue; let k = 0; for (const [i, a, b] of d) if (r[IMPF[i]] === b) { r[IMPF[i]] = a; k++; } if (k) { n++; r._q = undefined; r.t = now; wait.set('kk:' + r.id, { s: 'kk', id: r.id, v: r }); } }
+  ver++; flush(); overPut(); showList(true); A.redraw(); said(n ? 'Đã trả lại thông tin cũ cho ' + int(n) + ' phiếu.' : 'Các phiếu ấy đã được sửa hoặc xóa sau khi nhập nên không còn gì để trả lại.');
 };
 X['kk-i-go'] = () => {
   const p = imp && imp.plan; if (!p) return; const now = Date.now(), only = A.docs.length === 1 ? toOf(A.docs[0].name) : ''; let n = 0, same = 0; const fresh = [];
-  const was = []; for (const h of p.hit) { const old = IMPF.map(f => h[0][f]); if (fillIn(h[0], h[1], imp.over)) { was.push([h[0], old, IMPF.map(f => h[0][f])]); n++; h[0].t = now; wait.set('kk:' + h[0].id, { s: 'kk', id: h[0].id, v: h[0] }); } else same++; }
+  const was = []; for (const h of p.hit) { const old = IMPF.map(f => h[0][f]); if (fillIn(h[0], h[1], imp.over)) { was.push([h[0].id, old.map((v, i) => [i, v, h[0][IMPF[i]]]).filter(x => x[1] !== x[2])]); n++; h[0].t = now; wait.set('kk:' + h[0].id, { s: 'kk', id: h[0].id, v: h[0] }); } else same++; }
   for (const e of p.fresh) { const r = blankRec({ no: e.no, to: e.to || only, t0: now, t: now }); fillIn(r, e, false); recs.push(r); fresh.push(r); wait.set('kk:' + r.id, { s: 'kk', id: r.id, v: r }); }
-  ver++; made = fresh.length ? fresh : null; over0 = imp.over && was.length ? was : null; imp = null; flush(); flt = ''; q = ''; shown = PAGE; showList(); A.redraw(); said('Đã nhập danh sách: thêm ' + int(fresh.length) + ' thửa, điền vào ' + int(n) + ' phiếu có sẵn' + (same ? ', ' + int(same) + ' phiếu không có gì để điền' : '') + '.', 7000);
+  ver++; made = fresh.length ? fresh : null; if (imp.over && was.length) { overs = overs.slice(-2).concat({ t: now, l: was }); overPut(); } imp = null; flush(); flt = ''; q = ''; shown = PAGE; showList(); A.redraw(); said('Đã nhập danh sách: thêm ' + int(fresh.length) + ' thửa, điền vào ' + int(n) + ' phiếu có sẵn' + (same ? ', ' + int(same) + ' phiếu không có gì để điền' : '') + '.', 7000);
 };
 
 // ---------- Xuất ----------
@@ -14071,7 +14263,11 @@ function onGps(g) {
   if (g.lost || !A.D.geo) return; let add = false;
   if (g.acc > lim()) walk.msg = 'sai số ±' + fx(g.acc, 1) + ' m quá lớn, đang chờ tín hiệu tốt hơn';
   else if (Survey.leap(walk.leap || (walk.leap = {}), g)) walk.msg = 'GPS vừa nhảy xa bất thường, đang chờ lần đo kế tiếp';
-  else { const q = gpsPt(g), l = A.measure[A.measure.length - 1]; add = !l || dist(l, q) >= Math.max(walk.step, 0.4 * g.acc); walk.msg = 'sai số ±' + fx(g.acc, 1) + ' m'; if (add) { A.measure.push(q); keepWalk(); } }
+  else {
+    // một, hai lần đo đầu mới là lần sai: bỏ các điểm tự ghi từ đó, giữ nguyên điểm người dùng chấm trước
+    const mine = walk.mine || (walk.mine = []); if (walk.leap.lone && mine.length < 3) { for (const p of mine) { const i = A.measure.indexOf(p); if (i >= 0) A.measure.splice(i, 1); } mine.length = 0; keepWalk(); }
+    const q = gpsPt(g), l = A.measure[A.measure.length - 1]; add = !l || dist(l, q) >= Math.max(walk.step, 0.4 * g.acc); walk.msg = 'sai số ±' + fx(g.acc, 1) + ' m'; if (add) { A.measure.push(q); if (mine.length < 3) mine.push(q); keepWalk(); }
+  }
   if (A.sheetKind === 'measure') { if (add) redo(); else if ($('gcW')) $('gcW').textContent = walkSay(); } else if (add) A.redraw();
 }
 onGps.busy = () => walk && !walk.pause ? 'Đang tự ghi điểm đo theo GPS. Dừng ghi trong bảng Đo trước khi tắt GPS.' : false; A.hooks.gps.push(onGps);
@@ -14388,12 +14584,12 @@ function around(g, r) {
   return out.slice(0, 4);
 }
 function show(g, acc) {
-  const x = '<button type="button" class="x" data-act="st-off" aria-label="Ẩn dải báo thửa">×</button>', sai = 'GPS ±' + A.fx(acc, 0) + ' m';
+  const x = '<button type="button" class="x" data-act="st-off" aria-label="Ẩn dải báo thửa">×</button>', sai = '<span>GPS ±' + A.fx(acc, 0) + ' m</span>';
   if (g.lost) return x + '<b>Mất tín hiệu GPS</b><small>' + (cur ? 'Vị trí cuối: thửa ' + esc(cur.no || 'chưa rõ số') : 'Ra chỗ thoáng, giữ yên máy vài giây.') + '</small>';
   if (!cur) { const s = sheetFor(g); return x + '<b>Chỗ này không nằm trong thửa nào</b><small>' + (s ? 'Bạn đang ở trong “' + esc(s.name) + '”.' : sai + '. Có thể là đường, mương hoặc ngoài bản đồ.') + '</small>' + (s ? '<div class="act"><button type="button" class="btn sm" data-act="st-open" data-k="' + esc(s.k) + '">Mở bản đồ này</button></div>' : ''); }
   if (cur.no && cur.altOf !== cur.e) { cur.altOf = cur.e; const t = A.textsIn(cur.e, 60).find(t => t.alt && String(t.txt).trim() === String(cur.no)); cur.alt = t ? t.alt : ''; }          // số đọc từ nét chữ mà lật ngược cũng thành số khác (66, 99)
   const more = A.hooks.stand.map(f => { try { return f(cur.e, cur); } catch (e) { console.error(e); return null; } }).filter(Boolean), c = (more.find(m => m.color) || {}).color;
-  return x + '<div class="ln"><button type="button" class="see" data-act="st-sel" aria-label="Xem thửa này"><small>' + (cur.no ? 'Đang đứng trên thửa' : 'Đang đứng trong một thửa') + '</small><b>' + (c ? '<i style="background:' + esc(c) + '"></i>' : '') + (cur.no ? esc(cur.no) + (cur.land ? ' · ' + esc(cur.land) : '') : 'chưa đọc được số') + ' <em>' + A.fx(cur.m2, 1) + ' m²</em></b><small>' + (cur.no && cur.alt ? 'Số có thể là ' + esc(cur.alt) + ', nhìn lại bản đồ · ' : '') + sai +
+  return x + '<div class="ln"><button type="button" class="see" data-act="st-sel" aria-label="Xem thửa này"><small>' + (cur.no ? 'Đang đứng trên thửa' : 'Đang đứng trong một thửa') + '</small><b>' + (c ? '<i style="background:' + esc(c) + '"></i>' : '') + (cur.no ? esc(cur.no) + (cur.land ? ' · ' + esc(cur.land) : '') : 'chưa đọc được số') + ' <em>' + A.fx(cur.m2, 1) + ' m²</em></b><small>' + (cur.no && cur.alt ? 'Số có thể là ' + esc(cur.alt) + ', nhìn lại bản đồ · ' : '') + (cur.no && cur.notes && cur.notes.length ? 'có điều cần kiểm tra, chạm để đọc · ' : '') + sai +
     (near.length ? (acc > 12 ? ' · sai số lớn, có thể là thửa ' : ' · sát ranh, có thể là thửa ') + near.map(esc).join(', ') + (acc > 12 ? ' hoặc thửa khác gần đó' : '') : '') + (more.some(m => m.text) ? ' · ' + more.map(m => m.text).filter(Boolean).map(esc).join(' · ') : '') + '</small></button>' + (more.some(m => m.btn) ? '<div class="act">' + more.map(m => m.btn || '').join('') + '</div>' : '') + '</div>';
 }
 // Tờ bản đồ đã lưu trên máy mà vị trí này nằm trong
@@ -14423,6 +14619,7 @@ const framed = window.self !== window.top;
 const ios = /iP(hone|ad|od)/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
 const installed = () => { try { return nav.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
 let askInstall = null;   // sự kiện cài đặt của Chrome trên Android
+const BAN = ((document.querySelector('meta[name="ban"]') || {}).content || '').replace(/^mocranh-/, '');   // số bản do tools/build.js ghi; chạy bản nhiều tệp thì trống
 
 const sec = (id, title, html) => '<details class="hd" id="h-' + id + '"><summary>' + title + '</summary><div>' + html + '</div></details>';
 const ol = a => '<ol>' + a.map(t => '<li>' + t + '</li>').join('') + '</ol>', ul = a => '<ul>' + a.map(t => '<li>' + t + '</li>').join('') + '</ul>';
@@ -14451,7 +14648,8 @@ function html() {
       '<p>Mở chung các tệp khác kinh tuyến trục: trong <b>Cài đặt</b> có ô <b>Hệ tọa độ của tệp</b> để đặt riêng cho từng tệp.</p>') +
     sec('thua', 'Xem diện tích và tọa độ thửa', ol(['Chạm vào giữa thửa. Thửa vẽ bằng nhiều đoạn rời cũng dò được, miễn là các đoạn khép kín.', 'Xem diện tích, chu vi, bảng tọa độ góc thửa. X là hướng Bắc, Y là hướng Đông.', 'Chạm một dòng trong bảng để đặt đích dẫn đường tới góc đó.', 'Dùng <b>Tìm</b> để gõ số thửa, tên chủ hoặc chữ bất kỳ có trong bản vẽ.']) +
       '<p>Trong thửa có vòng kín khác (nhà, ao, thửa khác) thì ứng dụng báo số vòng và diện tích; chọn <b>Trừ các vòng bên trong</b> khi cần trừ ra.</p>' +
-      '<p>Số thửa ghi đè lên hình nhà, hoặc tường nhà vẽ dựa vào cạnh thửa: chạm vào đó vẫn ra cả thửa. Cần xem riêng hình nhà thì chạm thêm lần nữa vào trong hình. Chạm vào nhà, ao vẽ khép kín mà không ghi số thì phiếu cho biết hình ấy nằm trong thửa nào, kèm nút chọn cả thửa. Chạm trúng một nét vẽ (đường điện, tường nhà, tim đường) thì chạm thêm lần nữa sẽ ra thửa.</p>' +
+      '<p>Chạm lần đầu ra cả thửa, kể cả khi chạm sát cạnh, trúng số thửa hay trúng nhà có ghi số tầng. Cần xem riêng nét, chữ hoặc hình nhà thì chạm thêm lần nữa đúng chỗ ấy; chạm lần nữa lại ra thửa. Nét chạy qua nhiều thửa (đường điện, tim đường, ranh dự án) thì ngược lại: lần đầu ra nét, lần sau ra thửa.</p>' +
+      '<p>Chạm vào nhà, ao vẽ khép kín mà không ghi gì thì phiếu cho biết hình ấy nằm trong thửa nào, kèm nút chọn cả thửa.</p>' +
       '<p>Bản vẽ không ở hệ VN-2000 (bản vẽ nhà, sơ đồ tự vẽ): số đo theo đơn vị của bản vẽ, kèm số quy ra mét. Số đo lớn hoặc nhỏ khác thường thì vào <b>Cài đặt</b>, chọn lại <b>Đơn vị của bản vẽ</b>.</p>') +
     sec('dan', 'Dựng thửa từ bảng tọa độ', ol(['Chép bảng tọa độ trong Excel, Word, Zalo hoặc văn bản: mỗi dòng một điểm gồm tên điểm, X (Bắc), Y (Đông).', 'Vào <b>Khảo sát</b>, chọn <b>Nhập danh sách tọa độ</b>, dán vào khung.', 'Xem số góc và diện tích ứng dụng đọc được, rồi chọn <b>Nối thành vùng</b> hoặc <b>Đặt các điểm</b>.']) +
       '<p>Có sẵn tệp Excel, Word, CSV thì mở như mở bản vẽ, chạm một điểm rồi chọn <b>Nối các điểm trong tệp thành vùng</b>. Các điểm được nối theo đúng thứ tự trong bảng.</p>' +
@@ -14474,7 +14672,8 @@ function html() {
       '<p>Nhiều máy tự bỏ vị trí khi chọn ảnh từ thư viện, hoặc GPS chưa bắt được lúc chụp: ảnh sẽ được đặt tại tâm ngắm và dải chữ ghi rõ là không phải GPS. Kéo bản đồ tới đúng chỗ rồi chọn <b>Đặt lại vị trí theo tâm ngắm</b>.</p>') +
     sec('song', 'Dùng khi mất sóng', '<p>Sau lần mở đầu tiên khi có mạng, ứng dụng mở được cả khi mất sóng, kèm bản vẽ mở gần nhất. Nền ảnh vệ tinh chỉ có ở những chỗ đã xem trước đó: khi còn mạng, hãy lướt qua khu vực sắp đi.</p><p class="note">Khi bật nền ảnh, máy tải ảnh của vùng đang xem từ máy chủ bản đồ trên mạng. Bản vẽ và dữ liệu khảo sát không được gửi đi.</p>') +
     sec('cai', 'Cài lên màn hình chính', installHtml()) +
-    sec('dcx', 'Độ chính xác và giới hạn', ul(['Diện tích, tọa độ tính đúng theo nét vẽ trong tệp. Nét vẽ sai thì kết quả sai theo.', 'Chuyển đổi VN-2000 và WGS-84 dùng 7 tham số quốc gia, có thể lệch khoảng 1 m: đủ cho định vị bằng điện thoại, không thay cho phần mềm chuyên ngành.', 'Sơ đồ PDF là bản tham khảo, không phải trích lục hay trích đo địa chính.', 'Tệp mã hóa, đối tượng 3 chiều phức tạp và tệp tham chiếu gắn ngoài không hiển thị được.']));
+    sec('dcx', 'Độ chính xác và giới hạn', ul(['Diện tích, tọa độ tính đúng theo nét vẽ trong tệp. Nét vẽ sai thì kết quả sai theo.', 'Chuyển đổi VN-2000 và WGS-84 dùng 7 tham số quốc gia, có thể lệch khoảng 1 m: đủ cho định vị bằng điện thoại, không thay cho phần mềm chuyên ngành.', 'Sơ đồ PDF là bản tham khảo, không phải trích lục hay trích đo địa chính.', 'Tệp mã hóa, đối tượng 3 chiều phức tạp và tệp tham chiếu gắn ngoài không hiển thị được.'])) +
+    (BAN ? '<p class="note">Mốc Ranh, bản ' + BAN + '.</p>' : '');
 }
 
 // mở kèm một mục: Help.open('cai')
@@ -14490,7 +14689,12 @@ function start() {
   // Có bản mới tải ngầm xong: báo để người dùng mở lại, không tự tải lại khi đang làm việc
   if ('serviceWorker' in nav) {
     let had = false; try { had = !!nav.serviceWorker.controller; } catch (e) { /* khung cách ly */ }
-    if (had) nav.serviceWorker.addEventListener('controllerchange', () => A.toast('Đã tải xong bản mới. Đóng rồi mở lại ứng dụng để dùng.', 6000));
+    if (had) {
+      nav.serviceWorker.addEventListener('controllerchange', () => A.toast('Đã tải xong bản mới. Đóng rồi mở lại ứng dụng để dùng.', 6000));
+      // Ứng dụng cài trên màn hình chính có khi nằm trong nền nhiều ngày, không tải lại trang: mỗi giờ nhiều nhất một lần hỏi có bản mới khi quay lại
+      let last = Date.now();
+      document.addEventListener('visibilitychange', () => { if (document.hidden || Date.now() - last < 36e5) return; last = Date.now(); nav.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+    }
   }
   // Đã cài lên màn hình chính: xin máy không tự xóa dữ liệu khảo sát khi thiếu bộ nhớ
   try { if (installed() && nav.storage && nav.storage.persist) nav.storage.persist().catch(() => {}); } catch (e) { /* không hỗ trợ */ }
