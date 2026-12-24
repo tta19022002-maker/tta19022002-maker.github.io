@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-134a85644d">
+<meta name="ban" content="mocranh-1c27293780">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -452,7 +452,7 @@ tr.tap td { padding-top: 11px; padding-bottom: 11px; }
 #gcBar .btn { flex: 1 1 auto; min-height: 46px; padding: 6px 8px; }
 #gcBar .btn.pri { flex-grow: 2.4; }
 body[data-gc] #scale, body[data-gc] #attrib { bottom: calc(var(--gcb, 90px) + 16px); }
-body[data-gc] #toast { bottom: calc(var(--gcb, 90px) + 18px) !important; }
+body[data-gc] #toast:not(.up) { bottom: calc(var(--gcb, 90px) + 18px) !important; }
 #toast .gc-undo { min-height: 44px; min-width: 76px; border-color: currentColor; }
 /* Tám kiểu ghi chú, sáu màu */
 .gc-kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 10px; }
@@ -476,10 +476,7 @@ body[data-gc] #toast { bottom: calc(var(--gcb, 90px) + 18px) !important; }
 .gc-tl li { padding: 0; }
 .gc-tl li > button { min-height: 60px; margin: 0; }
 .gc-tl li > button:disabled { opacity: .5; }
-/* Trong bảng đo: các cách thêm điểm đứng trước, vì dùng nhiều nhất và bảng luôn cuộn về đầu sau mỗi điểm */
-#sheet[data-kind="measure"] .gc-m { order: -1; }
-#sheet[data-kind="measure"] .gc-walk { order: -2; }
-.gc-walk { flex: 1 1 100%; padding: 2px 10px; border: 1.5px solid var(--stake); border-radius: 6px; }
+.gc-walk { margin: 0 0 8px; padding: 2px 10px; border: 1.5px solid var(--stake); border-radius: 6px; }
 .gc-walk .row { margin: 6px 0 8px; }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   #gcBar { right: 82px; padding: 5px 8px 7px; }
@@ -490,6 +487,42 @@ body[data-gc] #toast { bottom: calc(var(--gcb, 90px) + 18px) !important; }
 /* Chỉ dùng khi bố cục chưa có sẵn nút Ghi chú: cột công cụ sáu nút phải thấp lại để bảng không che nút cuối */
 body[data-sheet] .tools.gc-6 button { height: 34px; }
 @media (orientation: landscape) and (max-height: 520px) { .tools.gc-6 button { height: 38px; } body[data-sheet] .tools.gc-6 button { height: 30px; } }
+
+#sheet[data-kind="gc-td"] .kv b { font-size: 16.5px; letter-spacing: -.02em; }
+/* bắt điểm, bảng đo */
+#reticle.on { --stake: #ffd60a; filter: drop-shadow(0 0 1px rgb(0 0 0 / .9)) drop-shadow(0 0 1px rgb(0 0 0 / .6)); }
+.kv.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.k3 label { letter-spacing: .03em; font-size: 11px; line-height: 1.15; }
+.k3 b { font-size: 17px; }
+.seg.ways { margin: 0 0 8px; }
+.seg.ways button { padding: 9px 2px; letter-spacing: .02em; }
+.mgo { display: flex; gap: 8px; }
+.mgo .btn { min-height: 50px; padding: 6px 10px; line-height: 1.2; }
+.mgo .btn.pri { flex: 1 1 0; min-width: 0; font-size: 17px; letter-spacing: .01em; text-transform: none; }
+.mgo .btn:not(.pri) { flex: 0 1 34%; }
+.mlive { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.mlive span { flex: 1; min-width: 0; }
+.mlive b, .mlive i { display: block; overflow-wrap: anywhere; }
+.mlive b { font-size: 14px; line-height: 1.3; font-weight: 600; }
+.mlive b:empty { display: none; }
+.mlive i { font: 500 13px/1.35 var(--f-num); color: var(--mute); }
+.mlive i.txt { font: 400 13px/1.4 var(--f-body); }
+.mlive .btn { flex: none; }
+.warn.fit { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+.warn.fit span { flex: 1 1 0; min-width: 0; }
+.warn.fit .btn { flex: none; max-width: 104px; white-space: normal; line-height: 1.2; }
+#mFit .row { margin: 6px 0; }
+td small { display: block; font-size: 10.5px; line-height: 1.1; color: var(--mute); }
+/* điện thoại thấp: nút lấy điểm và dòng báo đang bắt vào đâu phải nằm trọn trong bảng đo */
+@media (orientation: portrait) and (max-height: 700px) {
+  #sheet[data-kind="measure"] > header { padding: 3px 16px 1px; }
+  #sheet[data-kind="measure"] h2 { font-size: 18px; }
+  .kv.k3 { margin: 0 0 6px; }
+  .kv.k3 div { padding-top: 3px; }
+  .kv.k3 b { font-size: 16px; line-height: 1.15; }
+  .seg.ways { margin-bottom: 6px; }
+  .mgo .btn { min-height: 46px; padding: 4px 8px; }
+}
 
 /* stand */
 #stand { padding: 8px 12px 9px; border: 2px solid var(--fix); border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
@@ -6913,6 +6946,232 @@ if (typeof module !== 'undefined') module.exports = Photo;
 </script>
 <script>
 'use strict';
+// Bắt điểm: từ chỗ ngắm tìm ra điểm chính xác của bản vẽ ở gần đó (góc, điểm, tâm, giao của hai nét, chân đường vuông góc, giữa cạnh, trên cạnh); lấy trọn một cạnh; nối các cạnh thành vòng.
+// Tính trên tọa độ phẳng của tệp, lấy chỗ ngắm làm gốc để số lớn không làm mất số lẻ. Góc và điểm trả về đúng con số ghi trong tệp, không tính lại.
+// Đối tượng: { k: 0 đường, vùng; 2 điểm, p: [x, y, …], closed, kind, i }. Nhóm đối tượng (groups) xếp theo thứ tự mở bản vẽ.
+const Bat = (() => {
+const NAME = { goc: 'Góc', diem: 'Điểm', tam: 'Tâm', giao: 'Giao nhau', vuong: 'Vuông góc', giua: 'Giữa cạnh', canh: 'Trên cạnh' };
+const PEN = { goc: 0, diem: 0, tam: 0, giao: 3, vuong: 10, giua: 10, canh: 0 }, RANK = { goc: 0, diem: 1, tam: 2, giao: 3, vuong: 4, giua: 5, canh: 6 };          // PEN: số điểm ảnh cộng thêm khi so xa gần, để góc được ưu tiên. Chân đường vuông góc kẻ từ góc này sang cạnh bên kia hay nằm sát góc thửa: phải gần hơn góc hẳn 10 điểm ảnh mới lấy
+const MANY = 60, SIGN = 3, FLAT = 0.03, NEXT = 16, CROWD = 120;          // CROWD: trong tầm bắt mà nhiều góc, nhiều cạnh hơn số này thì không thể biết muốn lấy góc nào, phải phóng to; NEXT: cạnh khác cách cạnh đang chọn tới 16 điểm ảnh thì cho đổi qua lại; số nét gần nhất được xét giao nhau; đường tròn nhỏ hơn 3 m là ký hiệu (mốc, cây, cột); hai nét gần song song thì không lấy chỗ cắt
+const isRound = e => !!e.closed && /tròn|^Elip/i.test(e.kind || ''), CURVE = /^(Cung|Đường cong|Elip)/;
+
+// Khoảng cách từ gốc tọa độ tới đoạn (ax, ay)–(bx, by)
+function off(ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; let t = l ? -(ax * dx + ay * dy) / l : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+  return Math.hypot(ax + t * dx, ay + t * dy);
+}
+// Đỉnh kề của đỉnh i theo chiều s (1 hoặc -1), bỏ qua đỉnh ghi trùng chỗ; -1 khi hết đường
+function step(e, i, s) {
+  const p = e.p, n = p.length / 2, x = p[2 * i], y = p[2 * i + 1];
+  for (let k = 1, j = i; k < n; k++) {
+    j += s; if (j < 0 || j >= n) { if (!e.closed) return -1; j = (j + n) % n; }
+    if (Math.abs(p[2 * j] - x) > 1e-7 || Math.abs(p[2 * j + 1] - y) > 1e-7) return j;
+  }
+  return -1;
+}
+// Đỉnh i chỉ do ứng dụng thêm khi chia cung tròn, đường cong thành nhiều đoạn thẳng ngắn, không phải góc ghi trong tệp.
+// Cung nằm trong đường gấp khúc không có dấu hiệu gì khác ngoài hình: các đoạn liền nhau dài bằng nhau và gãy góc bằng nhau tới mức số đo thật không bao giờ đạt.
+function soft(e, i) {
+  const p = e.p, n = p.length / 2; if (!e.closed && (i === 0 || i === n - 1)) return false;
+  if (CURVE.test(e.kind || '') || isRound(e)) return true;
+  if (n < 4) return false;
+  const a = step(e, i, -1), b = step(e, i, 1); if (a < 0 || b < 0) return false;
+  const v = (j, k) => { const x = p[2 * k] - p[2 * j], y = p[2 * k + 1] - p[2 * j + 1]; return [x, y, Math.hypot(x, y)]; }, turn = (r, s) => Math.atan2(r[0] * s[1] - r[1] * s[0], r[0] * s[0] + r[1] * s[1]);
+  const r = v(a, i), s = v(i, b), eq = (x, y) => Math.abs(x - y) <= 1e-6 * x + 1e-8; if (!eq(r[2], s[2])) return false;
+  const w = turn(r, s), tol = 1e-6 + 4e-8 / r[2]; if (Math.abs(w) > 0.6 || Math.abs(w) < 1e-4) return false;
+  const c = step(e, b, 1), z = step(e, a, -1); let q;
+  if (c >= 0 && c !== a) { q = v(b, c); if (eq(q[2], s[2]) && Math.abs(turn(s, q) - w) <= tol) return true; }
+  if (z >= 0 && z !== b) { q = v(z, a); if (eq(q[2], r[2]) && Math.abs(turn(q, r) - w) <= tol) return true; }
+  return false;
+}
+// Tâm và bề rộng của đường tròn, elip đã chia thành đa giác đều bước
+const mids = new WeakMap();
+function centre(e) {
+  const p = e.p; let c = mids.get(p); if (c) return c;
+  let n = p.length / 2, x = 0, y = 0, w = 0; if (n > 3 && Math.hypot(p[0] - p[2 * n - 2], p[1] - p[2 * n - 1]) < 1e-6) n--;
+  for (let i = 0; i < n; i++) { x += p[2 * i] - p[0]; y += p[2 * i + 1] - p[1]; } x /= n; y /= n;
+  for (let i = 0; i < n; i++) w = Math.max(w, Math.hypot(p[2 * i] - p[0] - x, p[2 * i + 1] - p[1] - y));
+  mids.set(p, c = [p[0] + x, p[1] + y, 2 * w]); return c;
+}
+// Các đoạn thẳng của nhóm đối tượng cách chỗ ngắm (X, Y) không quá T, tọa độ tính từ chỗ ngắm
+function nearSegs(groups, X, Y, T, mp, vert) {
+  const out = [];
+  groups.forEach((list, g) => { for (const e of list) {
+    const p = e.p; if (e.k !== 0 || p.length < 4 || (isRound(e) && centre(e)[2] * mp < SIGN)) continue;
+    const m = p.length / 2, last = e.closed ? m : m - 1; let ax = p[0] - X, ay = p[1] - Y;
+    for (let i = 0; i < m; i++) {
+      if (vert && ax <= T && ax >= -T && ay <= T && ay >= -T) vert(e, i, ax, ay, g);
+      if (i >= last) break;
+      const j = i + 1 < m ? i + 1 : 0, bx = p[2 * j] - X, by = p[2 * j + 1] - Y;
+      if (!((ax > T && bx > T) || (ax < -T && bx < -T) || (ay > T && by > T) || (ay < -T && by < -T)) && (Math.abs(ax - bx) > 1e-7 || Math.abs(ay - by) > 1e-7)) { const d = off(ax, ay, bx, by); if (d <= T) out.push({ ax, ay, bx, by, d, e, i, j, g }); }
+      ax = bx; ay = by;
+    }
+  } });
+  return out;
+}
+
+// q: chỗ ngắm [E, N]. o: { u: đơn vị bản vẽ trên một điểm ảnh, tol: tầm bắt vào điểm, near: tầm bắt vào cạnh (điểm ảnh), on: các kiểu đang bật, cách nhau dấu cách, from: điểm chấm trước đó, mp: mét trên một đơn vị,
+// kin: thửa mà các điểm trước nằm trên, góc của nó được coi như gần hơn lean điểm ảnh để không lấy nhầm góc thửa kề vẽ sát bên; had: các điểm đã chấm, góc đã chấm rồi thì không ưu tiên nữa }
+// Trả về null, { crowd: true } khi quá dày, hoặc { kd, s: [E, N], d: cách chỗ ngắm bao nhiêu điểm ảnh, e, i: đỉnh thứ mấy (góc, điểm), es: các đối tượng làm nên điểm ấy, segs: các cạnh làm nên điểm ấy [[x1, y1, x2, y2], …], alt: các điểm khác trong tầm, gần nhất trước }
+function find(q, groups, o) {
+  const X = q[0], Y = q[1], u = o.u, T = o.tol * u, N = Math.min(T, o.near * u), mp = o.mp || 1, cm = 0.01 / mp, on = {}, got = [];
+  for (const k of String(o.on || '').split(' ')) if (k) on[k] = true;
+  const mine = (kd, x, y, e) => kd === 'goc' && !!o.kin && e === o.kin && !(o.had || []).some(h => Math.hypot(h[0] - X - x, h[1] - Y - y) <= cm);
+  const add = (kd, x, y, g, e, i, w, segs) => { const d = Math.hypot(x, y); if (d <= w) got.push({ kd, x, y, d: d / u, v: d / u + PEN[kd] - (mine(kd, x, y, e) ? o.lean || 0 : 0), g, e, i, segs }); };
+  if (on.goc || on.tam) groups.forEach((list, g) => { for (const e of list) {
+    if (e.k === 2) { if (on.goc) add('diem', e.p[0] - X, e.p[1] - Y, g, e, 0, T); } else if (on.tam && e.k === 0 && isRound(e)) { const c = centre(e); add('tam', c[0] - X, c[1] - Y, g, e, -1, T); }
+  } });
+  const segs = nearSegs(groups, X, Y, T, mp, on.goc ? (e, i, x, y, g) => { if (!soft(e, i)) add('goc', x, y, g, e, i, T); } : null); if (got.length > CROWD || segs.length > 4 * CROWD) return { crowd: true };
+  if (on.giao && segs.length > 1) {
+    const l = segs.length > MANY ? segs.slice().sort((a, b) => a.d - b.d).slice(0, MANY) : segs;
+    for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+      const a = l[i], b = l[j], rx = a.bx - a.ax, ry = a.by - a.ay, sx = b.bx - b.ax, sy = b.by - b.ay, c = rx * sy - ry * sx; if (Math.abs(c) < FLAT * Math.hypot(rx, ry) * Math.hypot(sx, sy)) continue;
+      const wx = b.ax - a.ax, wy = b.ay - a.ay, t = (wx * sy - wy * sx) / c, v = (wx * ry - wy * rx) / c; if (!(t >= -1e-9 && t <= 1 + 1e-9 && v >= -1e-9 && v <= 1 + 1e-9)) continue;
+      const x = a.ax + t * rx, y = a.ay + t * ry; if (on.goc && [a, b].some(s => Math.hypot(x - s.ax, y - s.ay) < cm || Math.hypot(x - s.bx, y - s.by) < cm)) continue;          // sát đầu nét: đó là góc
+      add('giao', x, y, Math.max(a.g, b.g), a.e, -1, T, [a, b]);
+    }
+  }
+  if (on.vuong && o.from) {
+    const fx = o.from[0] - X, fy = o.from[1] - Y;
+    for (const s of segs) {
+      if (s.d > N) continue; const rx = s.bx - s.ax, ry = s.by - s.ay, t = ((fx - s.ax) * rx + (fy - s.ay) * ry) / (rx * rx + ry * ry); if (!(t > 0 && t < 1)) continue;
+      const x = s.ax + t * rx, y = s.ay + t * ry; if (Math.hypot(fx - x, fy - y) > cm) add('vuong', x, y, s.g, s.e, -1, N, [s]);
+    }
+  }
+  if (on.giua) for (const s of segs) if (s.d <= N && !soft(s.e, s.i) && !soft(s.e, s.j)) add('giua', (s.ax + s.bx) / 2, (s.ay + s.by) / 2, s.g, s.e, -1, N, [s]);
+  const less = (a, b) => Math.abs(a.v - b.v) > 1e-6 ? a.v < b.v : RANK[a.kd] !== RANK[b.kd] ? RANK[a.kd] < RANK[b.kd] : (a.e.i || 0) !== (b.e.i || 0) ? (a.e.i || 0) < (b.e.i || 0) : a.i < b.i;
+  let best = null;
+  for (let g = 0; g < groups.length; g++) { let b = null; for (const c of got) if (c.g === g && (!b || less(c, b))) b = c; if (b && (!best || b.v < best.v - 0.5)) best = b; }          // bản vẽ mở sau chỉ thắng khi gần hơn nửa điểm ảnh: chồng thêm tệp không làm đổi số
+  const r = Math.min(u, 0.02 / mp), by = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) <= r;
+  if (best && best.kd === 'goc') {
+    // góc chung của mấy thửa ghi lệch nhau một hai xăng-ti-mét: ngắm chệch bên nào cũng ra cùng một điểm, là điểm nhiều nét dùng chung nhất
+    const l = got.filter(c => c.kd === 'goc' && c.g === best.g && by(c, best));
+    if (l.length > 1) { const n = c => new Set(l.filter(z => Math.abs(z.x - c.x) < 1e-6 && Math.abs(z.y - c.y) < 1e-6).map(z => z.e)).size, w = l.map(n); let k = 0; for (let i = 1; i < l.length; i++) if (w[i] > w[k] || (w[i] === w[k] && ((l[i].e.i || 0) < (l[k].e.i || 0) || (l[i].e === l[k].e && l[i].i < l[k].i)))) k = i; best = l[k]; }
+  }
+  if (!best && on.canh) {
+    for (let g = 0; g < groups.length; g++) { let b = null; for (const s of segs) if (s.g === g && s.d <= N && (!b || s.d < b.d - 1e-9)) b = s; if (b && (!best || b.d / u < best.d - 0.5)) { const rx = b.bx - b.ax, ry = b.by - b.ay, t = Math.max(0, Math.min(1, -(b.ax * rx + b.ay * ry) / (rx * rx + ry * ry))); best = { kd: 'canh', x: b.ax + t * rx, y: b.ay + t * ry, d: b.d / u, g, e: b.e, i: -1, segs: [b] }; } }
+  }
+  if (!best) return null;
+  const out = c => {
+    const p = c.e.p, fix = c.kd === 'goc' || c.kd === 'diem', abs = s => [s.ax + X, s.ay + Y, s.bx + X, s.by + Y];
+    return { kd: c.kd, s: fix ? [p[2 * c.i], p[2 * c.i + 1]] : [X + c.x, Y + c.y], d: c.d, e: c.e, i: c.i, es: c.segs ? c.segs.map(s => s.e) : [c.e], segs: c.segs ? c.segs.map(abs) : c.kd === 'goc' ? arms(c.e, c.i) : [] };
+  };
+  const alt = []; for (const c of got.sort((a, b) => less(a, b) ? -1 : 1)) if (alt.length < 6 && !by(c, best) && !alt.some(z => by(c, z))) alt.push(c);
+  const R = out(best); R.alt = alt.map(out); return R;
+}
+// Hai cạnh gặp nhau ở đỉnh i
+function arms(e, i) { const p = e.p, a = step(e, i, -1), b = step(e, i, 1), f = j => [p[2 * i], p[2 * i + 1], p[2 * j], p[2 * j + 1]]; return [a, b].filter((j, k, l) => j >= 0 && l.indexOf(j) === k).map(f); }
+
+// Cạnh gần chỗ ngắm nhất, cắt ở chỗ nét khác nối vào (chữ T); nét chỉ cắt ngang qua thì không cắt. Cung tròn, đường cong thì lấy cả cung.
+// get(A, B): các nhóm đối tượng nằm dọc đoạn thẳng A–B. o.memo: vật giữ kết quả cắt của lần trước, tâm ngắm trượt dọc một cạnh thì khỏi tìm lại. o.kin, o.had, o.lean: như ở find, cạnh của thửa đang đo và cạnh nối vào điểm đã lấy
+// được coi như gần hơn lean điểm ảnh; o.done: các đoạn đã lấy [[A, B], …], chỗ ấy thì không ưu tiên nữa. Trả về null, { crowd: true } khi quá dày, hoặc { pts: [[E, N], …], e, d, ring: cả vòng kín, more: hàm trả các cạnh khác nằm sát đó (nét đôi), gần trước }
+function edge(q, groups, o, get) {
+  const X = q[0], Y = q[1], u = o.u, mp = o.mp || 1, cm = 0.01 / mp, segs = nearSegs(groups, X, Y, o.tol * u, mp), had = o.lean && o.had || [], done = o.done || []; let b = null; if (segs.length > 2 * CROWD) return { crowd: true };
+  for (const s of segs) {
+    s.v = s.d; if (!had.length) continue; const rx = s.bx - s.ax, ry = s.by - s.ay, t = Math.max(0, Math.min(1, -(s.ax * rx + s.ay * ry) / (rx * rx + ry * ry))), fx = X + s.ax + t * rx, fy = Y + s.ay + t * ry;          // (fx, fy): chỗ trên cạnh gần ngón tay nhất
+    if ((s.e === o.kin || had.some(h => off(s.ax + X - h[0], s.ay + Y - h[1], s.bx + X - h[0], s.by + Y - h[1]) <= 2 * cm)) && !done.some(([p, q]) => off(p[0] - fx, p[1] - fy, q[0] - fx, q[1] - fy) <= 2 * cm)) s.v -= o.lean * u;
+  }
+  for (let g = 0; g < groups.length; g++) {
+    const l = segs.filter(s => s.g === g); if (!l.length) continue; const m = l.reduce((a, s) => Math.min(a, s.v), Infinity), near = l.filter(s => s.v <= m + 0.25 * u);
+    const c = near.reduce((a, s) => (s.e.i || 0) < (a.e.i || 0) || (s.e === a.e && s.v < a.v - 1e-9) ? s : a); if (!b || m < b.m - 0.5 * u) { c.m = m; b = c; }          // nhiều nét vẽ chồng lên nhau: ngắm chệch bên nào cũng lấy cùng một nét
+  }
+  if (!b) return null; const R = piece(b, X, Y, u, cm, get, o.memo || {}), long = l => l.reduce((s, q, i) => i ? s + Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) : 0, 0), eq = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= 2 * cm;
+  const same = (P, Q) => { const a = P.pts, c = Q.pts, z = c.length - 1, y = a.length - 1; return P.ring || Q.ring ? P.e === Q.e : ((eq(a[0], c[0]) && eq(a[y], c[z])) || (eq(a[0], c[z]) && eq(a[y], c[0]))) && Math.abs(long(a) - long(c)) <= 4 * cm; };
+  R.more = () => { const l = []; for (const s of segs.filter(s => s !== b && s.d <= b.d + NEXT * u).sort((s, t) => s.v - t.v || (s.e.i || 0) - (t.e.i || 0)).slice(0, 24)) { const P = piece(s, X, Y, u, cm, get, {}); if (!same(P, R) && !l.some(q => same(P, q)) && l.push(P) > 3) break; } return l; };
+  return R;
+}
+// Cạnh b (một đoạn của nearSegs) kéo hết cung nếu là cung, hoặc cắt ở hai chữ T kề hai bên chỗ ngắm
+function piece(b, X, Y, u, cm, get, M) {
+  const e = b.e, p = e.p, at = i => [p[2 * i], p[2 * i + 1]], n = p.length / 2, idx = [b.i, b.j]; let all = false;
+  for (const s of [-1, 1]) for (let k = 0; k < n; k++) {
+    const z = s < 0 ? idx[0] : idx[idx.length - 1]; if (!soft(e, z)) break; const w = step(e, z, s); if (w < 0) break;
+    if (idx.includes(w) || Math.hypot(p[2 * w] - p[2 * idx[s < 0 ? idx.length - 1 : 0]], p[2 * w + 1] - p[2 * idx[s < 0 ? idx.length - 1 : 0] + 1]) < 1e-7) { all = true; break; } if (s < 0) idx.unshift(w); else idx.push(w);
+  }
+  if (all) return { pts: idx.map(at), e, d: b.d / u, ring: true };
+  if (idx.length > 2) return { pts: idx.map(at), e, d: b.d / u };
+  const A = at(b.i), B = at(b.j), dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, t0 = (X - A[0]) * ux + (Y - A[1]) * uy, same = M.p === p && M.i === b.i, cut = same ? M.cut : [];
+  if (get && !same && L > 4 * cm) {
+    get(A, B).forEach((list, g) => { for (const f of list) {
+      if (f.k !== 0 || isRound(f)) continue; const r = f.p;
+      for (let i = 0; i < r.length; i += 2) { const x = r[i] - A[0], y = r[i + 1] - A[1], t = x * ux + y * uy; if (t < 2 * cm || t > L - 2 * cm || Math.abs(x * uy - y * ux) > cm || soft(f, i / 2)) continue; cut.push({ t, s: [r[i], r[i + 1]], e: f, g }); }
+    } });
+    cut.sort((a, c) => a.t - c.t);
+  }
+  M.p = p; M.i = b.i; M.cut = cut;
+  // mấy nét cùng nối vào một chỗ, lệch nhau tới 2 cm: tính là một chỗ, lấy điểm nhiều nét dùng nhất
+  let lo = A, hi = B; for (let i = 0; i < cut.length;) {
+    let j = i + 1; while (j < cut.length && cut[j].t - cut[i].t <= 2 * cm) j++;
+    const l = cut.slice(i, j), g = l.reduce((a, c) => Math.min(a, c.g), 99), m = l.filter(c => c.g === g), k = c => new Set(m.filter(z => Math.abs(z.s[0] - c.s[0]) < 1e-6 && Math.abs(z.s[1] - c.s[1]) < 1e-6).map(z => z.e)).size, w = m.reduce((a, c) => k(c) > k(a) || (k(c) === k(a) && (c.e.i || 0) < (a.e.i || 0)) ? c : a);
+    if (w.t <= t0) lo = w.s; else { hi = w.s; break; } i = j;
+  }
+  return { pts: [lo, hi], e, d: b.d / u };
+}
+
+// ---------- Nối các cạnh ----------
+const far = (a, b) => Math.hypot(a.s[0] - b.s[0], a.s[1] - b.s[1]);
+// Vòng khép kín qua các điểm l có tự cắt nhau không (chỉ kể chỗ hai cạnh không kề nhau cắt hẳn qua nhau)
+function crossed(l) {
+  const n = l.length; if (n < 4 || n > 400) return false; const s = l.map(q => q.s), sg = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+    if (i === 0 && j === n - 1) continue; const a = s[i], b = s[i + 1], c = s[j], d = s[(j + 1) % n];
+    if (sg(a, b, c) * sg(a, b, d) < 0 && sg(c, d, a) * sg(c, d, b) < 0) return true;
+  }
+  return false;
+}
+// Nối cạnh add vào đường đang đo list (các phần tử { s: [E, N], gap: đoạn từ điểm trước tới điểm này chỉ là nối thẳng tạm giữa hai cạnh rời }). tol: hai đầu cách nhau tới mức này là cùng một góc.
+// Các cạnh nối nhau làm thành chuỗi; mấy chuỗi rời thì xếp quanh vòng sao cho các đoạn nối tạm ngắn nhất mà vòng không tự cắt, nên lấy cạnh theo thứ tự nào cũng ra đúng một vòng thửa.
+// how: 'new' cạnh đầu tiên; 'next' nối tiếp; 'far' cạnh rời; 'in' chèn vào giữa hai góc đang nối thẳng; 'shut' cạnh khép vòng; 'same' đã có; 'mid' nối vào giữa đường mà không có chỗ chèn hợp lý nên không nhận (at: điểm thứ mấy)
+const gapped = (q, on) => !!q.gap === on ? q : Object.assign({}, q, { gap: on }), rev = l => l.slice().reverse();
+function join(list, add, tol) {
+  const C = [], len = l => l.reduce((s, q, i) => i ? s + far(l[i - 1], q) : 0, 0); let how = 'next'; add = add.map(q => gapped(q, false));
+  if (!list.length) return { list: add, how: 'new' };
+  list.forEach((q, i) => { if (!i || q.gap) C.push([gapped(q, false)]); else C[C.length - 1].push(q); });
+  const where = q => { for (let c = 0; c < C.length; c++) { const i = C[c].findIndex(z => far(z, q) <= tol); if (i >= 0) return { c, i, top: i === 0, end: i === C[c].length - 1 }; } return null; }, at = h => C.slice(0, h.c).reduce((n, l) => n + l.length, h.i);
+  const a = where(add[0]), b = where(add[add.length - 1]), inner = add.slice(1, -1);
+  if (a && b && a.c === b.c) {
+    const l = C[a.c], lo = Math.min(a.i, b.i), hi = Math.max(a.i, b.i), mid = a.i < b.i ? inner : rev(inner), ends = lo === 0 && hi === l.length - 1;
+    if (C.length === 1 && ends && (l.length > 2 || mid.length)) return { list: list.concat(rev(mid)), how: 'shut' };
+    if (hi - lo !== 1 || !mid.length) return { list, how: 'same' };
+    l.splice(hi, 0, ...mid); how = 'in';
+  } else if (a && b) {
+    if (!((a.top || a.end) && (b.top || b.end))) return { list, how: 'mid', at: at(a.top || a.end ? b : a) };
+    const l = (a.end ? C[a.c] : rev(C[a.c])).concat(inner, b.top ? C[b.c] : rev(C[b.c])); C[Math.min(a.c, b.c)] = l; C.splice(Math.max(a.c, b.c), 1);
+  } else if (a || b) {
+    const h = a || b, x = C[h.c], l = (a ? add : rev(add)).slice(1);
+    if (h.end) x.push(...l); else if (h.top) C[h.c] = C.length > 1 ? rev(l).concat(x) : rev(x).concat(l);
+    else {          // góc nằm giữa chuỗi: hai góc chấm tay đang nối thẳng mà ranh thật còn gãy khúc. Chèn vào bên nào hầu như không phải đi vòng
+      const i = h.i, z = l[l.length - 1], L = len([x[i]].concat(l)), more = k => L + far(z, x[k]) - far(x[i], x[k]), f = more(i + 1), g = more(i - 1); if (Math.min(f, g) > 0.35 * L) return { list, how: 'mid', at: at(h) };
+      if (f <= g) C.splice(h.c, 1, x.slice(0, i + 1).concat(l), x.slice(i + 1)); else C.splice(h.c, 1, x.slice(0, i), rev(l).concat(x.slice(i))); how = 'in';
+    }
+  } else { C.push(add); how = 'far'; }
+  return { list: round(C), how };
+}
+// Xếp các chuỗi cạnh rời thành một vòng, chuỗi đầu giữ chỗ
+function round(C) {
+  const flat = l => [].concat(...l.map((c, k) => k ? [gapped(c[0], true)].concat(c.slice(1)) : c)), cost = l => l.reduce((s, c, k) => s + far(c[c.length - 1], l[(k + 1) % l.length][0]), 0); if (C.length < 2) return flat(C);
+  let best = null; const take = l => { const v = cost(l) + 1e-4 * far(l[0][l[0].length - 1], l[1][0]); if (best && best.x === false && v > best.v - 1e-9) return;          // hai chiều dài ngang nhau (mới có một điểm và một cạnh): đầu gần nối trước
+    const x = crossed(flat(l)); if (!best || (best.x && !x) || (best.x === x && v < best.v - 1e-9)) best = { l, v, x }; };
+  if (C.length < 6) { const go = (l, rest) => { if (!rest.length) { take(l); return; } rest.forEach((c, i) => { const o = rest.filter((_, k) => k !== i); go(l.concat([c]), o); if (c.length > 1) go(l.concat([rev(c)]), o); }); }; go([C[0]], C.slice(1)); return flat(best.l); }
+  let l = [C[0]]; for (const c of C.slice(1)) { best = null; for (let k = l.length; k > 0; k--) for (const q of [c, rev(c)]) take(l.slice(0, k).concat([q], l.slice(k))); l = best.l; } return flat(l);
+}
+// Các góc đã chấm r (theo thứ tự) so với vòng ranh thửa t (dãy x, y): số chỗ ranh thửa còn gãy khúc giữa các góc đã chấm. null: có điểm không nằm ở góc thửa, hoặc chấm không theo vòng
+function skipped(r, t, tol) {
+  const n = t.length / 2, at = r.map(q => { for (let i = 0; i < n; i++) if (Math.hypot(t[2 * i] - q[0], t[2 * i + 1] - q[1]) <= tol) return i; return -1; }); if (at.length < 3 || at.includes(-1) || new Set(at).size < at.length) return null;
+  for (const s of [1, -1]) {
+    let sum = 0, bend = 0; for (let k = 0; k < at.length; k++) {
+      const a = at[k], b = at[(k + 1) % at.length], m = ((b - a) * s + n) % n; sum += m; const x = t[2 * a], y = t[2 * a + 1], dx = t[2 * b] - x, dy = t[2 * b + 1] - y;
+      for (let j = 1; j < m; j++) { const i = ((a + s * j) % n + n) % n; if (off(x - t[2 * i], y - t[2 * i + 1], x + dx - t[2 * i], y + dy - t[2 * i + 1]) > tol) bend++; }
+    }
+    if (sum === n) return bend;
+  }
+  return null;
+}
+return { find, edge, join, crossed, skipped, soft, step, centre, isRound, NAME };
+})();
+if (typeof module !== 'undefined') module.exports = Bat;
+</script>
+<script>
+'use strict';
 // Lõi ứng dụng Mốc Ranh: trạng thái, mở tệp, hệ tọa độ, vẽ, chọn, đo, tìm, GPS.
 // survey.js (dữ liệu khảo sát) và output.js (xuất tệp, sơ đồ thửa PDF) gắn thêm qua App.acts và App.hooks.
 const App = (() => {
@@ -6946,7 +7205,7 @@ let tilesOK = false, sheetKind = null, moving = false, lastQ = '', fromSearch = 
 const cv = $('cv'), ctx = cv.getContext('2d');
 const acts = {}, changes = {};
 const SHARED = /[?&]nhan=/.test(location.search);      // trang được mở để nhận tệp ứng dụng khác chia sẻ sang
-const hooks = { draw: [], tap: [], gps: [], selName: [], selBtns: [], selInfo: [], measureBtns: [], file: [], zone: [], close: [], docZone: [], moved: [], backup: [], bkPut: [], bkGet: [], stand: [], area: [], traced: [], grow: [], set: [], enter: [] };      // bkPut(z, nói), bkGet(gói, tệp): mô-đun khác góp phần của mình vào bản sao lưu chung (xem survey.js); stand(e, r): thêm dòng chữ, nút vào băng “đang đứng trên thửa” (xem stand.js); area(e, vx, vy), traced(e, vx, vy): thay vùng e vừa tìm được tại chỗ chạm bằng thửa đúng hơn, null là giữ e; docZone(d, z0, z1): một tệp đổi hệ riêng; moved(các tệp, z0, z1, đổi lưới chung): X, Y của các tệp giữ nguyên còn hệ đổi từ z0 sang z1. Đều trả về câu báo
+const hooks = { draw: [], tap: [], gps: [], selName: [], selBtns: [], selInfo: [], measureBtns: [], file: [], zone: [], close: [], docZone: [], moved: [], backup: [], bkPut: [], bkGet: [], stand: [], area: [], traced: [], grow: [], set: [], enter: [], snap: [], aim: [], measured: [], measureTop: [] };      // snap(khung): hình của mô-đun khác cũng bắt điểm được, { k, p, m, closed, kind, i, g }; aim(): công cụ đang chấm điểm thì trả về { from: điểm trước hoặc null }; measured(): các điểm đo vừa đổi; measureTop: khung nằm trên cùng trong bảng đo; bkPut(z, nói), bkGet(gói, tệp): mô-đun khác góp phần của mình vào bản sao lưu chung (xem survey.js); stand(e, r): thêm dòng chữ, nút vào băng “đang đứng trên thửa” (xem stand.js); area(e, vx, vy), traced(e, vx, vy): thay vùng e vừa tìm được tại chỗ chạm bằng thửa đúng hơn, null là giữ e; docZone(d, z0, z1): một tệp đổi hệ riêng; moved(các tệp, z0, z1, đổi lưới chung): X, Y của các tệp giữ nguyên còn hệ đổi từ z0 sang z1. Đều trả về câu báo
 const zone = () => ({ lon0: S.lon0, k0: S.zone === 6 ? 0.9996 : 0.9999, wgs: S.datum === 'wgs' });
 const gridName = () => S.datum === 'wgs' ? 'UTM WGS-84' : 'VN-2000';
 const unit = () => (D && !D.geo && D.unit) || 'm';
@@ -7271,7 +7530,7 @@ function announce() {
 function show(list, keepView) {
   const geo = !!(D && D.geo), at = target && geo && !target.xy ? target.v.slice() : null;
   docs = list; compose();
-  sel = null; measure = []; flash = null;
+  sel = null; measure = []; cleared = []; steps = []; swapAt = null; ringSay = null; tug = shown = null; mWay = 'diem'; flash = null;
   if (target) { if (geo !== !!D.geo) target = null; else if (at) { target.v = at; target.s = fromView(at[0], at[1]); } else placeTarget(); }
   if (!keepView) fit();
   announce();
@@ -7284,7 +7543,7 @@ function rework(apply) {
   apply(); compose();
   if (zoneKey() !== z0) {
     if (c) { const v = toView(c[0], c[1]); view.cx = v[0]; view.cy = v[1]; }
-    measure = measure.map(m => geo && (!grid || m.ll) ? { v: m.v, s: fromView(m.v[0], m.v[1]), ll: m.ll } : { s: m.s, v: toView(m.s[0], m.s[1]) });
+    const conv = m => Object.assign({}, m, geo && (!grid || m.ll) ? { s: fromView(m.v[0], m.v[1]) } : { v: toView(m.s[0], m.s[1]) }); measure = measure.map(conv); cleared = cleared.map(conv); steps = []; tug = shown = swapAt = null;
     if (tv) { target.v = tv; target.s = fromView(tv[0], tv[1]); } else if (target) placeTarget();
   }
   sel = se && D.ents[se.i] === se ? se : null;
@@ -7442,7 +7701,7 @@ function turnTo(a, now) {
   if (now) { halt(); go(1); snap.ok = false; } else run(go, 260);
 }
 let zoomGoal = 0;
-function zoomBy(k) { const s0 = view.s, s1 = (anim && zoomGoal ? zoomGoal : s0) * k; run(u => { const m = mid(); zoomAt(m[0], m[1], s0 * Math.pow(s1 / s0, u) / view.s); if (u === 1) zoomGoal = 0; }, 200); zoomGoal = anim ? s1 : 0; }
+function zoomBy(k) { const s0 = view.s, s1 = (anim && zoomGoal ? zoomGoal : s0) * k; run(u => { const m = aims() ? [RW / 2, RH / 2] : mid(); zoomAt(m[0], m[1], s0 * Math.pow(s1 / s0, u) / view.s); if (u === 1) zoomGoal = 0; }, 200); zoomGoal = anim ? s1 : 0; }
 // Phần mặt bản vẽ không bị bảng dưới che
 function visibleH() {
   return Math.max(RH * 0.2, RH - cover());
@@ -7582,17 +7841,7 @@ function drawOver() {
   } else if (sel && sel.m) ring(sx(sel.m[0]), sy(sel.m[1]), pal.stake);
   if (flash) ring(sx(flash[0]), sy(flash[1]), pal.stake);
   // đo
-  if (measure.length) {
-    ctx.beginPath(); measure.forEach((p, i) => i ? ctx.lineTo(sx(p.v[0]), sy(p.v[1])) : ctx.moveTo(sx(p.v[0]), sy(p.v[1])));
-    if (measure.length > 2) { ctx.save(); ctx.closePath(); ctx.fillStyle = pal.fix; ctx.globalAlpha = 0.14; ctx.fill(); ctx.restore(); }
-    ctx.strokeStyle = pal.fix; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.font = '600 12px "JetBrains Mono", monospace';
-    measure.forEach((p, i) => {
-      const x = sx(p.v[0]), y = sy(p.v[1]);
-      ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = pal.panel; ctx.fill(); ctx.strokeStyle = pal.fix; ctx.lineWidth = 2; ctx.stroke();
-      if (i) { const q = measure[i - 1], t = fx(Math.hypot(p.s[0] - q.s[0], p.s[1] - q.s[1]), 2), mx = (x + sx(q.v[0])) / 2, my = (y + sy(q.v[1])) / 2; label(t, mx, my); }
-    });
-  }
+  drawMeasure();
   for (const f of hooks.draw) f(ctx);
   // đích dẫn
   if (target && target.v) {
@@ -7611,14 +7860,17 @@ function drawOver() {
     }
     ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fillStyle = gps.lost ? pal.mute : pal.fix; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
   }
+  drawAim();
 }
-function draw() {
+let light = false, hoverT = 0;          // light: chỉ có dấu theo con trỏ chuột đổi, bản vẽ lớn thì dùng lại ảnh khung trước
+function draw() { inDraw = true; aimQ = null; try { paint(); } finally { inDraw = light = false; aimQ = null; } }
+function paint() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (!D) { ctx.fillStyle = pal.paper; ctx.fillRect(0, 0, W, H); return; }
   if (view.a) { ctx.translate(RW / 2, RH / 2); ctx.rotate(view.a); ctx.translate(-W / 2, -H / 2); }
   upright(!!view.a);
   const heavy = D.ents.length > 25000;
-  if (heavy && moving && snap.ok && !(spin && performance.now() - snap.t > 700)) {             // đang kéo, thu phóng bản vẽ lớn: dùng lại ảnh khung trước cho mượt
+  if (heavy && (moving || light) && snap.ok && !(spin && performance.now() - snap.t > 700)) {             // đang kéo, thu phóng bản vẽ lớn: dùng lại ảnh khung trước cho mượt
     const k = view.s / snap.s;
     ctx.fillStyle = pal.paper; ctx.fillRect(0, 0, W, H);
     if (!view.a && !snap.a) ctx.drawImage(snap.cv, sx(snap.cx) - W / 2 * k, sy(snap.cy) - H / 2 * k, W * k, H * k);
@@ -7635,15 +7887,15 @@ function draw() {
   hud();
 }
 function ring(x, y, c) { ctx.beginPath(); ctx.arc(x, y, 16, 0, 7); ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.stroke(); }
-function label(t, x, y) { level(x, y, () => label0(t, x, y)); }
-function label0(t, x, y) {
-  const w = ctx.measureText(t).width + 8; ctx.fillStyle = pal.fix; ctx.fillRect(x - w / 2, y - 9, w, 18);
+function label(t, x, y, dim) { level(x, y, () => label0(t, x, y, dim)); }
+function label0(t, x, y, dim) {
+  const w = ctx.measureText(t).width + 8; ctx.fillStyle = dim ? pal.mute : pal.fix; ctx.fillRect(x - w / 2, y - 9, w, 18);
   ctx.fillStyle = pal.panel; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y + 1); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 }
 function hud() {
-  const p = fromView(view.cx, view.cy);
+  const lk = aims() && dotWay() ? aimPt() : null, p = lk ? lk.s : fromView(view.cx, view.cy);
   const q = xy(p[0], p[1]); $('outX').textContent = fx(q[0], 3); $('outY').textContent = fx(q[1], 3);
-  if (D.geo) { const w = Geo.fromMerc(view.cx, view.cy); $('outLL').textContent = 'WGS-84  ' + w[0].toFixed(7) + '°  ' + w[1].toFixed(7) + '°'; }
+  if (D.geo) { const w = lk ? Geo.fromMerc(lk.v[0], lk.v[1]) : Geo.fromMerc(view.cx, view.cy); $('outLL').textContent = 'WGS-84  ' + w[0].toFixed(7) + '°  ' + w[1].toFixed(7) + '°'; }
   else $('outLL').textContent = 'Tâm ngắm';
   const mpp = 1 / (view.s * D.kf), rawLen = mpp * 90, k = Math.pow(10, Math.floor(Math.log10(rawLen))), n = rawLen / k, nice = (n >= 5 ? 5 : n >= 2 ? 2 : 1) * k, u = unit();
   $('scale').firstElementChild.style.width = (nice / mpp) + 'px';
@@ -7656,8 +7908,9 @@ function hud() {
     if (!g.firstElementChild || !g.firstElementChild.dataset.to) { g.innerHTML = '<div data-to="1"></div><button type="button" class="x" data-act="tgt-stop" aria-label="Dừng dẫn đường">×</button>'; g.classList.add('to'); }
     const gh = (turn !== null ? '<i class="turn" style="transform:rotate(' + Math.round(turn) + 'deg)" aria-hidden="true"></i>' : '') + 'Còn tới ' + esc(target.name) + '<b>' + (d >= 1000 ? fx(d / 1000, 3) + ' km' : fx(d, 2) + ' m') + '</b><small>' + ['phương vị ' + dms(brg), turn === null ? '' : Math.abs(turn) < 8 ? 'đi thẳng' : (turn > 0 ? 'lệch phải ' : 'lệch trái ') + Math.round(Math.abs(turn)) + '°', 'ΔX ' + (dN >= 0 ? '+' : '') + fx(dN, 2), 'ΔY ' + (dE >= 0 ? '+' : '') + fx(dE, 2),
         gps.lost ? (gps.lost === 2 ? 'đang lấy lại vị trí, dùng vị trí cuối' : 'mất tín hiệu, dùng vị trí cuối') : 'sai số ±' + fx(gps.acc, 1) + ' m'].filter(Boolean).map(t => '<span>' + t + '</span>').join(' · ') + '</small>'; if (g._h !== gh || !g.firstElementChild.innerHTML) { g._h = gh; g.firstElementChild.innerHTML = gh; }
-  } else if (mode === 'measure' && !measure.length) { g.hidden = false; g.classList.remove('to'); g.innerHTML = 'Chạm vào bản vẽ để đặt điểm đo. Điểm tự bắt vào góc hoặc điểm gần nhất.'; }
+  } else if (mode === 'measure' && !measure.length) { g.hidden = false; g.classList.remove('to'); g.textContent = measureGuide(); }
   else g.hidden = true;
+  live(); if (!$('toast').hidden && $('toast').classList.contains('up')) toastUp(); else if (g.style.visibility) g.style.visibility = '';
   if (view.a !== hud.a) {
     const flip = !view.a !== !hud.a; hud.a = view.a; $('btnNorth').firstElementChild.style.transform = view.a ? 'rotate(' + (view.a * 180 / Math.PI).toFixed(1) + 'deg)' : ''; document.body.classList.toggle('turned', !!view.a); if (flip) arrange();
   }
@@ -7680,7 +7933,7 @@ function more() {
 function readoutUi() { $('roMore').hidden = !S.ro; $('roHead').setAttribute('aria-expanded', !!S.ro); $('readout').classList.toggle('open', !!S.ro); dirty = true; }
 $('roHead').onclick = () => { S.ro = S.ro ? 0 : 1; saveS(); readoutUi(); };
 const sysText = () => D.geo ? gridName() + ', KTT ' + merLabel(S.lon0) + ', múi ' + S.zone + '°' : 'tọa độ cục bộ của bản vẽ', two = (E, N) => xy(E, N).map((v, i) => AX()[i].replace(' (m)', '') + ' ' + fx(v, 3)).join('  ');
-$('roCopy').onclick = () => { const p = fromView(view.cx, view.cy), w = D.geo ? Geo.fromMerc(view.cx, view.cy) : null; copy(two(p[0], p[1]) + '\n' + sysText() + (w ? '\nWGS-84 ' + w[0].toFixed(7) + ', ' + w[1].toFixed(7) : ''), 'Đã sao chép tọa độ tâm ngắm.'); };
+$('roCopy').onclick = () => { const q = aims() && dotWay() ? aimPt() : freePt(view.cx, view.cy), p = q.s, w = D.geo ? Geo.fromMerc(q.v[0], q.v[1]) : null; copy(two(p[0], p[1]) + '\n' + sysText() + (w ? '\nWGS-84 ' + w[0].toFixed(7) + ', ' + w[1].toFixed(7) : ''), 'Đã sao chép tọa độ tâm ngắm.'); };
 $('roCopyGps').onclick = () => { const g = gps; if (g) copy((g.s ? two(g.s[0], g.s[1]) + '\n' + sysText() + '\n' : '') + 'WGS-84 ' + g.lat.toFixed(7) + ', ' + g.lon.toFixed(7) + '\nSai số GPS ±' + fx(g.acc, 1) + ' m, đo lúc ' + clock(g.time) + (g.alt === null ? '' : '\nĐộ cao GPS ' + fx(g.alt, 1) + ' m, chỉ tham khảo'), 'Đã sao chép tọa độ GPS.'); };
 function loop() { if (pinchDue) pinchStep(); step(); if (dirty) { dirty = false; draw(); } requestAnimationFrame(loop); }
 
@@ -7859,17 +8112,232 @@ function onLines(ring, segs) {
   }
   return true;
 }
-function snapPt(vx, vy) {
-  const tol = 18 / view.s; let out = null, od = 0;
-  for (const l of byDoc(candidates(vx, vy, tol))) {
-    let bd = tol, b = null, k = 0;
-    for (const e of l) {
-      if (e.k === 1 || !D.layers[e.layer].visible) continue;
-      const m = e.m; for (let i = 0; i < m.length; i += 2) { const d = Math.hypot(m[i] - vx, m[i + 1] - vy); if (d < bd) { bd = d; b = e; k = i; } }
-    }
-    if (b && (!out || bd < od - HALF())) { od = bd; out = { v: [b.m[k], b.m[k + 1]], s: [b.p[k], b.p[k + 1]], snapped: true, ll: !!b.g }; }
+// ---------- Bắt điểm ----------
+// Kéo bản đồ bằng ngón tay không thể đặt tâm ngắm trúng góc thửa tới từng mi-li-mét. Vì vậy khi đo hoặc chấm điểm, góc và nét vẽ ở gần tâm ngắm được bắt lấy: dấu vàng cho biết đang bắt vào đâu,
+// nhấc tay thì bản đồ tự dời để tâm ngắm nằm đúng điểm ấy, và điểm lấy ra mang đúng con số ghi trong bản vẽ. Phần tính ở batdiem.js. Công cụ của mô-đun khác muốn bắt điểm thì trả lời hooks.aim.
+const CATCH = [['goc', 'Góc, điểm'], ['giao', 'Giao nhau'], ['canh', 'Trên cạnh'], ['vuong', 'Vuông góc'], ['giua', 'Giữa cạnh'], ['tam', 'Tâm tròn']], CATCH0 = 'goc giao canh vuong tam', FIRM = { goc: 1, diem: 1, tam: 1, giao: 1 };
+const REACH = { aim: [22, 14], tap: [24, 14], mouse: [15, 10] }, SIDE = 30, DENSE = 4000;          // tầm bắt tới điểm, tới cạnh (điểm ảnh) của tâm ngắm, ngón tay, chuột; tầm chọn cả cạnh; quanh chỗ ngắm nhiều đối tượng hơn DENSE thì phải phóng to
+const batOn = () => S.bat !== 0, batK = () => (typeof S.batK === 'string' ? S.batK : CATCH0).split(' ').filter(Boolean);
+let mWay = 'diem', tug = null, shown = null, trail = [], aimUsed = false, panned = false, hover = null, byMouse = false, dense = false, inDraw = false, aimQ = null, sideQ = null, sideMemo = {}, swapAt = null;
+// mWay: cách đo đang chọn (diem: chấm điểm, canh: lấy cả cạnh, thua: lấy cả thửa). tug: điểm mà tâm ngắm vừa được hút vào. shown: điểm vừa lấy bằng cách chạm, dấu vàng giữ lại vài giây. aimUsed: đang ngắm bằng tâm ngắm chứ không chạm trực tiếp. swapAt: { m: điểm vừa lấy bằng cách chạm, l: nó và các góc sát bên, i: đang ở góc nào }
+// Công cụ đang mở có chấm điểm không: null là không; from: điểm chấm trước đó, pts: các điểm đã chấm
+function aims() {
+  if (!D) return null; if (mode === 'measure') return { from: measure.length ? measure[measure.length - 1].s : null, pts: measure };
+  for (const f of hooks.aim) { const a = f(); if (a) return a; } return null;
+}
+const dotWay = () => mode !== 'measure' || mWay === 'diem', perPx = () => 1 / (view.s * D.kf), freePt = (vx, vy) => ({ v: [vx, vy], s: fromView(vx, vy), snapped: false });
+const visOf = l => { const o = []; for (const e of l) if (e.k !== 1 && D.layers[e.layer].visible) o.push(e); return o; }, gapPt = (a, b) => Math.hypot(a.s[0] - b.s[0], a.s[1] - b.s[1]);
+const extras = b => { const l = []; for (const f of hooks.snap) for (const e of f(b) || []) l.push(e); return l; };          // hình của mô-đun khác cũng bắt được: ranh thu hồi, điểm và vùng khảo sát
+// Thửa mà các điểm đã chấm nằm trên nhiều nhất. Bản đồ vẽ nét đôi thì góc thửa kề chỉ cách vài điểm ảnh, ngón tay chệch một chút là lấy nhầm: góc của thửa đang đo được ưu tiên
+function kinOf(l) {
+  const c = new Map(); let e = null, k = 0; for (const m of l.slice(-12)) for (const x of m.es || []) if (x.closed) { const v = (c.get(x) || 0) + 1; c.set(x, v); if (v >= k) { k = v; e = x; } } return e;
+}
+// Điểm bắt được quanh (vx, vy) trong tầm px; a: xem aims(). null khi không có
+function catchAt(vx, vy, px, a) {
+  dense = false; const on = batOn() ? batK().join(' ') : ''; if (!on) return null;
+  const t = px[0] / view.s, box = [vx - t, vy - t, vx + t, vy + t], l = visOf(entsInBox(box)); if (l.length > DENSE) { dense = true; return null; }
+  const had = a && a.pts || [], q = fromView(vx, vy), o = { u: perPx(), tol: px[0], near: px[1], on, from: a && a.from, mp: D.mp || 1, kin: kinOf(had), lean: px === REACH.tap ? 12 : 4, had: had.map(m => m.s) }, g = byDoc(l); let b = Bat.find(q, g, o); if (b && b.crowd) { dense = true; return null; }
+  if (!b || !FIRM[b.kd]) { const x = extras(box); if (x.length) { const z = Bat.find(q, g.concat([x]), o); if (z && !z.crowd) b = z; } }          // góc của bản vẽ luôn đứng trước điểm, ranh do người dùng đặt thêm
+  return b && ptOf(b);
+}
+function ptOf(b) {
+  const e = b.e, m = b.i >= 0 && e.m;
+  return { v: m ? [m[2 * b.i], m[2 * b.i + 1]] : toView(b.s[0], b.s[1]), s: b.s, snapped: true, ll: b.es.every(x => !!x.g), kd: b.kd, es: b.es, nm: e.k === 2 && e.name ? String(e.name) : '', segs: b.segs, alt: b.alt || [] };
+}
+// Điểm mà nút ở tâm ngắm sẽ lấy. Trong một lần vẽ chỉ tính một lần; vừa hút vào điểm nào thì giữ đúng điểm ấy cho tới khi bản đồ dời đi
+function aimPt() {
+  const c = tug; if (c && c.D === D && (anim ? anim.f === c.go : view.cx === c.q.v[0] && view.cy === c.q.v[1])) return c.q;
+  if (inDraw && aimQ) return aimQ;
+  tug = null; const a = aims(), q = (a && dotWay() && catchAt(view.cx, view.cy, REACH.aim, a)) || freePt(view.cx, view.cy); if (inDraw) aimQ = q; return q;
+}
+const snapPt = (vx, vy) => { const a = aims(), q = catchAt(vx, vy, byMouse ? REACH.mouse : REACH.tap, a) || freePt(vx, vy); shown = q.snapped ? { q, t: performance.now() } : null; aimUsed = false; if (shown) setTimeout(() => { dirty = true; }, 2600); return q; };
+// Dời bản đồ cho tâm ngắm nằm đúng điểm q. l: các điểm để đổi qua lại, i: đang ở điểm nào
+function tugTo(q, l, i) {
+  const x = view.cx, y = view.cy, go = k => { view.cx = k < 1 ? x + (q.v[0] - x) * k : q.v[0]; view.cy = k < 1 ? y + (q.v[1] - y) * k : q.v[1]; };
+  tug = { q, go, D, l, i: i || 0 }; aimUsed = true; shown = null; run(go, 140);
+}
+// Kéo xong, nhấc tay: hút vào điểm đang bắt. Nhấc ngón hay làm bản đồ nhích thêm vài điểm ảnh, nên lấy điểm đã thấy trên màn hình trước đó một chút
+function pull() {
+  if (!aims() || !dotWay() || !batOn() || follow || anim) return; const t = performance.now() - 70; let k = null; for (const f of trail) if (f.t <= t) k = f;
+  const q = k && k.q.snapped && k.s === view.s && Math.hypot(k.cx - view.cx, k.cy - view.cy) * view.s < 8 ? k.q : aimPt(); if (q.snapped) tugTo(q);
+}
+// Các góc khác sát bên điểm đang bắt (nét đôi, góc hai thửa kề nhau): bấm Đổi góc để chuyển lần lượt
+const altsOf = q => tug && tug.q === q && tug.l ? tug.l : [q].concat((q.alt || []).filter(c => FIRM[c.kd] && gapPt(c, q) <= 16 * perPx()).map(ptOf));
+const lenOf = l => l.reduce((s, q, i) => i ? s + Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) : 0, 0);
+const sideSay = b => fx(lenOf(b.ring ? b.pts.concat([b.pts[0]]) : b.pts), 2) + ' ' + unit();
+// Cạnh gần (vx, vy) nhất trong tầm px, cắt ở chỗ nét khác nối vào. lean: số điểm ảnh ưu tiên cho cạnh của thửa đang đo
+function sideAt(vx, vy, px, lean) {
+  const n = measure.length, done = []; for (let i = 1; i <= n; i++) if (i < n ? !measure[i].gap : n > 2 && measure.shut) done.push([measure[i - 1].s, measure[i % n].s]);          // các cạnh đã lấy; đoạn nối thẳng tạm thì chưa phải cạnh
+  const t = px / view.s, box = [vx - t, vy - t, vx + t, vy + t], l = visOf(entsInBox(box)); dense = l.length > DENSE; if (dense) return null;
+  const k = D.layers.map(x => x.visible ? 1 : 0).join(''); if (sideMemo.D !== D || sideMemo.k !== k) sideMemo = { D, k, m: {} };
+  const b = Bat.edge(fromView(vx, vy), byDoc(l).concat([extras(box)]), { u: perPx(), tol: px, mp: D.mp || 1, memo: sideMemo.m, kin: kinOf(measure), had: measure.map(m => m.s), done, lean: lean || 4 }, along); if (b && b.crowd) { dense = true; return null; } return b;
+}
+// Các đối tượng nằm dọc đoạn A–B; đoạn dài thì tìm theo từng khúc để không gom cả bản vẽ
+function along(A, B) {
+  const a = toView(A[0], A[1]), b = toView(B[0], B[1]), g = D.grid, m = 0.03 / (D.mp || 1) * D.kf, n = Math.max(1, Math.min(64, Math.ceil(Math.max(Math.abs(a[0] - b[0]) / g.gw, Math.abs(a[1] - b[1]) / g.gh)) || 1)), l = new Set();
+  for (let i = 0; i < n; i++) { const at = (k, j) => a[j] + (b[j] - a[j]) * k / n, x = [at(i, 0), at(i + 1, 0)], y = [at(i, 1), at(i + 1, 1)]; for (const e of entsInBox([Math.min(...x) - m, Math.min(...y) - m, Math.max(...x) + m, Math.max(...y) + m])) l.add(e); }
+  return byDoc(visOf(l));
+}
+// ----- dấu báo trên bản đồ -----
+const AIM = '#ffd60a', RIM = 'rgba(10,14,12,.82)';
+const strokes = (w, c) => { ctx.strokeStyle = RIM; ctx.lineWidth = w + 3; ctx.stroke(); ctx.strokeStyle = c || AIM; ctx.lineWidth = w; ctx.stroke(); };
+function glyph(kd, x, y) {          // mỗi kiểu bắt một hình: vuông là góc, thoi là điểm, chéo là giao, tam giác là giữa cạnh, đồng hồ cát là trên cạnh
+  const r = 9, L = (...p) => { p.forEach((v, i) => i % 2 || ctx[i ? 'lineTo' : 'moveTo'](x + v, y + p[i + 1])); }; ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+  if (kd === 'goc') { L(-r, -r, r, -r, r, r, -r, r); ctx.closePath(); } else if (kd === 'diem') { L(0, -11, 11, 0, 0, 11, -11, 0); ctx.closePath(); } else if (kd === 'tam') { ctx.arc(x, y, r, 0, 7); ctx.moveTo(x + 1.5, y); ctx.arc(x, y, 1.5, 0, 7); }
+  else if (kd === 'giao') { L(-r, -r, r, r); L(r, -r, -r, r); } else if (kd === 'giua') { L(0, -10, 10, 8, -10, 8); ctx.closePath(); } else if (kd === 'vuong') { L(-r, -r, -r, r, r, r); L(-r, 0, 0, 0, 0, r); } else { L(-r, -r, r, -r, -r, r, r, r); ctx.closePath(); }
+  strokes(3); ctx.restore();
+}
+function pill(t, x, y) {
+  ctx.font = '600 13px "Be Vietnam Pro", Arial, sans-serif'; const w = ctx.measureText(t).width + 16; ctx.fillStyle = RIM; ctx.fillRect(x - w / 2, y - 12, w, 24);
+  ctx.fillStyle = AIM; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y + 1); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+const above = v => toScr(v[0], v[1])[1] < 46 ? 28 : -28;          // chữ nằm trên dấu, sát mép trên thì nằm dưới
+const takenAs = q => { const t = 0.02 / (D.mp || 1); return measure.findIndex(m => gapPt(m, q) <= t); }, kdSay = q => q.kd === 'diem' && q.nm ? 'Điểm ' + q.nm : Bat.NAME[q.kd];
+function drawCatch(q, txt, full) {
+  const x = sx(q.v[0]), y = sy(q.v[1]);
+  if (full && q.segs) { ctx.save(); ctx.lineCap = 'round'; for (const s of q.segs) { const a = toView(s[0], s[1]), b = toView(s[2], s[3]); ctx.beginPath(); ctx.moveTo(sx(a[0]), sy(a[1])); ctx.lineTo(sx(b[0]), sy(b[1])); ctx.strokeStyle = AIM; ctx.globalAlpha = 0.6; ctx.lineWidth = 5; ctx.stroke(); } ctx.restore(); }
+  level(x, y, () => { if (q.snapped) glyph(q.kd, x, y); if (txt) pill(txt, x, y + above(q.v)); });
+}
+function drawSide(b, thin) {
+  const p = b.pts.map(s => toView(s[0], s[1])); ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); p.forEach((v, i) => ctx[i ? 'lineTo' : 'moveTo'](sx(v[0]), sy(v[1]))); if (b.ring) ctx.closePath(); strokes(thin ? 2 : 5); ctx.restore();
+  for (const v of b.ring || thin ? [] : [p[0], p[p.length - 1]]) { const x = sx(v[0]), y = sy(v[1]); level(x, y, () => { ctx.fillStyle = AIM; ctx.fillRect(x - 5, y - 5, 10, 10); ctx.strokeStyle = RIM; ctx.lineWidth = 1.5; ctx.strokeRect(x - 5, y - 5, 10, 10); }); }
+}
+function drawAim() {
+  const a = aims(); let hit = false; sideQ = null;
+  if (a) {
+    const h = hover ? inV(hover[0], hover[1]) : null, at = h ? [ux(h[0]), uy(h[1])] : null, last = measure.length && mode === 'measure' ? measure[measure.length - 1] : null;
+    const say = q => { const k = q.snapped && mode === 'measure' ? takenAs(q) : -1; return [q.snapped ? kdSay(q) : '', k >= 0 ? 'điểm ' + (k + 1) : last ? fx(gapPt(last, q), 2) + ' ' + unit() : ''].filter(Boolean).join(' · '); };
+    if (dotWay()) {
+      const q = aimPt(), now = performance.now(); hit = q.snapped; if (pts.size) { trail.push({ t: now, cx: view.cx, cy: view.cy, s: view.s, q }); while (trail.length > 2 && trail[1].t < now - 400) trail.shift(); }
+      const m = h && catchAt(at[0], at[1], REACH.mouse, a); if (shown && now - shown.t > 2500) shown = null;
+      if (m) drawCatch(m, say(m), true); else if (!h && shown && !aimUsed) drawCatch(shown.q, kdSay(shown.q), true);
+      else if (!h && aimUsed) {
+        if (last && (!q.snapped || takenAs(q) < 0)) { ctx.beginPath(); ctx.setLineDash([7, 6]); ctx.moveTo(sx(last.v[0]), sy(last.v[1])); ctx.lineTo(sx(q.v[0]), sy(q.v[1])); strokes(2); ctx.setLineDash([]); }
+        if (q.snapped || last) drawCatch(q, say(q), true);
+      } else if (q.snapped && !h) drawCatch(q, '', false);
+    } else if (mWay === 'canh') { sideQ = sideAt(view.cx, view.cy, SIDE); const b = h ? sideAt(at[0], at[1], 16) : sideQ; hit = !!sideQ; if (b) drawSide(b, !h && !aimUsed); if (b && (h || aimUsed)) { const v = h ? at : [view.cx, view.cy], x = sx(v[0]), y = sy(v[1]); level(x, y, () => pill(sideSay(b), x, y - 34)); } }
   }
-  return out || { v: [vx, vy], s: fromView(vx, vy), snapped: false };
+  const r = $('reticle'); if (r.classList.contains('on') !== hit) r.classList.toggle('on', hit);
+}
+// ----- phép đo trên bản đồ -----
+// Chấm đặc: điểm nằm đúng nét của bản vẽ; chấm rỗng: chấm tự do hoặc lấy từ GPS. Nét đứt: đoạn nối thẳng tạm giữa hai cạnh rời, và đoạn khép về điểm 1 khi chưa chắc đó là cạnh thật (measure.shut: đã lấy cả vòng)
+function drawMeasure() {
+  const n = measure.length; if (!n) return; const X = measure.map(p => sx(p.v[0])), Y = measure.map(p => sy(p.v[1])), path = () => { ctx.beginPath(); X.forEach((x, i) => i ? ctx.lineTo(x, Y[i]) : ctx.moveTo(x, Y[i])); };
+  if (n > 2) { path(); ctx.closePath(); ctx.fillStyle = pal.fix; ctx.globalAlpha = 0.14; ctx.fill(); ctx.globalAlpha = 1; }
+  const soft = i => i === n ? !measure.shut : !!measure[i].gap, last = n > 2 ? n : n - 1;          // cạnh thứ i nối điểm i - 1 tới điểm i, cạnh n khép về điểm đầu
+  for (const on of [false, true]) { ctx.beginPath(); for (let i = 1; i <= last; i++) if (soft(i) === on) { const j = i % n; if (i === 1 || soft(i - 1) !== on) ctx.moveTo(X[i - 1], Y[i - 1]); ctx.lineTo(X[j], Y[j]); } ctx.setLineDash(on ? [8, 6] : []); ctx.lineJoin = 'round'; ctx.strokeStyle = pal.fix; ctx.lineWidth = 2.5; ctx.stroke(); } ctx.setLineDash([]);
+  const small = n > 60; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(X[i], Y[i], small ? 3 : 5, 0, 7); ctx.fillStyle = measure[i].snapped ? pal.fix : pal.panel; ctx.fill(); ctx.strokeStyle = measure[i].snapped ? pal.panel : pal.fix; ctx.lineWidth = small ? 1 : 2; ctx.stroke(); }
+  ctx.font = '600 12px "JetBrains Mono", monospace';
+  for (let i = 1; i <= last; i++) { const j = i % n, t = fx(gapPt(measure[i - 1], measure[j]), 2); if (n < 4 || Math.hypot(X[j] - X[i - 1], Y[j] - Y[i - 1]) > 0.75 * (ctx.measureText(t).width + 8)) label(t, (X[j] + X[i - 1]) / 2, (Y[j] + Y[i - 1]) / 2, soft(i)); }          // cạnh ngắn hơn chữ: xem trong bảng
+  if (n > 1 && n <= 30) for (let i = 0; i < n; i++) level(X[i], Y[i], () => { ctx.strokeStyle = pal.panel; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeText(i + 1, X[i] + 8, Y[i] - 8); ctx.fillStyle = pal.ink; ctx.fillText(i + 1, X[i] + 8, Y[i] - 8); });
+}
+// ----- thêm, bớt điểm đo -----
+let cleared = [], steps = [], ringSay = null;          // cleared: các điểm vừa xóa hết; steps: các lần lấy cả cạnh, cả thửa để bỏ lại từng lần (alt: các cạnh sát nhau để đổi); ringSay: lời nhắc đi kèm thửa vừa lấy
+const lastStep = () => { const u = steps[steps.length - 1]; return u && measure.length === u.n && measure[u.n - 1] === u.last ? u : null; };
+function measured(keep) { if (!keep) cleared = []; dirty = true; for (const f of hooks.measured) f(); again(showMeasure); $('sheetBody').scrollTop = 0; }          // sau mỗi điểm bảng về đầu, nút vừa bấm vẫn giữ ô đang chọn
+function setPts(l, what, shut, alt) { l.shut = !!shut; steps.push({ what, before: measure, n: l.length, last: l[l.length - 1], alt }); if (steps.length > 60) steps.shift(); measure = l; ringSay = null; measured(); }
+function addPoint(q) {
+  const n = measure.length, t = 1e-3 / (D.mp || 1);
+  if (n && gapPt(measure[n - 1], q) <= t) { toast('Điểm này vừa lấy rồi, là điểm ' + n + '.'); return; }
+  if (n > 2 && gapPt(measure[0], q) <= t) { toast('Đã về đúng điểm 1. Diện tích và chu vi đã tính khép kín về điểm 1, không cần chấm lại.', 5000); return; }
+  const l = q.snapped && !aimUsed ? altsOf(q).filter(c => c === q || takenAs(c) < 0) : [], m = dotOf(q); ringSay = null; measure.push(m); measure.shut = false; swapAt = l.length > 1 ? { m, l, i: 0 } : null; measured();
+}
+const dotOf = q => ({ v: q.v, s: q.s, snapped: q.snapped, ll: q.ll, kd: q.kd, nm: q.nm, es: q.es }), swapOn = () => !aimUsed && swapAt && dotWay() && measure[measure.length - 1] === swapAt.m ? swapAt : null;
+// alt: đang đổi qua lại giữa các cạnh sát nhau, { l: các cạnh, i: cạnh này là thứ mấy }; khi ấy cạnh không nối được thì trả về false, không báo gì
+function takeSide(b, alt) {
+  if (!b) { toast(dense ? 'Chỗ này quá nhiều nét. Phóng to thêm rồi chọn cạnh.' : 'Chưa có cạnh nào ở gần. Chạm sát vào cạnh cần lấy.'); return false; }
+  const put = (...a) => { const l = alt ? alt.l : aimUsed ? [] : [b].concat(b.more()); setPts(...a, l.length > 1 ? { l, i: alt ? alt.i : 0 } : null); };
+  const n = b.pts.length, l = b.pts.map((s, i) => ({ v: toView(s[0], s[1]), s, snapped: true, ll: !!b.e.g, es: [b.e], kd: b.ring || (n > 2 && i && i < n - 1) ? 'cung' : 'goc' }));
+  if (b.ring) { put(l, 'đường vừa lấy', true); return true; }
+  const r = Bat.join(measure, l, 0.02 / (D.mp || 1)), old = measure.length;
+  if (alt && /^(mid|same)$/.test(r.how)) return false;
+  if (r.how === 'mid') { toast('Cạnh này nối vào điểm ' + (r.at + 1) + ', ở giữa đường đang đo, nên chưa lấy. Lấy lần lượt các cạnh của cùng một thửa.', 5000); return false; }
+  if (r.how === 'shut' && r.list.length === old) { measure.shut = true; dirty = true; }
+  if (r.how === 'same' || (r.how === 'shut' && r.list.length === old)) { toast(r.how === 'same' ? 'Cạnh này đã có trong phép đo.' : 'Đã khép vòng: diện tích và chu vi đã gồm cạnh này.', 3500); return r.how === 'shut'; }
+  put(r.list, 'cạnh vừa lấy', r.how === 'shut'); if (r.how === 'far' && !alt) toast('Hai cạnh này rời nhau nên ứng dụng nối thẳng hai đầu. Lấy thêm các cạnh ở giữa nếu ranh có gãy khúc.', 5000); return true;
+}
+// Cả thửa ở một chỗ. Chưa ra ngay được (bản vẽ nét rời, máy chậm) thì tính tiếp ở nền; still(): còn cần kết quả không
+function plotAt(vx, vy, still, done) {
+  const e = areaAt(vx, vy), G = typeof Gpmb !== 'undefined' ? Gpmb : null; if (!e || !G || !G.waiting(e)) { done(e); return; }
+  let g = null; try { g = G.ask(vx, vy); } catch (x) { console.error(x); }
+  const go = () => {
+    if (!still()) return; const t = performance.now(); let s = { done: true, value: null };
+    try { if (g) do s = g.next(); while (!s.done && performance.now() - t < 14); } catch (x) { console.error(x); s = { done: true, value: null }; }
+    if (!s.done) { setTimeout(go, 3); return; } const o = s.value && s.value.live() ? s.value.at(vx, vy) : null; done(o && o.e && o.e.closed ? o.e : e);
+  };
+  setTimeout(go, 0);
+}
+let plotNo = 0;
+function takePlot(vx, vy) {
+  const no = ++plotNo, ok = () => no === plotNo && mode === 'measure', t = setTimeout(() => { if (ok()) toast('Đang tìm cả thửa ở chỗ này…', 9000); }, 400);
+  plotAt(vx, vy, ok, e => { clearTimeout(t); if (!ok()) return; if (!e) { toast('Không tìm thấy thửa khép kín nào ở chỗ này. Chạm vào giữa thửa, hoặc lấy từng cạnh.', 4500); return; } takeRing(e); });
+}
+function takeRing(e) {
+  const p = e.p, n = p.length / 2, l = []; if (n > 2000) { toast('Vùng này có ' + n.toLocaleString('vi-VN') + ' góc, quá nhiều để đo từng góc. Chạm vào thửa khi không mở Đo để xem diện tích.', 6000); return; }
+  if (typeof Gpmb !== 'undefined') Gpmb.carveOut(e);
+  for (let i = 0; i < n; i++) l.push({ v: e.m && e.m.length === p.length ? [e.m[2 * i], e.m[2 * i + 1]] : toView(p[2 * i], p[2 * i + 1]), s: [p[2 * i], p[2 * i + 1]], snapped: true, ll: !!e.g, es: [e], kd: Bat.soft(e, i) ? 'cung' : 'goc' });
+  const h = innerOf(e).length ? innerOf(e) : cutsOf(e), a = h.reduce((s, q) => s + ringArea(q.p).a, 0), nm = plotName(e); setPts(l, 'thửa vừa lấy', true);
+  if (h.length) { ringSay = 'Diện tích trên tính theo đường ranh ngoài. Bên trong có ' + h.length + ' vòng kín (nhà, ao, thửa khác…), tổng ' + fx(a, 1) + ' ' + unit() + '², chưa trừ.'; again(showMeasure); }
+  toast('Đã lấy đủ ' + n + ' góc của ' + nm + '.');
+}
+// So các điểm đã chấm với thửa nằm giữa chúng. Hai lỗi hay gặp: chấm nhầm góc của thửa kề (nét đôi) hoặc chấm lệch góc; và chấm đủ góc chính mà ranh thửa còn gãy khúc giữa hai góc nên số đo thiếu phần ấy.
+// Tính sau khi chấm xong một lúc để không làm khựng lúc đang chấm. fit: { k: các điểm lúc so, e: thửa, to: mỗi điểm ứng với góc nào, off: các điểm lệch góc, d: lệch nhiều nhất, bends: số chỗ còn gãy khúc }
+let fitted = { k: '' }, fitT = 0;
+const ptsKey = () => measure.map(m => m.s.join()).join(' '), TRUE = /^(giao|vuong|giua)$/;
+function weigh(e) {
+  const p = e.p, n = measure.length, mp = D.mp || 1, used = new Set(), to = [], off = []; let d = 0, side = Infinity; for (let i = 0; i < n; i++) side = Math.min(side, gapPt(measure[i], measure[(i + 1) % n])); const lim = Math.min(3 / mp, 0.35 * side);
+  for (let i = 0; i < n; i++) {
+    const s = measure[i].s; let b = -1, bd = Infinity; for (let k = 0; k < p.length; k += 2) { const x = Math.hypot(p[k] - s[0], p[k + 1] - s[1]); if (x < bd) { bd = x; b = k; } }
+    if (bd > lim || used.has(b)) return null; used.add(b); to.push(b); if (bd > 0.02 / mp) { off.push(i + 1); d = Math.max(d, bd); }
+  }
+  const bends = Bat.skipped(to.map(k => [p[k], p[k + 1]]), p, 0.02 / mp); return bends === null ? null : { e, to, off, d, bends };
+}
+function weighLater() {
+  clearTimeout(fitT); const n = measure.length, k = ptsKey(); if (fitted.k === k) return; fitted = { k: '' }; if (n < 3 || n > 60 || measure.some(m => TRUE.test(m.kd) || (m.ll && !m.snapped))) return;
+  fitT = setTimeout(() => {
+    if (sheetKind !== 'measure' || ptsKey() !== k) return; if (pts.size || anim) { weighLater(); return; }
+    const p = [], o = measure[0].s; for (const m of measure) p.push(m.s[0] - o[0], m.s[1] - o[1]); const c = centroid(p); if (!inside(c[0], c[1], p)) return; const v = toView(c[0] + o[0], c[1] + o[1]);
+    plotAt(v[0], v[1], () => sheetKind === 'measure' && ptsKey() === k, e => { fitted = Object.assign({ k }, e && weigh(e)); if ($('mFit')) $('mFit').innerHTML = fitHtml(); });
+  }, 450);
+}
+const plotName = e => { const t = hooks.selName.map(f => f(e, ringArea(e.p).a)).find(Boolean) || ''; return /^Thửa /.test(t) ? t.replace(/^T/, 't').replace(/ · .*/, '') : 'thửa'; };
+function fitHtml() {
+  const f = fitted, e = f.e; if (!e || !(f.off.length || f.bends)) return ''; const one = f.off.length === 1, box = (t, act, b) => '<div class="warn fit"><span>' + t + '</span><button class="btn sm" type="button" data-act="' + act + '">' + b + '</button></div>';
+  return f.off.length ? box((one ? 'Điểm ' : 'Các điểm ') + f.off.join(', ') + ' không trúng góc của ' + plotName(e) + ', lệch ' + (one ? '' : 'tới ') + '<b>' + fx(f.d, 2) + ' ' + unit() + '</b>. ' + (f.off.every(i => measure[i - 1].snapped) ? 'Đó có thể là góc của thửa bên cạnh.' : 'Điểm chấm tự do không nằm đúng góc ghi trong bản vẽ.'), 'm-fit', 'Đưa về đúng góc thửa')
+    : box('Số trên là hình nối thẳng ' + measure.length + ' góc đã chấm. Ranh thửa còn gãy khúc ở <b>' + f.bends + ' chỗ</b>; cả ' + plotName(e) + ' là <b>' + fx(ringArea(e.p).a, 1) + ' ' + unit() + '²</b>.', 'm-full', 'Lấy đủ góc thửa');
+}
+// ----- bảng đo -----
+const WAYS = [['diem', 'Chấm điểm'], ['canh', 'Lấy cạnh'], ['thua', 'Lấy cả thửa']], TAKE = { goc: 'Lấy góc này', diem: 'Lấy điểm này', tam: 'Lấy tâm này', giao: 'Lấy điểm giao này', vuong: 'Lấy chân vuông góc', giua: 'Lấy điểm giữa cạnh', canh: 'Lấy điểm trên cạnh' };
+const TAG = { goc: 'góc', cung: 'cung', diem: 'điểm', tam: 'tâm', giao: 'giao', vuong: 'vuông góc', giua: 'giữa cạnh', canh: 'trên cạnh' }, FIX = /^(goc|cung|diem|tam)$/, tagOf = m => m.snapped ? TAG[m.kd] || 'góc' : m.ll ? 'GPS' : 'tự do';
+const batChips = () => '<div class="chips bat"><button type="button" class="chip" data-act="bat" aria-pressed="' + batOn() + '">Bắt điểm: ' + (batOn() ? 'bật' : 'tắt') + '</button>' + (batOn() ? CATCH.map(k => '<button type="button" class="chip" data-act="bat-k" data-k="' + k[0] + '" aria-pressed="' + batK().includes(k[0]) + '">' + k[1] + '</button>').join('') : '') + '</div>';
+// Điểm nào đúng số ghi trong bản vẽ, điểm nào do ứng dụng tính trên nét, điểm nào chấm tự do hay lấy từ GPS
+function exactSay() {
+  const n = measure.length, by = [[], [], [], []]; measure.forEach((m, i) => by[m.snapped ? FIX.test(m.kd || 'goc') ? 0 : 1 : m.ll ? 3 : 2].push(i + 1));
+  const who = l => l.length === n ? n > 1 ? 'Cả ' + n + ' điểm' : 'Điểm 1' : (l.length > 1 ? 'Các điểm ' : 'Điểm ') + l.slice(0, 6).join(', ') + (l.length > 6 ? '…' : ''), t = ['đúng tọa độ ghi trong bản vẽ', 'nằm đúng trên nét vẽ, tọa độ do ứng dụng tính', 'chấm tự do, không bắt vào nét nào', 'lấy từ GPS'];
+  return by.map((l, i) => l.length ? who(l) + ' ' + t[i] + '.' : '').concat(measure.some(m => m.gap) ? 'Nét đứt là đoạn nối thẳng tạm giữa hai cạnh rời.' : '').filter(Boolean).join(' ');
+}
+const measureGuide = () => mWay === 'canh' ? 'Chạm lần lượt vào các cạnh cần đo. Đủ vòng thì ra diện tích.' : mWay === 'thua' ? 'Chạm vào giữa thửa để lấy đủ mọi góc của thửa.'
+  : batOn() ? 'Kéo bản đồ cho tâm ngắm tới gần góc thửa rồi nhấc tay, hoặc chạm thẳng vào góc. Dấu vàng là điểm được bắt.' : 'Chạm vào bản vẽ để đặt điểm đo. Bắt điểm đang tắt nên điểm nằm đúng chỗ chạm.';
+// Chữ trên nút lấy điểm và dòng dưới nút đổi theo chỗ tâm ngắm đang bắt
+function live() {
+  const b = $('mTake'); if (!b || sheetKind !== 'measure') return; const put = (el, t) => { if (el._t !== t) { el._t = t; el.textContent = t; } }; let t, s, k = '', more = false; const n = measure.length, c = swapOn(), last = !aimUsed && !hover && n ? measure[n - 1] : null, at = q => two(q.s[0], q.s[1]).replace(/([XY]) /g, '$1\u00a0');
+  if (mWay === 'thua') { t = 'Lấy cả thửa ở tâm ngắm'; s = 'Hoặc chạm vào giữa thửa trên bản đồ.'; }
+  else if (mWay === 'canh') { const u = aimUsed || hover ? null : lastStep(), w = u && u.alt; t = sideQ ? 'Lấy cạnh ' + sideSay(sideQ) : 'Lấy cạnh ở tâm ngắm'; more = !!w; if (w) k = 'Vừa lấy cạnh ' + sideSay(w.l[w.i]); s = w ? 'Sát bên còn cạnh khác. Lấy nhầm thì bấm Đổi cạnh.' : dense ? 'Chỗ này quá nhiều nét, phóng to thêm.' : sideQ ? 'Cạnh tô vàng trên bản đồ. Hoặc chạm thẳng vào cạnh.' : 'Kéo bản đồ cho tâm ngắm tới gần cạnh, hoặc chạm vào cạnh.'; }
+  else { const q = aimPt(); t = q.snapped ? TAKE[q.kd] : 'Thêm điểm ở tâm ngắm'; if (last) { k = 'Điểm ' + n + ' vừa lấy: ' + (last.nm ? kdSay(last).toLowerCase() : tagOf(last)); s = at(last); more = !!c; } else { k = 'Tâm ngắm: ' + (q.snapped ? kdSay(q).toLowerCase() : !batOn() ? 'bắt điểm đang tắt' : dense ? 'phóng to thêm để bắt điểm' : 'chưa bắt vào nét nào'); s = at(q); more = q.snapped && altsOf(q).length > 1; } }
+  put(b, t); put($('mKd'), k); put($('mLive'), s); $('mLive').className = mWay === 'diem' ? '' : 'txt'; $('mAlt').hidden = !more; put($('mAlt'), mWay === 'canh' ? 'Đổi cạnh' : 'Đổi góc');
+}
+function showMeasure() {
+  const n = measure.length, p = []; measure.forEach(m => p.push(m.s[0], m.s[1]));
+  const st = geomStats(p, false), ar = n > 2 ? ringArea(p) : null, u = unit(), w = lastStep(), cell = (l, v) => '<div><label>' + l + '</label><b>' + v + '</b></div>', b = (act, t, c) => '<button class="btn' + (c || '') + '" type="button" data-act="' + act + '">' + t + '</button>';
+  openSheet('measure', 'Đo khoảng cách, diện tích', '<div class="kv k3">' + cell('Tổng chiều dài', fx(st.len, 2) + ' <small>' + u + '</small>') + cell('Diện tích khép kín', ar ? fx(ar.a, 1) + ' <small>' + u + '²</small>' : '—') + (ar ? cell('Chu vi khép kín', fx(st.len + gapPt(measure[n - 1], measure[0]), 2) + ' <small>' + u + '</small>') : cell('Số điểm', n)) + '</div>' + hooks.measureTop.map(f => f(measure)).join('') +
+    '<div class="seg ways" role="group" aria-label="Cách lấy điểm">' + WAYS.map(k => '<button type="button" data-act="m-way" data-w="' + k[0] + '" aria-pressed="' + (mWay === k[0]) + '">' + k[1] + '</button>').join('') + '</div>' +
+    '<div class="mgo"><button class="btn pri" type="button" id="mTake" data-act="gc-mc"></button>' + (n || !cleared.length ? '<button class="btn" type="button" id="mUndo" data-act="m-undo"' + (n ? '' : ' disabled') + '>Bỏ ' + (w ? w.what : 'điểm cuối') + '</button>' : b('m-back', 'Lấy lại ' + cleared.length + ' điểm')) + '</div>' +
+    '<div class="mlive"><span><b id="mKd"></b><i id="mLive"></i></span><button class="btn sm" type="button" id="mAlt" data-act="m-alt" hidden>Đổi góc</button></div>' +
+    (ar && ar.odd ? '<p class="warn">Các điểm nối lại thành đường tự cắt nhau nên diện tích chỉ là tổng các phần khép kín. Chấm lại theo đúng thứ tự đi vòng quanh vùng.</p>' : '') + (D.mp && n > 1 ? unitNote(ar ? ar.a : null, st.len) : '') + (ringSay && n ? '<p class="warn">' + ringSay + '</p>' : '') +
+    '<div id="mFit">' + fitHtml() + '</div>' + (n ? '<p class="note" id="mSure">' + exactSay() + '</p>' : '') + (mWay === 'diem' ? batChips() : '') +
+    '<div class="row">' + (n ? b('m-copy', 'Sao chép tọa độ') : '') + hooks.measureBtns.map(f => f(measure)).join('') + (n ? b('m-clear', 'Xóa hết') : '') + '</div>' +
+    (n ? vertRows(p, n > 2, i => tagOf(measure[i])) + (n > 2 ? '<p class="note">Dòng cuối ghi cạnh khép kín từ điểm ' + n + ' về điểm 1, không nằm trong tổng chiều dài.</p>' : '') : '<p class="note">Chưa có điểm nào. ' + measureGuide() + '</p>'));
+  live(); weighLater();
 }
 function geomStats(p, closed) {
   let len = 0, ar = 0; const n = p.length / 2, x0 = p[0], y0 = p[1];
@@ -7948,9 +8416,14 @@ let toastT;
 // Chiều cao phần bản vẽ bị bảng che (px); xoay ngang thì bảng nằm cạnh bản vẽ nên không che
 const cover = () => { const sh = $('sheet'); if (sh.hidden) return 0; const a = sh.getBoundingClientRect(), b = $('stage').getBoundingClientRect(); return a.left < b.right - 1 ? Math.max(0, b.bottom - a.top) : 0; };
 const hid = c => c > $('stage').clientHeight - 60;          // bảng che hết bản vẽ
+// Đang chấm điểm: câu báo lên mép trên, không che tâm ngắm. Màn hình thấp không đủ chỗ cho cả câu báo lẫn ô chỉ dẫn thì câu báo tạm thế chỗ ô chỉ dẫn
+function toastUp() {
+  const g = $('guide'), t = $('toast'), y = g.hidden ? 8 : g.offsetTop + g.offsetHeight + 6, over = !g.hidden && !g.classList.contains('to') && y + t.offsetHeight > RH / 2 - 40;
+  t.style.top = (over ? g.offsetTop : y) + 'px'; g.style.visibility = over ? 'hidden' : '';
+}
 function placeToast() {
-  const t = $('toast'), s = $('stand'), c = cover(), hi = hid(c); t.style.bottom = Math.max(44, c + 12) + 'px'; t.style.zIndex = ''; arrange();
-  t.classList.toggle('hi', hi); if (hi) return;          // bảng che hết bản vẽ, thường là lúc đang gõ: câu báo nằm đè lên tên bảng (style.css), bàn phím không che
+  const t = $('toast'), s = $('stand'), c = cover(), hi = hid(c), up = !hi && !!aims(); t.style.bottom = up ? 'auto' : Math.max(44, c + 12) + 'px'; t.style.top = t.style.zIndex = ''; arrange();
+  t.classList.toggle('hi', hi); t.classList.toggle('up', up); if (up) { toastUp(); return; } if (hi) return;          // bảng che hết bản vẽ, thường là lúc đang gõ: câu báo nằm đè lên tên bảng (style.css), bàn phím không che
   if (!t.hidden && !s.hidden && cover() > 60 && t.offsetTop < s.offsetTop + s.offsetHeight + 4) { t.style.bottom = '12px'; t.style.zIndex = 6; }          // bảng dưới đang cao: để câu báo nằm trên chân bảng, không che dải “đang đứng trên thửa”
 }
 // Xếp các thứ nằm trên mặt bản vẽ theo phần còn thấy: hai cột nút nằm ngay trên bảng dưới (--cov), data-room là số nút còn đủ chỗ ở cột phải, ô dẫn đường nằm dưới băng “đang đứng trên thửa”;
@@ -7965,7 +8438,7 @@ function arrange() {
   const n = sheetKind ? 5 : Math.floor((RH - 38 - (RW >= 480 ? 6 : end)) / 45), keep = (view.a ? ['btnNorth'] : []).concat(full ? ['btnFull'] : [], ['btnIn', 'btnOut', 'btnFit', 'btnNorth', 'btnFull']).filter((x, i, l) => l.indexOf(x) === i).slice(0, Math.max(view.a || full ? 1 : 0, n));
   for (const b of document.querySelectorAll('.tools2 button')) b.classList.toggle('no', !keep.includes(b.id)); document.querySelector('.tools2').classList.toggle('no', !keep.length);
 }
-function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.hidden = false; placeToast(); clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms || 3200); }
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.hidden = false; placeToast(); clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; dirty = true; }, ms || 3200); }
 function busy(on, text) { $('busyText').textContent = text || 'Đang đọc tệp…'; $('busy').hidden = !on; }
 // Nơi chạy chặn quyền ghi bộ nhớ tạm thì thử cách sao chép cũ, vẫn không được thì đưa ô chữ đã chọn sẵn để người dùng tự sao chép
 function copy(text, said) {
@@ -7982,11 +8455,11 @@ function copy(text, said) {
 // Thứ tự hai tọa độ khi ghi ra: VN-2000 và danh sách điểm ghi X (dọc) rồi Y (ngang); bản vẽ CAD ở tọa độ cục bộ ghi X (ngang) rồi Y (dọc) như trong phần mềm CAD
 const AX = () => D.geo ? ['X (m)', 'Y (m)'] : ['X', 'Y'], xy = (E, N) => D.cad ? [E, N] : [N, E], axKv = (E, N) => xy(E, N).map((v, i) => '<div><label>' + AX()[i] + '</label><b>' + fx(v, 3) + '</b></div>').join('');
 const layName = e => { const l = D.layers[e.layer]; return l ? l.name : '—'; };
-function vertRows(p, closed) {
+function vertRows(p, closed, tag) {
   const n = p.length / 2, max = Math.min(n, 300); let h = '';
   for (let i = 0; i < max; i++) {
     const j = (i + 1) % n, d = (i < n - 1 || closed) ? fx(Math.hypot(p[2 * j] - p[2 * i], p[2 * j + 1] - p[2 * i + 1]), 2) : '';
-    h += '<tr class="tap" data-act="vtx" data-v="' + i + '"><td>' + (i + 1) + '</td><td>' + xy(p[2 * i], p[2 * i + 1]).map(v => fx(v, 3)).join('</td><td>') + '</td><td>' + d + '</td></tr>';
+    h += '<tr class="tap" data-act="vtx" data-v="' + i + '"><td>' + (i + 1) + (tag ? '<small>' + tag(i) + '</small>' : '') + '</td><td>' + xy(p[2 * i], p[2 * i + 1]).map(v => fx(v, 3)).join('</td><td>') + '</td><td>' + d + '</td></tr>';
   }
   return '<div class="tblwrap"><table><thead><tr><th>Điểm</th><th>' + AX()[0] + '</th><th>' + AX()[1] + '</th><th>Cạnh (' + unit() + ')</th></tr></thead><tbody>' + h + '</tbody></table></div>' +
     (n > max ? '<p class="note">Hiển thị ' + max + ' trên ' + n + ' điểm. Nút sao chép lấy đủ tất cả.</p>' : '');
@@ -8072,15 +8545,6 @@ function showSel() {
     '<div class="row"><button class="btn pri" data-act="copy-sel">Sao chép tọa độ</button>' + extra +
     (D.geo ? '<button class="btn" data-act="tgt-sel">Dẫn tới</button>' + mapsLink(a[0], a[1]) : '') + '</div>' +
     attrRows(e) + '<p class="note">' + (e.closed ? '' : 'Cần xem thửa ở chỗ này thì chạm thêm một lần. ') + (D.geo ? '“Dẫn tới” đặt đích ở ' + (e.closed ? 'giữa vùng' : 'điểm đầu đường') + '. ' : '') + (e.closed && !e.gp ? 'Góc đánh số từ góc cực Bắc, theo chiều kim đồng hồ. ' : '') + 'Chạm một dòng trong bảng để đặt đích tại ' + (e.closed ? 'góc' : 'điểm') + ' đó.</p>' + vertRows(e.p, e.closed));
-}
-function showMeasure() {
-  const p = []; measure.forEach(m => p.push(m.s[0], m.s[1]));
-  const st = geomStats(p, false), ar = measure.length > 2 ? ringArea(p) : null, u = unit(), off = measure.length ? '' : ' disabled';
-  openSheet('measure', 'Đo khoảng cách, diện tích', '<div class="kv"><div><label>Tổng chiều dài</label><b>' + fx(st.len, 2) + ' <small>' + u + '</small></b></div>' +
-    '<div><label>Diện tích khép kín</label><b>' + (ar ? fx(ar.a, 1) + ' <small>' + u + '²</small>' : '—') + '</b></div><div><label>Số điểm</label><b>' + measure.length + '</b></div></div>' + (ar && ar.odd ? '<p class="warn">Các điểm nối lại thành đường tự cắt nhau nên diện tích chỉ là tổng các phần khép kín. Chấm lại theo đúng thứ tự đi vòng quanh vùng.</p>' : '') + (D.mp && measure.length > 1 ? unitNote(ar ? ar.a : null, st.len) : '') +
-    '<div class="row"><button class="btn" data-act="m-undo"' + off + '>Bỏ điểm cuối</button>' + (cleared.length && !measure.length ? '<button class="btn" data-act="m-back">Lấy lại ' + cleared.length + ' điểm</button>' : '<button class="btn" data-act="m-clear"' + off + '>Xóa hết</button>') +
-    '<button class="btn pri" data-act="m-copy"' + off + '>Sao chép tọa độ</button>' + hooks.measureBtns.map(f => f(measure)).join('') + '</div>' +
-    (measure.length ? vertRows(p, false) : '<p class="note">Chưa có điểm nào. Chạm lên bản vẽ để bắt đầu; bảng này sẽ cập nhật theo từng điểm.</p>'));
 }
 const pct = d => Math.round((d.op || 1) * 100);
 const opRow = (d, id) => '<div class="oprow"><label for="' + id + '">Độ đậm</label><input id="' + id + '" type="range" min="10" max="100" step="5" value="' + pct(d) + '" data-op="' + d.id + '"><output>' + pct(d) + '%</output></div>';
@@ -8249,6 +8713,7 @@ function showSettings() {
   if (tilesOK) h += '<div class="field"><label for="sBase">Nền bản đồ</label><select id="sBase">' + BASES.map(b => opt(b[0], b[2], S.base === b[0])).join('') + '</select></div>';
   h += '<div class="field"><label for="sTheme">Giao diện</label><select id="sTheme">' + opt('', 'Theo máy', !S.theme) + opt('light', 'Sáng', S.theme === 'light') + opt('dark', 'Tối', S.theme === 'dark') + '</select></div></div>';
   if (!tilesOK) h += '<p class="warn">Nền ảnh vệ tinh không tải được ở nơi đang mở ứng dụng này (không có mạng, hoặc trang bị chặn tải ảnh từ ngoài).</p>';
+  h += '<h3 class="sec">Bắt điểm khi đo, vẽ</h3><p class="note">Tâm ngắm và chỗ chạm tự vào đúng góc, đúng nét của bản vẽ. Chọn các kiểu cần bắt:</p>' + batChips();
   h += hooks.set.map(f => f()).join('');
   h += '<h3 class="sec">Tệp đang mở</h3>' + (real().length ? '' : '<p class="note">' + (D.sample ? 'Đang xem bản vẽ mẫu.' : 'Chưa mở bản vẽ nào.') + '</p>');
   docs.filter(d => d.r.info.models && d.r.info.models.length > 1).forEach((d, k) => {
@@ -8315,16 +8780,29 @@ acts['area-here'] = () => {
 };
 acts.vtx = el => {
   const i = +el.dataset.v, m = sheetKind === 'measure' ? measure[i] : null, p = m ? m.s : sel.p.slice(2 * i, 2 * i + 2);
-  setTarget(p[0], p[1], (sel.closed ? 'góc ' : 'điểm ') + (i + 1), m ? m.ll : sel.g);
+  setTarget(p[0], p[1], (m || !sel.closed ? 'điểm ' : 'góc ') + (i + 1), m ? m.ll : sel.g);
 };
 acts['cut-in'] = el => { const l = sel ? innerOf(sel) : []; if (!l.length) return; sel = Object.assign({}, sel, { inner: l, cut: el && el.dataset && el.dataset.all ? true : sel.auto && sel.auto.length && !sel.cut ? (sel.cut === false ? undefined : false) : !sel.cut }); dirty = true; again(showSel); };     // đối tượng mới để các phần khác tính lại theo lựa chọn này
 acts['copy-sel'] = () => { const h = cutsOf(sel); copy(vertTsv(sel.p, h), h.length ? 'Đã sao chép, kèm ' + h.length + ' vòng trong đã trừ. Dán vào Excel hoặc Zalo.' : ''); };
 acts['tgt-sel'] = () => { const a = selAnchor(sel); setTarget(a[0], a[1], a[2], sel.g); };
-let cleared = [];
-const sameSpot = f => { const t = $('sheetBody').scrollTop; f(); $('sheetBody').scrollTop = t; };          // nút vừa bấm không chạy khỏi chỗ
-acts['m-undo'] = () => { cleared = []; measure.pop(); dirty = true; sameSpot(showMeasure); };
-acts['m-clear'] = () => { cleared = measure; measure = []; dirty = true; sameSpot(showMeasure); };
-acts['m-back'] = () => { if (!measure.length) measure = cleared; cleared = []; dirty = true; sameSpot(showMeasure); };
+acts['gc-mc'] = () => { if (mWay === 'canh') takeSide(sideAt(view.cx, view.cy, SIDE)); else if (mWay === 'thua') takePlot(view.cx, view.cy); else { const q = aimPt(); shown = null; aimUsed = true; addPoint(q); } };
+acts['m-way'] = el => { mWay = el.dataset.w; tug = shown = null; plotNo++; dirty = true; again(showMeasure); };
+acts['m-alt'] = () => {
+  if (mWay === 'canh') {          // vừa chạm nhầm cạnh của thửa bên cạnh: bỏ cạnh ấy, lấy cạnh sát bên
+    const u = lastStep(), w = u && u.alt; if (!w) return; const now = measure; steps.pop(); measure = u.before;
+    for (let k = 1; k < w.l.length; k++) { const i = (w.i + k) % w.l.length; if (takeSide(w.l[i], { l: w.l, i })) { dirty = true; live(); return; } }
+    measure = now; steps.push(u); toast('Các cạnh sát bên đều đã có trong phép đo hoặc không nối được.'); return;
+  }
+  const c = swapOn(); if (c) { c.i = (c.i + 1) % c.l.length; const q = c.l[c.i], k = c; measure[measure.length - 1] = c.m = dotOf(q); shown = { q, t: performance.now() }; setTimeout(() => { dirty = true; }, 2600); measured(); swapAt = k; live(); return; }          // vừa chạm nhầm góc bên cạnh: đổi chính điểm vừa lấy
+  const q = aimPt(); if (!q.snapped) return; const l = altsOf(q), i = ((tug && tug.l ? tug.i : 0) + 1) % l.length; tugTo(l[i], l, i); };
+acts['m-full'] = () => { if (fitted.e) takeRing(fitted.e); };
+acts['m-fit'] = () => { const f = fitted, e = f.e; if (!e || f.k !== ptsKey()) return; setPts(measure.map((m, i) => { const k = f.to[i], s = [e.p[k], e.p[k + 1]]; return Object.assign({}, m, { s, v: e.m && e.m.length === e.p.length ? [e.m[k], e.m[k + 1]] : toView(s[0], s[1]), snapped: true, ll: !!e.g, kd: Bat.soft(e, k / 2) ? 'cung' : 'goc', es: [e] }); }), 'lần sửa góc'); toast('Đã đưa ' + (f.off.length > 1 ? 'các điểm ' : 'điểm ') + f.off.join(', ') + ' về đúng góc thửa.'); };
+acts['m-undo'] = () => { const u = lastStep(); ringSay = null; if (u) { steps.pop(); measure = u.before; } else measure.pop(); measured(); };
+acts['m-clear'] = () => { cleared = measure; measure = []; ringSay = null; measured(true); };
+acts['m-back'] = () => { if (!measure.length) measure = cleared; measured(); };
+const batSet = () => { saveS(); tug = shown = null; trail = []; dirty = true; again(sheetKind === 'settings' ? showSettings : showMeasure); };
+acts.bat = () => { S.bat = batOn() ? 0 : 1; batSet(); };
+acts['bat-k'] = el => { const k = el.dataset.k, l = batK(); S.batK = CATCH.map(x => x[0]).filter(x => l.includes(x) !== (x === k)).join(' '); batSet(); };
 acts['m-copy'] = () => { const p = []; measure.forEach(m => p.push(m.s[0], m.s[1])); copy(vertTsv(p)); };
 acts['l-all'] = acts['l-none'] = el => {
   const on = el.dataset.act === 'l-all'; if (on && docs.some(d => !d.visible)) rework(() => { for (const d of docs) d.visible = true; });
@@ -8387,6 +8865,7 @@ function placeTarget() { target.v = toView(target.s[0], target.s[1]); }
 let keptTold = false;
 function keepNote() { if (measure.length && !keptTold) { keptTold = true; toast('Đường đo vẫn giữ trên bản vẽ. Muốn bỏ: mở lại Đo rồi chọn Xóa hết.', 4500); } }
 function setMode(m) {
+  if (m !== mode) { mWay = 'diem'; aimUsed = false; tug = shown = null; plotNo++; }
   mode = m; $('btnMeasure').setAttribute('aria-pressed', m === 'measure');
   if (m === 'measure') { sel = null; showMeasure(); } else if (sheetKind === 'measure') { $('sheet').hidden = true; mark(''); sheetKind = null; placeToast(); }
   dirty = true;
@@ -8757,7 +9236,7 @@ async function setModel(id, m) {
 function setDocZone(id, z, prj) {
   const d = docs.find(x => x.id === id); if (!d || isLL(d) || !d.geo || (prj && !d.prj)) return;
   let m = z || prj ? '' : 'Tệp “' + d.name + '” dùng hệ đang chọn: ' + zText({ lon0: S.lon0, zone: S.zone, wgs: S.datum === 'wgs' }) + '.';
-  if (target) { target = null; m += ' Đích dẫn cũ đã bỏ, hãy đặt lại.'; } measure = []; if (mode === 'measure') setMode('pick');
+  if (target) { target = null; m += ' Đích dẫn cũ đã bỏ, hãy đặt lại.'; } measure = []; cleared = []; if (mode === 'measure') setMode('pick');
   const z0 = d.own ? d.pz : zone(); rework(() => { d.own = !!(z || prj); d.by = !!z; d.pz = z || d.prj; });
   const z1 = d.own ? d.pz : zone(); if (!sameZ(z0, z1)) { for (const f of hooks.docZone) m += f(d, z0, z1) || ''; m += moved([d], z0, z1, false); }
   if (d.own) m = '“' + d.name + '”: ' + (sameZ(d.pz, zone()) ? 'hệ của tệp trùng hệ đang chọn' : convMsg(d.pz)) + '.' + m;
@@ -8989,19 +9468,19 @@ function pinchStep() {
   if (follow && gps && gps.v && drag < 40 && Math.abs(q.turn) <= DEAD) centerOn(gps.v[0], gps.v[1]);
   else { const m = unturn(q.mx - pinch.mx, q.my - pinch.my); view.cx -= m[0] / view.s; view.cy += m[1] / view.s; unfollow(); }
   if (q.free) turnAt(q.mx, q.my, view.a + dw); else if (Math.abs(q.turn) > DEAD && q.d > 40) q.free = true;
-  pinch = q; moving = true; dirty = true;
+  pinch = q; moving = panned = aimUsed = true; shown = null; dirty = true;
 }
 cv.addEventListener('pointerdown', e => {
-  halt(); if (pinchDue) pinchStep();
+  halt(); if (pinchDue) pinchStep(); byMouse = e.pointerType === 'mouse'; hover = null; if (!pts.size) { trail = []; panned = false; }
   cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
   tap = pts.size === 1 ? { x: e.offsetX, y: e.offsetY, t: performance.now(), moved: false } : null; pinchOn();
 });
 cv.addEventListener('pointermove', e => {
-  const p = pts.get(e.pointerId); if (!p) return;
+  const p = pts.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse' && aims()) { hover = [e.offsetX, e.offsetY]; if (!dirty) dirty = light = true; clearTimeout(hoverT); hoverT = setTimeout(() => { dirty = true; }, 220); } return; }
   const nx = e.offsetX, ny = e.offsetY;
   if (pts.size === 1) {
     if (tap && Math.hypot(nx - tap.x, ny - tap.y) > 8) tap.moved = true;
-    if (!tap || tap.moved) { const q = unturn(nx - p.x, ny - p.y); view.cx -= q[0] / view.s; view.cy += q[1] / view.s; unfollow(); moving = true; dirty = true; }
+    if (!tap || tap.moved) { const q = unturn(nx - p.x, ny - p.y); view.cx -= q[0] / view.s; view.cy += q[1] / view.s; unfollow(); moving = panned = aimUsed = true; shown = null; dirty = true; }
     p.x = nx; p.y = ny;
   } else { p.x = nx; p.y = ny; if (pts.size === 2) pinchDue = true; }
 });
@@ -9010,6 +9489,7 @@ const up = e => {
   const turned = pinch && pinch.free, two = !!pinch; pts.delete(e.pointerId); pinchOn();
   if (!pts.size && moving) { moving = false; dirty = true; }
   if (turned && view.a && Math.abs(view.a) < SNAP) turnTo(0);
+  if (!pts.size && panned) { panned = false; if (e.type === 'pointerup') pull(); }
   if (tap && !tap.moved && e.type === 'pointerup' && performance.now() - tap.t < 450) {
     const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); keepTyped();      // đang gõ dở mà chạm bản đồ: ghi chữ vừa gõ, cất bàn phím
     onTap(tap.x, tap.y);
@@ -9017,6 +9497,7 @@ const up = e => {
   tap = null; if (two && pts.size === 1) { const q = [...pts.values()][0]; tap = { x: q.x, y: q.y, t: -1e9, moved: false }; }          // vừa chụm xong, còn một ngón chưa nhấc: nhích nhẹ không phải là kéo bản đồ, nhấc lên không phải là chạm
 };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('pointerleave', () => { if (hover) { hover = null; dirty = true; } });
 // Chạm bản đồ thì bảng hiện ngay dưới ngón tay. Nhấc ngón xong, trình duyệt còn phát thêm một lần bấm chuột tại đúng chỗ đó và trúng nút vừa hiện ra
 // (đặt nhầm ranh, xóa điểm vừa đo). Báo trình duyệt đừng phát, và nếu vẫn phát thì bỏ những lần bấm bắt đầu từ bản đồ mà rơi vào chỗ khác.
 cv.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -9048,7 +9529,7 @@ const tiny = e => e.k === 0 && e.closed && Math.min(e.bb[2] - e.bb[0], e.bb[3] -
 const isPlot = a => /^Thửa /.test(hooks.selName.map(f => f(a, areaOf(selGroup(a), g => g.p))).find(Boolean) || '');
 function onTap(px, py) {
   const at = inV(px, py), vx = ux(at[0]), vy = uy(at[1]); flash = null;
-  if (mode === 'measure') { measure.push(snapPt(vx, vy)); dirty = true; showMeasure(); return; }
+  if (mode === 'measure') { dirty = true; if (mWay === 'canh') { shown = null; aimUsed = false; takeSide(byMouse ? sideAt(vx, vy, 16) : sideAt(vx, vy, SIDE, 12)); } else if (mWay === 'thua') takePlot(vx, vy); else addPoint(snapPt(vx, vy)); return; }
   for (const f of hooks.tap) if (f(vx, vy)) { dirty = true; return; }
   const hit = pickAt(vx, vy), cur = sheetKind === 'sel' ? sel : null; let e = hit.e; grown = null;          // cur: đang xem phiếu của đối tượng này, chạm lần nữa mới đổi sang chữ, nét, vùng nhỏ
   if (e && !$('hello').hidden) hello(false);          // đã biết chạm vào bản đồ: thẻ bắt đầu không che chỗ nữa
@@ -9309,7 +9790,7 @@ function start() {
 const api = {
   $, esc, round, fx, vn, dms, dateVN, fold, merLabel, S, saveS, zone, unit, acts, changes, hooks, view,
   gridName, toView, fromView, toLL, fromLL, geomStats, ringArea, fromNorth, unitName, oddNote, centroid, inside, textsIn, entsInBox, selGroup, innerOf, innerEnt, docUnder, layName, col, pick, areaAt, traceAt,
-  entsInBox, openSheet, closeSheet, tall, toast, busy, copy, vertTsv, save, idb, tx, isFull, freeFiles, setTarget, selectEnt, centerOn, legible, cover, follows, axes: AX, xy, fit, showSel, showMeasure, mapsLink, snapPt,
+  entsInBox, openSheet, closeSheet, tall, toast, busy, copy, vertTsv, save, idb, tx, isFull, freeFiles, setTarget, selectEnt, centerOn, legible, cover, follows, axes: AX, xy, fit, showSel, showMeasure, mapsLink, snapPt, aimPt,
   toScreen: toScr, at: ev => { const q = inV(ev.offsetX, ev.offsetY); return [ux(q[0]), uy(q[1])]; }, level, setBase, showFiles, openKept, turnTo: a => turnTo(a, true),
   loadBytes, openBlank, gpsStart, start, sx, sy, ux, uy,
   redraw() { snap.ok = false; dirty = true; }, docOf, setVisible, removeDoc,
@@ -9930,6 +10411,16 @@ A.hooks.moved.push((ds, z0, z1, whole) => {
 function llOfPlane(p) { const ll = []; for (let i = 0; i < p.length; i += 2) { const w = A.toLL(p[i], p[i + 1]); ll.push(w[1], w[0]); } return ll; }
 
 // ----- vẽ lên bản đồ -----
+// Điểm, đường, vùng khảo sát cũng bắt điểm được, trừ đường đang ghi và vết GPS (các điểm của vết không phải góc ranh)
+A.hooks.snap.push(b => {
+  if (!A.D.geo || !items.length) return null; const z = JSON.stringify(A.zone()), out = [];
+  for (const it of items) {
+    if (it === rec || it.src === 'track') continue; const m = vOf(it); if (!m.length) continue;
+    let q = it._sn; if (!q || q.m !== m || q.z !== z) q = it._sn = { z, m, bb: bbOf(m), k: it.t === 'P' ? 2 : 0, p: enOf(it), closed: it.t === 'A', kind: '', i: 0, g: !it.g, name: it.name };
+    if (q.bb[0] <= b[2] && q.bb[2] >= b[0] && q.bb[1] <= b[3] && q.bb[3] >= b[1]) out.push(q);
+  }
+  return out;
+});
 A.hooks.draw.push(ctx => {
   const D = A.D; if (!D || !D.geo || (!items.length && !rec)) return;
   const pal = A.pal, sx = A.sx, sy = A.sy, W = A.W, H = A.H;
@@ -12791,6 +13282,8 @@ function outline(ctx, ms, color) {
   ctx.restore();
 }
 const onScreen = b => !(A.sx(b[2]) < -10 || A.sx(b[0]) > A.W + 10 || A.sy(b[1]) < -10 || A.sy(b[3]) > A.H + 10);
+// Ranh thu hồi đang dùng cũng bắt điểm được: góc ranh, chỗ ranh cắt cạnh thửa
+A.hooks.snap.push(q => { const b = active(); if (!b || b.vb[0] > q[2] || b.vb[2] < q[0] || b.vb[1] > q[3] || b.vb[3] < q[1]) return null; return b.sn || (b.sn = b.rings.map((r, i) => ({ k: 0, p: r.p, m: b.m[i], closed: true, kind: '', i, g: false, name: '' }))); });
 A.hooks.draw.push(ctx => {
   const b = active(); if (!b) return;
   const color = hue(), list = A.sheetKind === 'gpmb-tk' && tk && tk.key === tkKey() ? tk.res.rows : null;
@@ -14909,12 +15402,12 @@ const Core = (() => {
   function middle(p) { let a = 0, b = 0; for (let i = 0; i < p.length; i += 2) { a += p[i]; b += p[i + 1]; } return [2 * a / p.length, 2 * b / p.length]; }
   const HELP = [
     'Chạm Ghi chú, chọn kiểu hình, rồi chạm lên bản đồ hoặc kéo tâm ngắm tới chỗ cần và bấm “Đặt điểm ở tâm”.',
-    'Điểm đặt gần góc thửa tự bắt đúng vào góc đó.',
+    'Điểm đặt gần góc thửa, chỗ hai nét giao nhau hoặc gần nét vẽ thì tự bắt đúng vào đó; dấu vàng cho biết đang bắt vào đâu. Muốn đặt tự do thì tắt Bắt điểm trong Cài đặt.',
     'Vẽ tay: một ngón để vẽ, hai ngón để di chuyển và phóng to bản đồ. Vẽ được nhiều nét rồi bấm “Xong”.',
     'Chạm vào một ghi chú trên bản đồ để sửa chữ, màu, độ đậm, dời góc hoặc xóa. Xóa nhầm thì bấm “Lấy lại”.',
     'Tắt “Hiện ghi chú” để xem bản vẽ cho thoáng; ghi chú vẫn còn trên máy.',
     'Ghi chú xuất được ra DXF, KML và nằm chung trong bản sao lưu với dữ liệu khảo sát.',
-    'Khi đo khoảng cách, diện tích: bấm “Thêm điểm ở tâm ngắm” để đặt điểm chính xác, “Thêm điểm GPS” để lấy chỗ đang đứng.',
+    'Khi đo khoảng cách, diện tích: kéo tâm ngắm tới góc thửa rồi bấm “Lấy góc này”; bấm “Thêm điểm GPS” để lấy chỗ đang đứng.',
     'Tự ghi theo GPS: đi vòng quanh khu đất, ứng dụng tự thêm điểm sau mỗi 2, 5 hoặc 10 m. Giữ màn hình mở trong lúc đi.',
     'Đo góc, phương vị: chấm hai điểm để biết phương vị, khoảng cách; chấm thêm điểm thứ ba để biết góc tại điểm giữa.',
     'Tra tọa độ điểm: chấm nhiều điểm liền nhau để có bảng tọa độ, sao chép sang Excel hoặc Zalo.',
@@ -15005,17 +15498,12 @@ function describe(it) {
   const q = A.D.geo ? [p[1], p[0]] : A.xy(p[0], p[1]); return 'X ' + fx(q[0], 2) + ' · Y ' + fx(q[1], 2);
 }
 const title = it => it.txt ? it.txt.replace(/\s*\n\s*/g, ' ') : it.name;
-// Điểm vẽ, điểm đo bắt vào góc của bản vẽ như công cụ đo: dùng hàm của App nếu có, không thì tìm góc gần nhất trong 18 điểm ảnh
-function snapAt(vx, vy) {
-  if (A.snapPt) return A.snapPt(vx, vy);
-  const tol = 18 / A.view.s; let bd = tol, o = null;
-  for (const e of A.entsInBox([vx - tol, vy - tol, vx + tol, vy + tol])) {
-    if ((e.k !== 0 && e.k !== 2) || !A.D.layers[e.layer].visible) continue;
-    const m = e.m; for (let i = 0; i < m.length; i += 2) { const d = Math.hypot(m[i] - vx, m[i + 1] - vy); if (d < bd) { bd = d; o = { v: [m[i], m[i + 1]], s: [e.p[i], e.p[i + 1]], snapped: true, ll: !!e.g }; } }
-  }
-  return o || { v: [vx, vy], s: A.fromView(vx, vy), snapped: false };
-}
-const center = snap => snap === false ? { v: [A.view.cx, A.view.cy], s: A.fromView(A.view.cx, A.view.cy), snapped: false } : snapAt(A.view.cx, A.view.cy);
+// Điểm vẽ, điểm đo góc, tra tọa độ bắt vào góc và nét của bản vẽ như công cụ đo (App giữ phần bắt điểm)
+const snapAt = (vx, vy) => A.snapPt(vx, vy), center = snap => snap === false ? { v: [A.view.cx, A.view.cy], s: A.fromView(A.view.cx, A.view.cy), snapped: false } : A.aimPt();
+A.hooks.aim.push(() => {
+  const at = l => ({ from: l.length ? l[l.length - 1].s : null, pts: l }); if (A.sheetKind === 'gc-goc') return ang.length < 3 ? at(ang) : null; if (A.sheetKind === 'gc-td') return { from: null };
+  return !barOn() ? null : draft ? draft.t === 'VT' || draft.t === 'CH' ? null : at(draft.pts) : ed.i >= 0 ? { from: null } : null;
+});
 const gpsPt = g => ({ v: Geo.toMerc(g.lat, g.lon), s: A.fromLL(g.lat, g.lon), snapped: false, ll: true });
 const dist = (a, b) => Math.hypot(a.s[0] - b.s[0], a.s[1] - b.s[1]);
 // Đổi kinh tuyến trục: điểm lấy trên bản vẽ có lưới thì đi theo bản vẽ (giữ X, Y), điểm biết chắc kinh vĩ độ thì đứng yên
@@ -15114,7 +15602,7 @@ function hint() {
 let aim = null;                   // điểm mà nút “Đặt ở tâm” sẽ lấy: tâm ngắm hoặc góc bắt được
 function live() {
   if (ed) { const c = corners(ed.it); return ed.i < 0 || !c[ed.i] || !aim ? '' : 'dời ' + len(dist({ s: planeOf(c[ed.i]) }, aim)); }
-  const d = draft, n = d.pts.length, a = aim, l = n ? d.pts[n - 1] : null; if (d.t === 'VT') return d.st.length ? d.st.length + ' nét' : ''; if (!n || !a) return a && a.snapped ? 'tâm ngắm bắt vào góc bản vẽ' : '';
+  const d = draft, n = d.pts.length, a = aim, l = n ? d.pts[n - 1] : null; if (d.t === 'VT') return d.st.length ? d.st.length + ' nét' : ''; if (!n || !a) return a && a.snapped ? 'tâm ngắm đang bắt: ' + low(Bat.NAME[a.kd]) : '';
   if (d.t === 'TR') return 'bán kính ' + len(dist(l, a)); if (d.t === 'MT') return 'dài ' + len(dist(l, a));
   if (d.t === 'CN') return fx(Math.abs(a.s[0] - l.s[0]), 2) + ' × ' + len(Math.abs(a.s[1] - l.s[1]));
   let s = 0; for (let i = 1; i < n; i++) s += dist(d.pts[i - 1], d.pts[i]);
@@ -15165,7 +15653,6 @@ function drawDraft(ctx) {
     else line(() => { trail(ctx, l.v.concat(aim.v), 0, 2); if (d.t === 'VG' && n > 1) ctx.lineTo(A.sx(v[0]), A.sy(v[1])); }, true);
   }
   for (const q of d.pts) dot(ctx, q.v, 5.5, c, q.snapped ? c : '#fff');
-  if (aim && aim.snapped) dot(ctx, aim.v, 8, A.pal.stake, 'transparent');
 }
 const BAR = {
   add() { addPt(center(draft.t !== 'CH')); }, ok() { finish(); },
@@ -15209,7 +15696,7 @@ const planeOf = v => A.fromView(v[0], v[1]);
 function hintEd() { const c = corners(ed.it); if (ed.i < 0) return 'Chạm vào góc cần dời'; return ed.it.t === 'TR' ? (ed.i ? 'Đổi bán kính: kéo tâm ngắm tới chỗ mới' : 'Dời tâm vòng: kéo tâm ngắm tới chỗ mới') : c.length < 2 ? 'Kéo tâm ngắm tới chỗ mới' : 'Góc ' + (ed.i + 1) + '/' + c.length + ': kéo tâm ngắm tới chỗ mới'; }
 function drawEdit(ctx) {
   const c = corners(ed.it), col = hex(ed.it.c); aim = barOn() ? center() : null;
-  if (ed.i >= 0 && c[ed.i] && aim) { ctx.beginPath(); ctx.setLineDash([6, 5]); ctx.moveTo(A.sx(c[ed.i][0]), A.sy(c[ed.i][1])); ctx.lineTo(A.sx(aim.v[0]), A.sy(aim.v[1])); ctx.strokeStyle = A.pal.stake; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); if (aim.snapped) dot(ctx, aim.v, 8, A.pal.stake, 'transparent'); }
+  if (ed.i >= 0 && c[ed.i] && aim) { ctx.beginPath(); ctx.setLineDash([6, 5]); ctx.moveTo(A.sx(c[ed.i][0]), A.sy(c[ed.i][1])); ctx.lineTo(A.sx(aim.v[0]), A.sy(aim.v[1])); ctx.strokeStyle = A.pal.stake; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
   if (c.length <= 2000) c.forEach((v, i) => dot(ctx, v, i === ed.i ? 9 : c.length > 60 ? 4 : 6.5, i === ed.i ? A.pal.stake : col, i === ed.i ? A.pal.stake : '#fff'));
 }
 const keepU = () => { const it = ed.it; ed.undo.push({ p: (it.xy || it.ll).slice(), r: it.r, br: it.br && it.br.slice(), i: ed.i }); if (ed.undo.length > 100) ed.undo.shift(); };
@@ -15389,13 +15876,14 @@ async function fix() {
   const g = await Survey.freshGps(5000); if (!g || g.lost) { A.toast('Chưa có vị trí GPS mới. Ra chỗ thoáng, chờ chấm xanh rồi bấm lại.', 5000); return null; } return g;
 }
 const accSay = g => 'sai số ±' + fx(g.acc, 1) + ' m' + (g.acc > GMAX ? ', lớn hơn ' + GMAX + ' m: nên chờ tín hiệu tốt hơn rồi đo lại' : '');
-A.hooks.measureBtns.push(m => {
-  const geo = A.D.geo, b = (a, t, c) => '<button class="btn' + (c || '') + ' gc-m" data-act="' + a + '">' + t + '</button>', old = !walk && !m.length && geo ? kept() : null;
-  return (old ? '<div class="gc-walk"><p>Còn đường đo GPS ghi dở: ' + old.ll.length / 2 + ' điểm, lúc ' + Survey.when(old.t) + '.</p><div class="row">' + b('gc-wback', 'Lấy lại', ' pri') + b('gc-wdrop', 'Bỏ') + '</div></div>' : '') +
-    (walk ? '<div class="gc-walk"><p id="gcW">' + esc(walkSay()) + '</p><div class="row">' + b('gc-wpause', walk.pause ? 'Ghi tiếp' : 'Tạm dừng') + b('gc-wstop', 'Dừng ghi', ' rec') + '</div></div>' : '') +
-    b('gc-mc', 'Thêm điểm ở tâm ngắm', ' pri') + (geo ? b('gc-mg', 'Thêm điểm GPS') + (walk ? '' : b('gc-walk', 'Tự ghi theo GPS')) : '') + b('gc-tools', 'Công cụ khác');
+const mb = (a, t, c) => '<button class="btn' + (c || '') + ' gc-m" data-act="' + a + '">' + t + '</button>';
+A.hooks.measureTop.push(m => {
+  const old = !walk && !m.length && A.D.geo ? kept() : null;
+  return (old ? '<div class="gc-walk"><p>Còn đường đo GPS ghi dở: ' + old.ll.length / 2 + ' điểm, lúc ' + Survey.when(old.t) + '.</p><div class="row">' + mb('gc-wback', 'Lấy lại', ' pri') + mb('gc-wdrop', 'Bỏ') + '</div></div>' : '') +
+    (walk ? '<div class="gc-walk"><p id="gcW">' + esc(walkSay()) + '</p><div class="row">' + mb('gc-wpause', walk.pause ? 'Ghi tiếp' : 'Tạm dừng') + mb('gc-wstop', 'Dừng ghi', ' rec') + '</div></div>' : '');
 });
-A_['gc-mc'] = () => { A.measure.push(center()); keepWalk(); redo(); };
+A.hooks.measureBtns.push(() => (A.D.geo ? mb('gc-mg', 'Thêm điểm GPS') + (walk ? '' : mb('gc-walk', 'Tự ghi theo GPS')) : '') + mb('gc-tools', 'Công cụ khác'));
+A.hooks.measured.push(() => keepWalk());
 A_['gc-mg'] = async () => { const g = await fix(); if (!g || A.sheetKind !== 'measure') return; A.measure.push(gpsPt(g)); keepWalk(); redo(); A.toast('Đã thêm điểm GPS, ' + accSay(g) + '.', g.acc > GMAX ? 7000 : 3200); };
 
 // ---------- Tự ghi theo GPS ----------
@@ -15444,7 +15932,7 @@ function onGps(g) {
 onGps.busy = () => walk && !walk.pause ? 'Đang tự ghi điểm đo theo GPS. Dừng ghi trong bảng Đo trước khi tắt GPS.' : false; A.hooks.gps.push(onGps);
 $('sheet').addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]'), a = el && !el.disabled ? el.dataset.act : '';
-  if (a === 'sv-m') { walk = null; setTimeout(() => mem(SNAP, null), 0); } else if (a === 'm-clear' || a === 'm-undo') setTimeout(keepWalk, 0);
+  if (a === 'sv-m') { walk = null; setTimeout(() => mem(SNAP, null), 0); }
 }, true);
 // App chỉ biết báo “đang ghi vết trong mục Khảo sát” khi tắt GPS; đang tự ghi thì báo đúng chỗ dừng
 stage.addEventListener('click', ev => { const b = ev.target.closest('#btnGps'); if (b && walk && !walk.pause && b.getAttribute('aria-pressed') === 'true') { ev.stopPropagation(); A.toast('Đang tự ghi theo GPS. Mở Đo, bấm “Dừng ghi” trước khi tắt GPS.', 5000); } }, true);
@@ -15485,7 +15973,7 @@ function showTd() {
     h = '<div class="kv"><div><label>' + a[0] + '</label><b>' + fx(v[0], 3) + '</b></div><div><label>' + a[1] + '</label><b>' + fx(v[1], 3) + '</b></div></div>';
     h += '<div class="row"><button class="btn pri" data-act="gc-tc">Điểm ở tâm ngắm</button><button class="btn" data-act="gc-tcopy">Sao chép</button><button class="btn" data-act="gc-tgo">Dẫn tới</button>' + (geo ? '<button class="btn" data-act="gc-tsv">Lưu điểm khảo sát</button>' : '') + '<button class="btn" data-act="gc-tpin">Ghim ghi chú</button><button class="btn" data-act="gc-tpop">Bỏ điểm này</button></div>';
     if (geo) h += '<div class="kv"><div><label>Vĩ độ WGS-84</label><b>' + w[0].toFixed(7) + '°</b></div><div><label>Kinh độ WGS-84</label><b>' + w[1].toFixed(7) + '°</b></div><div id="gcMe">' + meHtml(q) + '</div></div>';
-    h += '<p class="note">Điểm ' + (tdI + 1) + (q.snapped ? ', bắt đúng góc bản vẽ' : q.ll ? ', lấy từ GPS' : ', chấm tự do trên bản đồ') + '.</p>';
+    h += '<p class="note">Điểm ' + (tdI + 1) + (q.snapped ? ', bắt vào: ' + low(Bat.NAME[q.kd]) + (/^(goc|diem|tam)$/.test(q.kd) ? ' của bản vẽ' : '') : q.ll ? ', lấy từ GPS' : ', chấm tự do trên bản đồ') + '.</p>';
   } else h = '<p class="note">Chạm một chỗ trên bản đồ, hoặc kéo tâm ngắm tới đó rồi bấm nút dưới. Chấm nhiều điểm thì có bảng tọa độ.</p><div class="row"><button class="btn pri" data-act="gc-tc">Điểm ở tâm ngắm</button><button class="btn" data-act="gc-tools">Công cụ khác</button></div>';
   if (n > 1) h += '<div class="tblwrap"><table><thead><tr><th>Điểm</th><th>X</th><th>Y</th></tr></thead><tbody>' + td.map((p, i) => { const v = xyOf(p); return '<tr class="tap' + (i === tdI ? ' gc-on' : '') + '" data-act="gc-tsel" data-i="' + i + '"><td>' + (i + 1) + '</td><td>' + fx(v[0], 3) + '</td><td>' + fx(v[1], 3) + '</td></tr>'; }).join('') + '</tbody></table></div><div class="row"><button class="btn" data-act="gc-tall">Sao chép cả bảng</button><button class="btn danger" data-act="gc-tclr">Xóa bảng</button></div>';
   open('gc-td', 'Tra tọa độ điểm', h); A.redraw();
@@ -15517,7 +16005,7 @@ function drawTool(ctx) {
 // ---------- Bảng chọn công cụ đo ----------
 function tools() {
   const g = A.D.geo, row = (a, t, s, off) => '<li><button type="button" data-act="' + a + '"' + (off ? ' disabled' : '') + '><b>' + t + '</b><br><span class="sub2">' + s + '</span></button></li>', no = 'Cần bản vẽ có tọa độ VN-2000 hoặc bản đồ trống';
-  open('gc-tools', 'Công cụ đo', '<ul class="list gc-tl">' + row('gc-tm', 'Đo khoảng cách, diện tích', 'Chấm điểm trên bản đồ, ở tâm ngắm hoặc tại vị trí GPS') + row('gc-walk', 'Tự ghi theo GPS', !g ? no : walk ? 'Đang ghi. Bấm vào Đo khoảng cách để xem' : 'Đi vòng quanh khu đất, tự thêm điểm mỗi 2, 5 hoặc 10 m', !g || walk) +
+  open('gc-tools', 'Công cụ đo', '<ul class="list gc-tl">' + row('gc-tm', 'Đo khoảng cách, diện tích', 'Bắt đúng góc thửa, cạnh này, cạnh kia hoặc lấy cả thửa; thêm được điểm GPS') + row('gc-walk', 'Tự ghi theo GPS', !g ? no : walk ? 'Đang ghi. Bấm vào Đo khoảng cách để xem' : 'Đi vòng quanh khu đất, tự thêm điểm mỗi 2, 5 hoặc 10 m', !g || walk) +
     row('gc-ang', 'Đo góc, phương vị', 'Hai điểm: phương vị, khoảng cách, ΔX, ΔY. Ba điểm: góc ở giữa') + row('gc-coord', 'Tra tọa độ điểm', 'X, Y, vĩ độ, kinh độ; lập bảng nhiều điểm') + '</ul>');
 }
 A_['gc-tools'] = tools; A_['gc-tm'] = () => A.setMode('measure');
@@ -16023,6 +16511,12 @@ function html() {
       '<p>Chạm lần đầu ra cả thửa, kể cả khi chạm sát cạnh, trúng số thửa, trúng nhà hay ao vẽ trong thửa. Cần xem riêng nét, chữ hoặc hình nhà thì chạm thêm lần nữa đúng chỗ ấy; chạm lần nữa lại ra thửa. Nét chạy qua nhiều thửa (đường điện, tim đường, ranh dự án) thì ngược lại: lần đầu ra nét, lần sau ra thửa.</p>' +
       '<p>Đang xem riêng một hình nhà, ao thì phiếu ghi rõ hình ấy nằm trong thửa nào, kèm nút chọn cả thửa.</p>' +
       '<p>Bản vẽ không ở hệ VN-2000 (bản vẽ nhà, sơ đồ tự vẽ): số đo theo đơn vị của bản vẽ, kèm số quy ra mét. Số đo lớn hoặc nhỏ khác thường thì vào <b>Cài đặt</b>, chọn lại <b>Đơn vị của bản vẽ</b>.</p>') +
+    sec('do', 'Đo và bắt điểm chính xác', '<p>Kéo tâm ngắm bằng tay không thể trúng góc thửa tuyệt đối. Khi mở <b>Đo</b>, ứng dụng tự bắt vào góc và nét vẽ ở gần, điểm lấy ra mang đúng tọa độ ghi trong bản vẽ.</p>' +
+      ol(['Chọn <b>Đo</b>, kéo bản đồ cho tâm ngắm tới gần góc thửa rồi nhấc tay. Dấu vàng hiện ở góc được bắt, bản đồ tự dời cho tâm ngắm nằm đúng góc ấy. Bấm nút <b>Lấy góc này</b>. Cũng có thể chạm thẳng vào góc.', 'Lấy lần lượt các góc vòng quanh thửa. Từ điểm thứ ba có diện tích và chu vi khép kín.', 'Dưới nút có dòng ghi đang bắt vào đâu, kèm tọa độ. Bảng cuối phiếu ghi từng điểm lấy ở góc, ở chỗ giao nhau, trên cạnh hay chấm tự do.']) +
+      ul(['<b>Lấy cạnh</b>: chạm cạnh này rồi chạm cạnh kia, theo thứ tự nào cũng được. Đủ vòng thì ra diện tích. Cạnh dài có nhiều thửa nối vào thì chỉ lấy đoạn ở giữa hai chỗ nối.', '<b>Lấy cả thửa</b>: chạm giữa thửa là đủ mọi góc, kể cả chỗ ranh gãy khúc nhẹ.', '<b>Đổi góc</b>, <b>Đổi cạnh</b>: hai thửa vẽ sát nhau dễ lấy nhầm góc của thửa bên cạnh; bấm để chuyển sang góc hoặc cạnh nằm sát bên.', 'Chấm nhầm góc thửa bên, ứng dụng báo lệch bao nhiêu và có nút <b>Đưa về đúng góc thửa</b>. Chấm thiếu chỗ gãy khúc thì có nút <b>Lấy đủ góc thửa</b>.']) +
+      '<p>Dấu vàng mỗi kiểu một hình: ô vuông là góc, hình thoi là điểm, dấu chéo là chỗ hai nét giao nhau (ranh thu hồi cắt cạnh thửa), chữ L là chân đường vuông góc kẻ từ điểm vừa chấm, tam giác là giữa cạnh, hai tam giác chạm đỉnh là điểm trên cạnh, vòng tròn là tâm đường tròn.</p>' +
+      '<p>Kiểu nào không cần thì tắt ở hàng nút dưới bảng đo hoặc trong <b>Cài đặt</b>, mục <b>Bắt điểm khi đo, vẽ</b>. Muốn chấm chỗ trống thì tắt hẳn <b>Bắt điểm</b>. Vẽ ghi chú, đo góc, tra tọa độ điểm và chấm ranh thu hồi cũng bắt điểm như vậy.</p>' +
+      '<p>Điểm bắt đúng góc là đúng theo bản vẽ. Bản vẽ khác hiện trạng thì phải đo lại ngoài thực địa.</p>') +
     sec('dan', 'Dựng thửa từ bảng tọa độ', ol(['Chép bảng tọa độ trong Excel, Word, Zalo hoặc văn bản: mỗi dòng một điểm gồm tên điểm, X (Bắc), Y (Đông).', 'Vào <b>Khảo sát</b>, chọn <b>Nhập danh sách tọa độ</b>, dán vào khung.', 'Xem số góc và diện tích ứng dụng đọc được, rồi chọn <b>Nối thành vùng</b> hoặc <b>Đặt các điểm</b>.']) +
       '<p>Có sẵn tệp Excel, Word, CSV thì mở như mở bản vẽ, chạm một điểm rồi chọn <b>Nối các điểm trong tệp thành vùng</b>. Các điểm được nối theo đúng thứ tự trong bảng.</p>' +
       '<p>Thửa có phần phải trừ ở giữa: thêm một dòng <b>Vòng trong 1</b> hoặc <b>Phần trừ</b> ngay trên các điểm của phần đó. Bảng tọa độ chép ra từ ứng dụng đã có sẵn dòng này.</p>' +
