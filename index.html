@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-d196171d51">
+<meta name="ban" content="mocranh-7e3612c03b">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -14430,8 +14430,8 @@ function sheet(h, o, i) {
   if (h.inn) d += T('- Diện tích trong ranh giới thu hồi' + mark + ': ' + m2(h.inn.rI) + '; ngoài ranh giới thu hồi: ' + m2(h.inn.rO) + '.');
   d += item('Giấy tờ về quyền sử dụng đất', h.gcn) + lines(o.them).map(s => item(s.replace(/\s*[:.…]+$/, ''), '')).join('');
   d += P('BBMuc2', R('2. Về tài sản gắn liền với đất')) + assets(h, o); let k = 3; const note = o.note ? lines(h.note) : [];
-  if (h.pic) d += P('BBMuc2', R(k++ + '. Hình thửa, vị trí tài sản')) + picture(h.pic, i) + P('BBNho', R('Tỷ lệ 1:' + dots3(String(h.pic.den)) + ', kích thước cạnh tính bằng mét' + (h.pic.more ? '; thửa có ' + h.pic.more + ' phần rời nhau, đây là phần lớn nhất' : '') + '. Đánh dấu vị trí tài sản lên hình.'));
-  if (note.length) d += P('BBMuc2', R(k + '. Ghi chú')) + note.map(T).join('');
+  if (note.length) d += P('BBMuc2', R(k++ + '. Ghi chú')) + note.map(T).join('');          // đứng trước hình thửa: lấp chỗ trống cuối trang đầu, hộ ít tài sản gọn trong một tờ hai mặt
+  if (h.pic) d += P('BBMuc2', R(k + '. Hình thửa, vị trí tài sản')) + picture(h.pic, i) + P('BBNho', R('Tỷ lệ 1:' + dots3(String(h.pic.den)) + ', kích thước cạnh tính bằng mét' + (h.pic.more ? '; thửa có ' + h.pic.more + ' phần rời nhau, đây là phần lớn nhất' : '') + '. Đánh dấu vị trí tài sản lên hình.'));
   d += H('III. Ý kiến của chủ sử dụng đất') + LINE + LINE + LINE + P('BBNoidung', R('Biên bản kết thúc hồi ' + DOT + ' giờ ' + DOT + ' phút cùng ngày, được lập thành ' + DOT + ' bản có giá trị như nhau, đã đọc lại cho những người có tên trên cùng nghe, công nhận là đúng và ký tên dưới đây./.'), '<w:keepNext/>');
   return d + sign([['Chủ sử dụng đất', ''], ['Người lập biên bản', one(o.who)]].concat(tp.map(s => [s.t, s.who.length === 1 ? s.who[0].n.replace(/^(ông|bà)\s+/i, '') : ''])));
 }
@@ -14445,7 +14445,7 @@ const STYLES = XML + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr>'
   style('BBNoidung', 'BB Nội dung', gap(60, 60, 276) + '<w:ind w:firstLine="567"/><w:jc w:val="both"/>') + style('BBCham', 'BB Dòng chấm', gap(60, 60, 276) + '<w:ind w:firstLine="567"/>') + style('BBMuc', 'BB Mục', '<w:keepNext/>' + gap(120, 60, 276) + '<w:ind w:firstLine="567"/>', B) + style('BBMuc2', 'BB Tiểu mục', '<w:keepNext/>' + gap(60, 60, 276) + '<w:ind w:firstLine="567"/>', B) +
   style('BBTen', 'BB Tên biên bản', '<w:keepNext/>' + C, B) + style('BBCap', 'BB Cơ quan', C, sz(13)) + style('BBTieungu', 'BB Tiêu ngữ', C, B) + style('BBNgay', 'BB Địa danh, ngày', gap(60, 0) + C, I) + style('BBKe', 'BB Đường kẻ', '<w:spacing w:before="50" w:after="0" w:line="80" w:lineRule="exact"/>', sz(2)) +
   style('BBO', 'BB Ô bảng', gap(40, 40), sz(12)) + style('BBOGiua', 'BB Ô giữa', gap(40, 40) + C, sz(12)) + style('BBOPhai', 'BB Ô số', gap(40, 40) + '<w:jc w:val="right"/>', sz(12)) + style('BBODau', 'BB Đầu bảng', gap(40, 40) + C, B + sz(12)) +
-  style('BBHinh', 'BB Hình', '<w:keepNext/>' + gap(60, 0) + C) + style('BBNho', 'BB Chú thích', gap(20, 80) + C, I + sz(12)) + style('BBKy', 'BB Chức danh ký', gap(200, 0) + C, B) + style('BBKyGhi', 'BB Lời nhắc ký', C, I + sz(13)) + style('BBKyTen', 'BB Họ tên ký', gap(1760, 0) + C, B) + style('BBCuoi', 'BB Cuối', '<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>', sz(1)) + '</w:styles>';
+  style('BBHinh', 'BB Hình', '<w:keepNext/>' + gap(60, 0) + C) + style('BBNho', 'BB Chú thích', gap(20, 80) + C, I + sz(12)) + style('BBKy', 'BB Chức danh ký', gap(120, 0) + C, B) + style('BBKyGhi', 'BB Lời nhắc ký', C, I + sz(13)) + style('BBKyTen', 'BB Họ tên ký', gap(1680, 0) + C, B) + style('BBCuoi', 'BB Cuối', '<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>', sz(1)) + '</w:styles>';
 const SETTINGS = XML + '<w:settings ' + NS + '><w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="vi-VN"/><w:decimalSymbol w:val=","/><w:listSeparator w:val=";"/></w:settings>';
 const HEAD = XML + '<w:hdr ' + NS + '>' + P('Header', '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>') + '</w:hdr>', HEAD1 = XML + '<w:hdr ' + NS + '>' + P('Header') + '</w:hdr>';
 const SECT = '<w:sectPr><w:headerReference w:type="default" r:id="rId3"/><w:headerReference w:type="first" r:id="rId4"/><w:type w:val="nextPage"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1701" w:header="567" w:footer="567" w:gutter="0"/><w:pgNumType w:start="1"/><w:cols w:space="708"/><w:titlePg/></w:sectPr>';
