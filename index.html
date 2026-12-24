@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-4ee0affb25">
+<meta name="ban" content="mocranh-134a85644d">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -14685,7 +14685,7 @@ function sheet(h, o, i) {
   const right = P('BBCap', R('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', B)) + P('BBTieungu', R('Độc lập - Tự do - Hạnh phúc')) + rule(3420, RIGHT) + (one(o.noi) ? P('BBNgay', R(one(o.noi) + ', ' + when)) : '');
   let d = table([LEFT, RIGHT], false, 0, row(cell(LEFT, left) + cell(RIGHT, right), '<w:cantSplit/>'));
   d += P('BBTen', R('BIÊN BẢN'), '<w:spacing w:before="240"/>') + ty.map(s => P('BBTen', R(s))).join('') + rule(tyW > FULL ? 2600 : tyW * 0.42, FULL);
-  const cc = lines(o.cc).map(s => s.replace(/[\s;.,]+$/, '')).filter(Boolean); d += cc.map((s, k) => P('BBCanCu', R(s + (k < cc.length - 1 ? ';' : '.')))).join('');          // căn cứ do người dùng gõ: chữ nghiêng, mỗi căn cứ một dòng, cuối dòng chấm phẩy, dòng cuối dấu chấm
+  const cc = lines(o.cc).map(s => { s = s.replace(/[\s;,]+$/, ''); return /[.…]\.$/.test(s) ? s : s.replace(/\s*\.$/, ''); }).filter(Boolean); d += cc.map((s, k) => P('BBCanCu', R(k < cc.length - 1 ? s + ';' : /…$/.test(s) ? s : end(s)))).join('');          // căn cứ do người dùng gõ: chữ nghiêng, mỗi căn cứ một dòng, cuối dòng chấm phẩy, dòng cuối dấu chấm; chỗ để trống “......” ở cuối dòng giữ nguyên
   d += T('Hôm nay, hồi ' + DOT + ' giờ ' + DOT + ' phút, ' + when + ', tại thửa đất số' + NB + no + ', tờ bản đồ số' + NB + to + (area ? ', ' + area : '') + ', chúng tôi gồm có:');
   d += H('I. Thành phần tham gia'); tp.forEach((s, k) => { d += P('BBMuc2', R((k + 1) + '. ' + s.t + ':')) + (s.who.length ? s.who.map(person).join('') : person(null)); });
   d += P('BBMuc2', R((tp.length + 1) + '. Chủ sử dụng đất (hoặc người đại diện):')) + owner(h) + item('Địa chỉ', h.adr) + (h.own ? '' : item('Điện thoại', h.tel));
