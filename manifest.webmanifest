@@ -66,6 +66,12 @@
     ],
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
      ".docx"
+    ],
+    "application/vnd.ms-excel": [
+     ".xls"
+    ],
+    "application/msword": [
+     ".doc"
     ]
    }
   }

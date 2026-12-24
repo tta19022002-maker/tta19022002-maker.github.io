@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-1488060d89">
+<meta name="ban" content="mocranh-d196171d51">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -296,6 +296,19 @@ a.btn { display: inline-flex; }
 .list li > button { padding: 11px 0; margin: -9px 0; min-height: 42px; }
 tr.tap td { padding-top: 11px; padding-bottom: 11px; }
 .chk { min-height: 40px; }
+/* Kiểm tra máy: mỗi dòng một mục, dấu bên trái nói mức */
+.may { list-style: none; margin: 10px 0 0; padding: 0; }
+.may li { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.may i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 14px/1 var(--f-label); font-style: normal; border: 1.5px solid var(--mute); color: var(--mute); }
+.may .v1 i { border-color: var(--ok); color: var(--ok); }
+.may .v0 i { border-color: var(--stake); color: var(--stake); }
+.may .v-1 i { background: var(--stake); border-color: var(--stake); color: var(--panel); }
+.may b { display: block; font-size: 15px; }
+.may small { display: block; font-size: 13.5px; color: var(--mute); margin-top: 2px; }
+.may .btn { margin-top: 8px; }
+.may-t { font-size: 16px; font-weight: 600; padding: 10px 12px; margin: 0 0 10px; border-left: 4px solid var(--mute); background: color-mix(in srgb, var(--mute) 10%, transparent); }
+.may-t.v1 { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.may-t.v0, .may-t.v-1 { border-color: var(--stake); background: color-mix(in srgb, var(--stake) 9%, transparent); }
 
 /* Màn hình hẹp: ghi chú của từng thửa nằm ở dòng riêng ngay dưới số liệu, không phải vuốt ngang mới thấy */
 @media (max-width: 560px), (orientation: landscape) and (max-height: 520px) {
@@ -972,7 +985,12 @@ const Enc = (() => {
     apply(L, mode || 'auto', true);
     return L.map(e => e.txt).join('\n');
   }
-  return { apply, text, tcvn3, vni, latin1, cp1258, score };
+  // Chữ trong một ô Excel, theo tên phông của ô: phông .VnTime, VNI-Times… thì đổi mã. Chuỗi đã có chữ Việt Unicode, hoặc đổi ra kém giống tiếng Việt hơn, thì giữ nguyên
+  function byFont(s, font) {
+    const f = (font || '').toLowerCase(), m = fontMode(f); if (!m || RE_VIET.test(s)) return s; const up = m === 'tcvn3' && fontUpper(f); if (!RE_HIGH.test(s)) return up ? s.toUpperCase() : s;
+    const t = m === 'tcvn3' ? tcvn3(s, up) : vni(s), a = score(t), b = score(s); return a[0] - 3 * a[1] >= b[0] - 3 * b[1] ? t.normalize('NFC') : s;
+  }
+  return { apply, text, tcvn3, vni, latin1, cp1258, score, byFont };
 })();
 if (typeof module !== 'undefined') module.exports = Enc;
 </script>
@@ -6307,7 +6325,7 @@ if (typeof module !== 'undefined') module.exports = Clip;
 <script>
 // Ghi tệp Excel (.xlsx) thật: gói ZIP gồm các tệp XML (OOXML), không phụ thuộc thư viện nào. Dùng Zip.write.
 const Xlsx = (() => {
-  const ZP = typeof Zip !== 'undefined' ? Zip : require('./zip.js');
+  const ZP = typeof Zip !== 'undefined' ? Zip : require('./zip.js'), EN = typeof Enc !== 'undefined' ? Enc : require('./enc.js');
   // Bỏ ký tự điều khiển (trừ xuống dòng, tab) và nửa cặp thay thế lẻ; thoát ký tự XML
   const clean = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, '').replace(/(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '$1');
   const esc = s => clean(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -6419,22 +6437,25 @@ const Xlsx = (() => {
   const isBook = u8 => { try { return ZP.names(u8).some(n => /^\/?xl[\\/]workbook\.xml$/i.test(n)); } catch (e) { return false; } };
   function read(u8) {
     const files = new Map(), key = n => n.replace(/\\/g, '/').replace(/^\//, '').toLowerCase(), td = new TextDecoder('utf-8');
-    for (const f of ZP.read(u8, n => /^\/?xl[\\/](workbook\.xml|sharedStrings\.xml|_rels[\\/]workbook\.xml\.rels|worksheets[\\/][^\\/]+\.xml)$/i.test(n))) files.set(key(f.name), f.data);
+    for (const f of ZP.read(u8, n => /^\/?xl[\\/](workbook\.xml|sharedStrings\.xml|styles\.xml|_rels[\\/]workbook\.xml\.rels|worksheets[\\/][^\\/]+\.xml)$/i.test(n))) files.set(key(f.name), f.data);
     const get = n => { const d = files.get(key(n)); return d ? td.decode(d) : ''; }, sheets = [], rel = new Map(), sst = [];
     walk(get('xl/workbook.xml'), (t, at, w) => { if (t === 'sheet' && w !== 'đóng') sheets.push({ name: attr(at, 'name') || '', id: attr(at, 'id'), hidden: /hidden/i.test(attr(at, 'state') || '') }); });
     walk(get('xl/_rels/workbook.xml.rels'), (t, at, w) => { if (t === 'Relationship' && w !== 'đóng') { const g = attr(at, 'Target') || ''; rel.set(attr(at, 'Id'), g[0] === '/' ? g : 'xl/' + g.replace(/^\.\//, '')); } });
-    { let cur = '', skip = 0; walk(get('xl/sharedStrings.xml'), (t, at, w, tx) => { if (t === 'si') { if (w === 'mở') cur = ''; else { sst.push(w === 'rỗng' ? '' : cur); cur = ''; } } else if (t === 'rPh') skip += w === 'mở' ? 1 : w === 'đóng' ? -1 : 0; else if (t === 't' && w === 'đóng' && !skip) cur += unesc(tx); }); }
+    { let cur = '', skip = 0, font = ''; walk(get('xl/sharedStrings.xml'), (t, at, w, tx) => { if (t === 'si') { if (w === 'mở') cur = ''; else { sst.push(w === 'rỗng' ? '' : cur); cur = ''; } font = ''; } else if (t === 'rPh') skip += w === 'mở' ? 1 : w === 'đóng' ? -1 : 0; else if (t === 'r' && w === 'mở') font = ''; else if (t === 'rFont' && w !== 'đóng') font = attr(at, 'val') || ''; else if (t === 't' && w === 'đóng' && !skip) cur += font ? EN.byFont(unesc(tx), font) : unesc(tx); }); }
+    // Tên phông của từng kiểu ô: chữ gõ bằng phông .VnTime, VNI được đổi về Unicode ngay khi đọc
+    const fonts = [], xfs = []; { let inF = false, inX = false; walk(get('xl/styles.xml'), (t, at, w) => { if (t === 'fonts') inF = w === 'mở'; else if (t === 'cellXfs') inX = w === 'mở'; else if (inF && t === 'font' && w !== 'đóng') fonts.push(''); else if (inF && t === 'name' && w !== 'đóng' && fonts.length) fonts[fonts.length - 1] = attr(at, 'val') || ''; else if (inX && t === 'xf' && w !== 'đóng') xfs.push(parseInt(attr(at, 'fontId'), 10) || 0); }); }
+    const old = xfs.map(f => /^\.?v[nh]/i.test(fonts[f] || '') ? fonts[f] : '');
     const out = [];
     for (const sh of sheets.filter(s => !s.hidden).concat(sheets.filter(s => s.hidden))) {
-      const rows = []; let row = null, ri = -1, ci = -1, type = '', val = '', tx1 = '', cells = 0, fm = false, raw = 0;
+      const rows = []; let row = null, ri = -1, ci = -1, type = '', val = '', tx1 = '', sty = 0, cells = 0, fm = false, raw = 0;
       walk(get(rel.get(sh.id) || ''), (t, at, w, tx) => {
         if (t === 'row' && w !== 'đóng') { const r = parseInt(attr(at, 'r'), 10); ri = r > 0 ? r - 1 : ri + 1; ci = -1; row = ri < 200000 ? rows[ri] || (rows[ri] = []) : null; }
         else if (t === 'c' && row) {
-          if (w !== 'đóng') { const m = /^([A-Z]{1,3})\d/i.exec(attr(at, 'r') || ''); ci = m ? m[1].toUpperCase().split('').reduce((a, q) => a * 26 + q.charCodeAt(0) - 64, 0) - 1 : ci + 1; type = attr(at, 't') || 'n'; val = ''; tx1 = ''; fm = false; }
+          if (w !== 'đóng') { const m = /^([A-Z]{1,3})\d/i.exec(attr(at, 'r') || ''); ci = m ? m[1].toUpperCase().split('').reduce((a, q) => a * 26 + q.charCodeAt(0) - 64, 0) - 1 : ci + 1; type = attr(at, 't') || 'n'; sty = parseInt(attr(at, 's'), 10) || 0; val = ''; tx1 = ''; fm = false; }
           if (w === 'mở' || ci > 255 || ++cells > 2e6) return;
           const v = type === 's' ? sst[parseInt(val, 10)] : type === 'inlineStr' ? tx1 : type === 'str' ? unesc(val) : type === 'e' || val.trim() === '' ? '' : type === 'n' && isFinite(+val) ? +val : unesc(val);
           if (fm && type !== 'e' && type !== 'str' && val.trim() === '') raw++;
-          while (row.length < ci) row.push(''); row[ci] = v === undefined ? '' : v;
+          while (row.length < ci) row.push(''); row[ci] = v === undefined ? '' : typeof v === 'string' && old[sty] ? EN.byFont(v, old[sty]) : v;
         } else if (t === 'f' && w !== 'đóng') fm = true; else if (t === 'v' && w === 'đóng') val = tx; else if (t === 't' && w === 'đóng') tx1 += unesc(tx);
       });
       for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
@@ -6445,26 +6466,257 @@ const Xlsx = (() => {
   }
   // Bảng tọa độ trong tệp Excel -> văn bản, mỗi dòng một hàng, các ô cách nhau bằng tab (để đọc tiếp như danh sách điểm)
   const lines = sh => sh.rows.map(r => r.map(v => String(v).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
-  // Chữ trong tệp Word .docx: mỗi hàng của bảng thành một dòng, các ô cách nhau bằng tab; mỗi đoạn ngoài bảng thành một dòng
+  // Các hàng của một bảng Word: [{ c: chữ từng ô, b: mép trái từng ô }]. Hàng có ô gộp thì ít ô hơn: đặt từng ô vào cột có mép trái gần nhất của hàng đủ ô.
+  // Hàng đủ ô giữ nguyên thứ tự, không xét mép: bảng kéo cột bằng tay thường lệch mép vài li giữa các hàng, xét mép thì lại xô cột
+  function fitRows(rows) {
+    const cnt = new Map(); for (const r of rows) if (r.c.length > 1) cnt.set(r.c.length, (cnt.get(r.c.length) || 0) + 1); let N = 0, best = 0; cnt.forEach((k, n) => { if (k > best || (k === best && n > N)) { best = k; N = n; } });
+    const full = []; rows.forEach((r, i) => { if (r.c.length === N && r.b && r.b.length === N) full.push(i); });
+    return rows.map((r, i) => {
+      const n = r.c.length; if (!n || n >= N || !full.length || !r.b || r.b.length !== n) return r.c; let q = full[0]; for (const k of full) if (Math.abs(k - i) < Math.abs(q - i)) q = k; const ref = rows[q].b, out = new Array(N).fill(''); let from = 0;
+      for (let j = 0; j < n; j++) { const last = N - n + j; let at = Math.min(from, last); for (let k = at + 1; k <= last; k++) if (Math.abs(ref[k] - r.b[j]) < Math.abs(ref[at] - r.b[j])) at = k; out[at] = r.c[j]; from = at + 1; } return out;
+    });
+  }
+  // Chữ trong tệp Word .docx: mỗi hàng của bảng thành một dòng, các ô cách nhau bằng tab; mỗi đoạn ngoài bảng thành một dòng. Dấu nối ẩn giữ lại (U+00AD) vì đó là chữ “ư” của phông .VnTime
   const isWord = u8 => { try { return ZP.names(u8).some(n => /^\/?word[\\/]document\.xml$/i.test(n)); } catch (e) { return false; } };
   function wordText(u8) {
     const f = ZP.read(u8, n => /^\/?word[\\/]document\.xml$/i.test(n))[0]; if (!f) throw new Error('Tệp Word bị hỏng hoặc không có nội dung.');
-    const out = [], rows = [{ s: '' }]; let skip = 0, tabs = 0;                      // rows[0]: đoạn ngoài bảng; phía trên là các hàng đang đọc (bảng lồng nhau)
+    const out = [], rows = [{ s: '' }], tbs = []; let skip = 0, tabs = 0;            // rows[0]: đoạn ngoài bảng; phía trên là các hàng đang đọc (bảng lồng nhau)
+    const flush = b => { for (const c of fitRows(b)) out.push(c.join('\t')); };
     walk(new TextDecoder('utf-8').decode(f.data), (t, at, w, tx) => {
       const d = w === 'mở' ? 1 : w === 'đóng' ? -1 : 0, r = rows[rows.length - 1], inTb = rows.length > 1;
-      if (t === 'Fallback') { skip += d; return; } if (skip > 0) return;             // hình vẽ ghi thêm cho Word đời cũ, trùng nội dung
+      if (t === 'Fallback' || t === 'moveFrom') { skip += d; return; } if (skip > 0) return;      // hình vẽ ghi thêm cho Word đời cũ, chỗ cũ của đoạn đã dời: trùng nội dung
       if (t === 't') { if (d < 0) r.s += unesc(tx); }
+      else if (t === 'softHyphen') { if (d >= 0) r.s += '\u00AD'; } else if (t === 'noBreakHyphen') { if (d >= 0) r.s += '-'; }
       else if (t === 'tabs') tabs += d;
       else if (t === 'tab' || t === 'br' || t === 'cr') { if (d >= 0 && tabs < 1) r.s += t === 'tab' && !inTb ? '\t' : ' '; }
       else if (t === 'p') { if (d < 0) { if (inTb) r.s += ' '; else { out.push(r.s); r.s = ''; } } }
-      else if (t === 'tr') { if (d > 0) rows.push({ s: '', c: [] }); else if (d < 0 && inTb) out.push(rows.pop().c.join('\t')); }
-      else if (t === 'tc' && inTb) { if (d < 0) r.c.push(r.s.replace(/\s+/g, ' ').trim()); r.s = ''; }
+      else if (t === 'tbl') { if (d > 0) tbs.push([]); else if (d < 0 && tbs.length) flush(tbs.pop()); }
+      else if (t === 'tr') { if (d > 0) rows.push({ s: '', c: [], b: [], g: 0, w: 1 }); else if (d < 0 && inTb) { const x = rows.pop(); if (tbs.length) tbs[tbs.length - 1].push(x); else out.push(x.c.join('\t')); } }
+      else if (t === 'gridBefore' && inTb) { if (d >= 0) r.g += Math.max(0, parseInt(attr(at, 'val'), 10) || 0); } else if (t === 'gridSpan' && inTb) { if (d >= 0) r.w = Math.max(1, parseInt(attr(at, 'val'), 10) || 1); }
+      else if (t === 'tc' && inTb) { if (d < 0) { r.c.push(r.s.replace(/\s+/g, ' ').trim()); r.b.push(r.g); r.g += r.w; } r.s = ''; r.w = 1; }
     });
-    return out.join('\n');
+    while (tbs.length) flush(tbs.pop()); return out.join('\n');
   }
-  return { write, col, sheetName, read, isBook, lines, isWord, wordText };
+  return { write, col, sheetName, read, isBook, lines, isWord, wordText, fitRows, walk, attr, esc, unesc };
 })();
 if (typeof module !== 'undefined') module.exports = Xlsx;
+</script>
+<script>
+'use strict';
+// Đọc tệp Office đời cũ: Excel 2.0 đến 2003 (.xls), Word 97 đến 2003 (.doc). Kho OLE2 dùng chung bộ đọc với DGN V8.
+// Nhiều phần mềm, trang web ghi bảng HTML hoặc XML Spreadsheet 2003 rồi đặt đuôi .xls: các tệp ấy cũng đọc ở đây.
+// Kết quả cùng dạng với Xlsx.read, Xlsx.wordText nên phần nhập danh sách, bảng tọa độ dùng chung một đường.
+// Bố cục bản ghi viết theo tài liệu mở [MS-XLS], [MS-DOC] của Microsoft; kết quả đối chiếu với xlrd và LibreOffice.
+const Xls = (() => {
+  const D8 = typeof Dgn8 !== 'undefined' ? Dgn8 : require('./dgn8.js'), ENC = typeof Enc !== 'undefined' ? Enc : require('./enc.js'), XL = typeof Xlsx !== 'undefined' ? Xlsx : require('./xlsx.js');
+  const MAXROW = 65536, MAXCOL = 256, MAXCELL = 2e6, MAXTEXT = 6e7;
+  const LOCK = ' có đặt mật khẩu nên không đọc được. Mở tệp trên máy tính, bỏ mật khẩu rồi lưu lại.', HURT = ' bị hỏng hoặc tải về chưa đủ.';
+  const isOle = u => u.length > 1500 && u[0] === 0xD0 && u[1] === 0xCF && u[2] === 0x11 && u[3] === 0xE0;
+  const isBare = u => u.length > 8 && u[0] === 9 && (u[1] === 0 || u[1] === 2 || u[1] === 4 || u[1] === 8) && u[2] >= 4 && u[2] <= 16 && u[3] === 0;      // bản Excel rất cũ ghi thẳng các bản ghi, không có kho OLE2
+  const store = u => { try { return D8._cfb(u); } catch (e) { throw new Error('Tệp' + HURT); } };
+  const stream = (cf, names) => { for (const [p, e] of cf.paths) if (names.indexOf(p.toLowerCase()) >= 0) return cf.read(e); return null; };
+  // Phần đầu tệp viết thành chữ để nhận HTML, XML; UTF-16 thì bỏ các byte 0
+  const headText = u => { let s = ''; const w = (u[0] === 0xFF && u[1] === 0xFE) || (u[0] === 0xFE && u[1] === 0xFF); for (let i = w ? 2 : 0; i < u.length && s.length < 3000; i++) if (u[i]) s += String.fromCharCode(u[i]); return s; };
+  // 'xls': bảng tính nhị phân; 'doc': văn bản Word; 'xml': XML Spreadsheet 2003; 'html': trang web chứa bảng; '' là không phải
+  function kind(u) {
+    if (isOle(u)) { let cf; try { cf = D8._cfb(u); } catch (e) { return ''; } const has = n => { for (const p of cf.paths.keys()) if (p.toLowerCase() === n) return true; return false; }; return has('workbook') || has('book') ? 'xls' : has('worddocument') ? 'doc' : ''; }
+    if (isBare(u)) return 'xls'; if (u[0] === 0x50 && u[1] === 0x4B) return ''; const s = headText(u).replace(/^\u00EF\u00BB\u00BF/, '').trimStart(); if (s[0] !== '<') return '';
+    if (/urn:schemas-microsoft-com:office:spreadsheet/.test(s) && !/<html[\s>]/i.test(s)) return 'xml';
+    return /^<(!doctype html|html|head|body|table|meta|style)[\s>]/i.test(s) || /^<\?xml[^>]*>\s*<(!doctype html|html)[\s>]/i.test(s) || /<table[\s>]/i.test(s.slice(0, 600)) ? 'html' : '';
+  }
+
+  // ---------- Excel nhị phân (BIFF 2 đến 8) ----------
+  const CPS = { 874: 'windows-874', 932: 'shift_jis', 936: 'gbk', 949: 'euc-kr', 950: 'big5', 10000: 'macintosh', 1250: 'windows-1250', 1251: 'windows-1251', 1253: 'windows-1253', 1254: 'windows-1254', 1255: 'windows-1255', 1256: 'windows-1256', 1257: 'windows-1257' };
+  // Chuỗi 8 bit của bản cũ. Phông .VnTime, VNI ghi mã riêng trong khoảng A1–FE nên giữ nguyên từng byte; phần nhập danh sách tự đổi về Unicode
+  function bytes8(b, cp) {
+    let hi = false; for (let i = 0; i < b.length; i++) if (b[i] > 127) { hi = true; break; } if (!hi) return ENC.latin1(b); if (cp === 1258) { const s = ENC.latin1(b); return /[\u00A1-\u00AA\u00AC-\u00AE\u00B5-\u00B9\u00BC-\u00BE]/.test(s) ? s : ENC.cp1258(b); }
+    try { return new TextDecoder(CPS[cp] || 'windows-1252').decode(b); } catch (e) { return ENC.latin1(b); }
+  }
+  // Sổ tính chỉ “khóa cấu trúc” được Excel 97–2003 mã hóa (RC4, khóa 40 bit) bằng một mật khẩu có sẵn, mở ra không hề hỏi mật khẩu: giải mã được. Tệp có mật khẩu riêng thì trả về null
+  function md5(b) {
+    const n = (b.length + 72 >> 6) * 64, m = new Uint8Array(n), dv = new DataView(m.buffer), R = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21]; m.set(b); m[b.length] = 128; dv.setUint32(n - 8, b.length * 8, true); let h = [0x67452301, 0xEFCDAB89 | 0, 0x98BADCFE | 0, 0x10325476];
+    for (let o = 0; o < n; o += 64) { let [a, c, d, e] = h; for (let i = 0; i < 64; i++) { const q = i >> 4, f = q === 0 ? (c & d) | (~c & e) : q === 1 ? (e & c) | (~e & d) : q === 2 ? c ^ d ^ e : d ^ (c | ~e), g = q === 0 ? i : q === 1 ? (5 * i + 1) & 15 : q === 2 ? (3 * i + 5) & 15 : (7 * i) & 15, x = (a + f + Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) + dv.getInt32(o + g * 4, true)) | 0, r = R[q * 4 + (i & 3)]; a = e; e = d; d = c; c = (c + (x << r | x >>> 32 - r)) | 0; } h = [h[0] + a | 0, h[1] + c | 0, h[2] + d | 0, h[3] + e | 0]; }
+    const out = new Uint8Array(16), od = new DataView(out.buffer); h.forEach((v, i) => od.setInt32(i * 4, v, true)); return out;
+  }
+  function rc4(key, n) { const s = new Uint8Array(256), out = new Uint8Array(n); for (let i = 0; i < 256; i++) s[i] = i; for (let i = 0, j = 0; i < 256; i++) { j = (j + s[i] + key[i % key.length]) & 255; const t = s[i]; s[i] = s[j]; s[j] = t; } for (let k = 0, i = 0, j = 0; k < n; k++) { i = (i + 1) & 255; j = (j + s[i]) & 255; const t = s[i]; s[i] = s[j]; s[j] = t; out[k] = s[(s[i] + s[j]) & 255]; } return out; }
+  function unlock(st, o) {                               // o: chỗ bản ghi FILEPASS
+    const b = o + 4; if (st[o + 2] !== 54 || st[b] !== 1 || st[b + 2] !== 1 || st[b + 4] !== 1 || b + 54 > st.length) return null;
+    const pw = 'VelvetSweatshop', p = new Uint8Array(pw.length * 2); for (let i = 0; i < pw.length; i++) p[i * 2] = pw.charCodeAt(i); const h0 = md5(p), mix = new Uint8Array(336); for (let i = 0; i < 16; i++) { mix.set(h0.subarray(0, 5), i * 21); mix.set(st.subarray(b + 6, b + 22), i * 21 + 5); }
+    const k5 = md5(mix).subarray(0, 5), keyOf = n => { const k = new Uint8Array(9); k.set(k5); new DataView(k.buffer).setUint32(5, n, true); return md5(k); }, z = rc4(keyOf(0), 32), v = md5(st.subarray(b + 22, b + 38).map((x, i) => x ^ z[i])); for (let i = 0; i < 16; i++) if (v[i] !== (st[b + 38 + i] ^ z[16 + i])) return null;
+    const out = new Uint8Array(st.length); for (let n = 0; n * 1024 < st.length; n++) { const q = rc4(keyOf(n), 1024); for (let i = n * 1024, e = Math.min(st.length, i + 1024), j = 0; i < e; i++, j++) out[i] = st[i] ^ q[j]; }
+    for (let q = 0; q + 4 <= st.length;) { const id = st[q] | st[q + 1] << 8, n = st[q + 2] | st[q + 3] << 8, plain = id === 0x0809 || id === 0x002F || id === 0x00E1 || id === 0x0138 || id === 0x0195 || id === 0x0196 ? n : id === 0x0085 ? 4 : 0; out.set(st.subarray(q, Math.min(st.length, q + 4 + plain)), q); q += 4 + n; }      // đầu mỗi bản ghi và vài bản ghi không bị mã hóa
+    out[o] = 0xFF; out[o + 1] = 0xFF; return out;          // bỏ dấu “có mật khẩu”
+  }
+  function book(st) {
+    const L = st.length, dv = new DataView(st.buffer, st.byteOffset, st.byteLength), u16 = o => o + 2 <= L ? dv.getUint16(o, true) : 0, u32 = o => o + 4 <= L ? dv.getUint32(o, true) : 0, f64 = o => o + 8 <= L ? dv.getFloat64(o, true) : NaN;
+    const T = new DataView(new ArrayBuffer(8)), rk = o => { if (o + 4 > L) return NaN; const v = dv.getInt32(o, true); let x; if (v & 2) x = v >> 2; else { T.setUint32(0, 0, true); T.setInt32(4, v & ~3, true); x = T.getFloat64(0, true); } return v & 1 ? x / 100 : x; };
+    const wide = (o, n) => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(dv.getUint16(o + i * 2, true)); return s; };
+    let ver = 0, cp = 1252, text = 0, cells = 0; const sst = [], tabs = [], fonts = [], xfs = [];
+    const verOf = o => { const id = u16(o), v = u16(o + 4); return id === 0x0809 ? (v === 0x0600 ? 8 : v === 0x0500 ? 5 : v === 0x0400 ? 4 : v === 0x0300 ? 3 : v === 0x0200 || v === 7 || v === 0 ? 2 : 0) : id === 0x0409 ? 4 : id === 0x0209 ? 3 : id === 9 ? 2 : 0; };
+    const isBof = id => id === 0x0809 || id === 0x0409 || id === 0x0209 || id === 9;
+    // Con trỏ đọc nối qua bản ghi ở o và các bản ghi CONTINUE ngay sau nó
+    function cursor(o, skip) {
+      const seg = [[o + 4 + (skip || 0), Math.min(L, o + 4 + u16(o + 2))]]; let q = o + 4 + u16(o + 2); while (q + 4 <= L && u16(q) === 0x003C) { seg.push([q + 4, Math.min(L, q + 4 + u16(q + 2))]); q += 4 + u16(q + 2); }
+      let k = 0, p = seg[0][0]; const hop = () => { while (k < seg.length && p >= seg[k][1]) { k++; if (k < seg.length) p = seg[k][0]; } return k < seg.length; }, byte = () => hop() ? st[p++] : 0, end = () => !hop();
+      const w2 = () => { const a = byte(); return a | byte() << 8; }, w4 = () => { const a = w2(); return a + w2() * 65536; };
+      const pass = n => { while (n > 0 && hop()) { const m = Math.min(n, seg[k][1] - p); p += m; n -= m; } };
+      // Chuỗi BIFF8: số ký tự, cờ (1: hai byte mỗi ký tự, 4: có phần phiên âm, 8: có định dạng từng đoạn). Sang bản ghi nối giữa chừng thì có thêm một byte cờ
+      const str = n => {
+        if (n === undefined) n = w2(); const f = byte(), runs = f & 8 ? w2() : 0, ext = f & 4 ? w4() : 0; let s = '', w = f & 1, left = n;
+        while (left > 0 && k < seg.length) {
+          if (p >= seg[k][1]) { k++; if (k >= seg.length) { k = seg.length; break; } p = seg[k][0]; if (p < seg[k][1]) w = st[p++] & 1; continue; }
+          const m = Math.min(left, w ? seg[k][1] - p >> 1 : seg[k][1] - p); if (!m) { p = seg[k][1]; continue; }
+          s += w ? wide(p, m) : ENC.latin1(st.subarray(p, p + m)); p += w ? m * 2 : m; left -= m;
+        }
+        text += s.length; if (text > MAXTEXT) throw new Error('Tệp Excel này quá lớn so với bộ nhớ của điện thoại.'); pass(runs * 4 + ext); return s;
+      };
+      return { str, end, w4, pass, w2, raw: n => { const m = Math.max(0, Math.min(n, seg[0][1] - p)), b = st.subarray(p, p + m); p += m; return b; } };
+    }
+    // Các ô của một trang, bắt đầu ở bản ghi BOF tại o. Biểu đồ nhúng trong trang có BOF, EOF riêng: bỏ qua phần bên trong
+    function sheet(o) {
+      const v = verOf(o) || ver, rows = []; let depth = 0, wait = null;
+      const put = (r, c, x, xf) => { if (r >= MAXROW || c >= MAXCOL || x === '' || x === undefined || (typeof x === 'number' && !isFinite(x)) || ++cells > MAXCELL) return; if (typeof x === 'string' && xf !== undefined) x = ENC.byFont(x, fontOf(xf)); const row = rows[r] || (rows[r] = []); while (row.length < c) row.push(''); row[c] = x; };
+      const at = v === 2 ? 7 : 6;                      // chỗ bắt đầu giá trị của ô: bản 2.0 ghi định dạng bằng 3 byte
+      const label = (q, n, pre) => { const c = cursor(q, pre); if (v === 8) return c.str(); const len = n === 1 ? c.raw(1)[0] || 0 : c.w2(); return bytes8(c.raw(len), cp); };
+      for (let end = L; o + 4 <= end;) {
+        const id = u16(o), n = u16(o + 2), b = o + 4; if (b + n > L && id !== 0x000A) { rows.cut = true; if (n > 8232) break; }
+        if (isBof(id)) depth++; else if (id === 0x000A) { if (--depth <= 0) { o = b + n; break; } }
+        else if (depth === 1) {
+          const r = u16(b), c = u16(b + 2);
+          if (id === 0x00FD) put(r, c, sst[u32(b + 6)], u16(b + 4));
+          else if (id === 0x0203 || id === 3) put(r, c, f64(b + (id === 3 ? 7 : 6)));
+          else if (id === 0x027E) put(r, c, rk(b + 6));
+          else if (id === 0x00BD) { for (let k = 0, m = Math.floor((n - 6) / 6); k < m; k++) put(r, c + k, rk(b + 6 + k * 6)); }
+          else if (id === 0x0204 || id === 4 || id === 0x00D6) put(r, c, label(o, id === 4 ? 1 : 2, id === 4 ? 7 : 6), id === 4 ? undefined : u16(b + 4));
+          else if (id === 0x0006 || id === 0x0206 || id === 0x0406) {
+            const p = b + at; wait = null; if (u16(p + 6) !== 0xFFFF) put(r, c, f64(p)); else if (st[p] === 0) wait = [r, c, id === 6 && v === 2 ? undefined : u16(b + 4)]; else if (st[p] === 1) put(r, c, st[p + 2] ? '1' : '0');
+          } else if (id === 0x0207 || id === 7) { if (wait) put(wait[0], wait[1], label(o, id === 7 ? 1 : 2, 0), wait[2]); wait = null; }
+          else if (id === 0x0205 || id === 5) { const p = b + (id === 5 ? 7 : 6); if (!st[p + 1]) put(r, c, st[p] ? '1' : '0'); }
+          else if (id === 2) put(r, c, u16(b + 7));
+        }
+        o = b + n;
+      }
+      for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = []; return { rows, next: o };
+    }
+    const fontOf = xf => { const i = xfs[xf]; return i === undefined ? '' : fonts[i > 4 ? i - 1 : i] || ''; };      // số thứ tự phông bỏ qua số 4
+    let o = 0; if (!isBof(u16(0))) throw new Error('Tệp Excel' + HURT); ver = verOf(0); if (!ver) throw new Error('Tệp Excel này thuộc đời lạ, chưa đọc được. Mở bằng Excel rồi lưu thành .xlsx.');
+    const out = [];
+    if (ver < 5) {                                       // Excel 2 đến 4: mỗi tệp một trang; tệp gộp nhiều trang thì các trang nối nhau
+      let names = []; while (o + 4 <= L) { const id = u16(o), n = u16(o + 2); if (id === 0x0042) cp = u16(o + 4); else if (id === 0x002F) throw new Error('Tệp Excel' + LOCK); else if (id === 0x008F) names.push(bytes8(st.subarray(o + 9, o + 9 + st[o + 8]), cp)); else if (isBof(id) && u16(o + 6) === 0x0010) { const s = sheet(o); out.push({ name: names[out.length] || 'Trang ' + (out.length + 1), rows: s.rows, raw: 0 }); if (s.next <= o) break; o = s.next; continue; } o += 4 + n; }
+    } else {
+      let lock = false;
+      while (o + 4 <= L) {
+        const id = u16(o), n = u16(o + 2), b = o + 4; if (id === 0x000A) { o = b + n; break; }
+        if (id === 0x002F) { const u = unlock(st, o); if (u) return book(u); lock = true; } else if (id === 0x0042) cp = u16(b);
+        else if (id === 0x0031 && !lock) { const m = st[b + 14]; fonts.push(ver === 8 ? (st[b + 15] & 1 ? (b + 16 + m * 2 <= L ? wide(b + 16, m) : '') : ENC.latin1(st.subarray(b + 16, b + 16 + m))) : ENC.latin1(st.subarray(b + 15, b + 15 + m))); } else if (id === 0x00E0) xfs.push(u16(b));
+        else if (id === 0x0085 && !lock) { const m = st[b + 6]; tabs.push({ at: u32(b), hide: (st[b + 4] & 3) > 0, kind: st[b + 5], name: ver === 8 ? (st[b + 7] & 1 ? (b + 8 + m * 2 <= L ? wide(b + 8, m) : '') : ENC.latin1(st.subarray(b + 8, b + 8 + m))) : bytes8(st.subarray(b + 7, b + 7 + m), cp) }); }
+        else if (id === 0x00FC && !lock) { const c = cursor(o); c.w4(); const m = Math.min(c.w4(), 4e6); while (sst.length < m && !c.end()) sst.push(c.str()); }
+        o = b + n;
+      }
+      if (lock) throw new Error('Tệp Excel' + LOCK);
+      const bofs = []; for (const t of tabs) if (t.kind === 0 && isBof(u16(t.at)) && t.at > 0) bofs.push(t); let all = bofs;
+      if (!bofs.length) { all = []; let q = o, d = 0; while (q + 4 <= L) { const id = u16(q); if (isBof(id)) { if (!d++ && u16(q + 6) === 0x0010) all.push({ at: q, hide: false, name: (tabs.filter(t => t.kind === 0)[all.length] || {}).name || 'Trang ' + (all.length + 1) }); } else if (id === 0x000A && d) d--; q += 4 + u16(q + 2); } }      // mục lục trang bị sai: dò lần lượt
+      for (const t of all.filter(x => !x.hide).concat(all.filter(x => x.hide))) out.push({ name: t.name, rows: sheet(t.at).rows, raw: 0 });
+    }
+    if (!out.length) throw new Error('Tệp Excel' + HURT.replace('.', '') + ', không có trang tính nào.');
+    if (out.some(p => p.rows.cut)) throw new Error('Tệp Excel' + HURT + ' Hãy chép lại tệp gốc.');
+    return out;
+  }
+
+  // ---------- XML Spreadsheet 2003 ----------
+  function xmlBook(s) {
+    const out = []; let sh = null, row = null, ri = 0, ci = 0, type = '', tx = null, over = 0;
+    XL.walk(s, (t, at, w, tail) => {
+      if (tx !== null) { tx += XL.unesc(tail); if (t === 'Data' && w === 'đóng') { if (row && ci < MAXCOL) { const v = type === 'Number' && tx.trim() !== '' && isFinite(+tx) ? +tx : type === 'Error' ? '' : tx.replace(/\s+/g, ' ').trim(); while (row.length < ci) row.push(''); row[ci] = v; } tx = null; } return; }
+      if (t === 'Worksheet' && w === 'mở') { sh = { name: XL.attr(at, 'Name') || '', rows: [], raw: 0 }; out.push(sh); ri = 0; }
+      else if (t === 'Row' && sh && w !== 'đóng') { const k = parseInt(XL.attr(at, 'Index'), 10); if (k > 0) ri = k - 1; row = ri < MAXROW ? sh.rows[ri] || (sh.rows[ri] = []) : null; ri += 1 + (parseInt(XL.attr(at, 'Span'), 10) || 0); ci = 0; over = 0; }
+      else if (t === 'Cell') { if (w !== 'đóng') { const k = parseInt(XL.attr(at, 'Index'), 10); if (k > 0) ci = k - 1; over = Math.max(0, parseInt(XL.attr(at, 'MergeAcross'), 10) || 0); } if (w !== 'mở') ci += 1 + over; }
+      else if (t === 'Data' && w === 'mở') { type = XL.attr(at, 'Type') || 'String'; tx = ''; }
+    });
+    for (const p of out) for (let i = 0; i < p.rows.length; i++) if (!p.rows[i]) p.rows[i] = [];
+    if (!out.length) throw new Error('Tệp Excel (XML) bị hỏng hoặc không có trang tính nào.'); return out;
+  }
+
+  // ---------- Bảng trong trang web đặt đuôi .xls, .doc ----------
+  const NAMED = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", sup2: '²', sup3: '³', deg: '°', ndash: '–', mdash: '—', hellip: '…', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', times: '×', middot: '·', bull: '•',
+    aacute: 'á', agrave: 'à', atilde: 'ã', acirc: 'â', eacute: 'é', egrave: 'è', ecirc: 'ê', iacute: 'í', igrave: 'ì', oacute: 'ó', ograve: 'ò', otilde: 'õ', ocirc: 'ô', uacute: 'ú', ugrave: 'ù', yacute: 'ý' };
+  const ents = s => s.indexOf('&') < 0 ? s : s.replace(/&(#x?[0-9a-f]{1,6}|[a-z0-9]{2,8});?/gi, (m, k) => { if (k[0] === '#') { const c = /^#x/i.test(k) ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ''; } const v = NAMED[k] || NAMED[k.toLowerCase()]; return v === undefined ? m : v !== v.toUpperCase() && k[0] === k[0].toUpperCase() && k[0] !== k[0].toLowerCase() ? v.toUpperCase() : v; });
+  const hAttr = (at, n) => { const m = new RegExp('(?:^|[\\s"\'])' + n + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i').exec(at); return m ? ents(m[1] !== undefined ? m[1] : m[2] !== undefined ? m[2] : m[3]) : null; };
+  function htmlTables(s) {
+    const out = [], stack = []; let q = null, m, skip = '', loose = ''; const text = []; const RE = /<\!--[\s\S]*?-->|<!\[[^>]*>|<(\/?)([a-z][a-z0-9:]*)((?:"[^"]*"|'[^']*'|[^'">])*)>|([^<]+)|</gi;
+    const shut = () => { if (q && q.cell) { const c = q.cell; q.cell = null; const v = c.num !== null ? c.num : c.t.replace(/[\s\u00a0]+/g, ' ').trim(); if (q.ci < MAXCOL && q.row) { while (q.row.length < q.ci) q.row.push(''); if (v !== '') q.row[q.ci] = v; } for (let r = 1; r < c.rs; r++) { const k = q.ri + r, h = q.held[k] || (q.held[k] = []); for (let j = 0; j < c.cs; j++) h[q.ci + j] = 1; } q.ci += c.cs; } };
+    const free = () => { const h = q.held[q.ri]; if (h) while (h[q.ci]) q.ci++; };
+    while ((m = RE.exec(s))) {
+      if (m[4] !== undefined) { if (skip) continue; const t = m[4]; if (q && q.cell) q.cell.t += ents(t); else if (!q) loose += ents(t); continue; }
+      if (!m[2]) continue; const t = m[2].toLowerCase(), end = !!m[1], at = m[3];
+      if (skip) { if (end && t === skip) skip = ''; continue; } if ((t === 'style' || t === 'script' || t === 'title' || t === 'xml') && !end && !/\/\s*$/.test(at)) { skip = t; continue; }
+      if (t === 'table') { if (!end) { if (q) stack.push(q); q = { rows: [], row: null, cell: null, ri: -1, ci: 0, held: [] }; } else if (q) { shut(); if (q.rows.length) out.push(q.rows); q = stack.pop() || null; } continue; }
+      if (!q) { if (/^(p|div|br|li|tr|h[1-6])$/.test(t) && loose.trim()) { text.push(loose.replace(/[\s\u00a0]+/g, ' ').trim()); loose = ''; } continue; }
+      if (t === 'tr') { shut(); if (!end) { q.ri++; q.ci = 0; q.row = q.ri < MAXROW ? q.rows[q.ri] = [] : null; } else q.row = null; }
+      else if (t === 'td' || t === 'th') { shut(); if (!end) { if (!q.row) { q.ri++; q.ci = 0; q.row = q.ri < MAXROW ? q.rows[q.ri] = [] : null; } free(); const x = hAttr(at, 'x:num'), n = x !== null && x.trim() !== '' && isFinite(+x) ? +x : null; q.cell = { t: '', num: n, cs: Math.max(1, Math.min(MAXCOL, parseInt(hAttr(at, 'colspan'), 10) || 1)), rs: Math.max(1, Math.min(2000, parseInt(hAttr(at, 'rowspan'), 10) || 1)) }; } }
+      else if ((t === 'br' || t === 'p' || t === 'div') && q.cell) q.cell.t += ' ';
+    }
+    while (q) { shut(); if (q.rows.length) out.push(q.rows); q = stack.pop() || null; } if (loose.trim()) text.push(loose.replace(/[\s\u00a0]+/g, ' ').trim());
+    return { tables: out, text };
+  }
+  // Chữ của trang web, XML: theo dấu BOM, bảng mã ghi trong tệp, rồi đến tự nhận
+  function decode(u) {
+    if ((u[0] === 0xFF && u[1] === 0xFE) || (u[0] === 0xFE && u[1] === 0xFF)) return ENC.text(u, 'auto'); try { return new TextDecoder('utf-8', { fatal: true }).decode(u).replace(/^\uFEFF/, ''); } catch (e) { /* không phải UTF-8 */ }
+    const m = /(?:charset|encoding)\s*=\s*["']?\s*([a-z0-9_-]+)/i.exec(headText(u)), n = m ? m[1].toLowerCase() : ''; if (/1258/.test(n)) return ENC.cp1258(u); if (n && !/utf-?8|1252|8859-1$|x-user|us-ascii/.test(n)) try { return new TextDecoder(n).decode(u); } catch (e) { /* bảng mã lạ */ }
+    return ENC.text(u, 'auto');
+  }
+
+  // [{ name, rows, raw }] như Xlsx.read
+  function read(u) {
+    const k = kind(u);
+    if (k === 'xls') { if (!isOle(u)) return book(u); const s = stream(store(u), ['workbook', 'book']); if (!s || s.length < 8) throw new Error('Tệp Excel' + HURT); return book(s); }
+    if (k === 'xml') return xmlBook(decode(u));
+    if (k === 'html') { const t = htmlTables(decode(u)).tables; if (!t.length) throw new Error('Tệp này là một trang web không có bảng nào. Hãy xuất lại thành .xlsx.'); return t.map((rows, i) => ({ name: 'Bảng ' + (i + 1), rows, raw: 0 })); }
+    throw new Error('Tệp này không phải bảng tính Excel.');
+  }
+
+  // ---------- Word 97 đến 2003 ----------
+  // Cỡ tham số của một mã định dạng (sprm) nằm ở o, tính cả các byte ghi độ dài
+  function sprmLen(b, o, op) {
+    switch (op >> 13) { case 0: case 1: return 1; case 2: case 4: case 5: return 2; case 3: return 4; case 7: return 3; }
+    if (op === 0xD608) return (b[o] | b[o + 1] << 8) + 1;                                                             // mô tả hàng của bảng: độ dài hai byte
+    if (op === 0xC615 && b[o] === 255) { const d = b[o + 1] || 0; return 2 + d * 4 + 1 + (b[o + 2 + d * 4] || 0) * 3; } return 1 + (b[o] || 0);
+  }
+  // Mỗi hàng của bảng thành một dòng, các ô cách nhau bằng tab; mỗi đoạn ngoài bảng thành một dòng
+  function wordText(u) {
+    if (kind(u) === 'html') { const h = htmlTables(decode(u)); return h.text.concat(...h.tables.map(t => t.map(r => r.join('\t')))).join('\n'); }
+    if (!isOle(u)) throw new Error('Tệp này không phải văn bản Word.');
+    const cf = store(u), W = stream(cf, ['worddocument']); if (!W || W.length < 0x200) throw new Error('Tệp Word' + HURT);
+    const dv = new DataView(W.buffer, W.byteOffset, W.byteLength), fl = dv.getUint16(0x0A, true), nFib = dv.getUint16(2, true); if (fl & 0x0100) throw new Error('Tệp Word' + LOCK);
+    if (dv.getUint16(0, true) !== 0xA5EC || nFib < 0x00C1) throw new Error('Tệp Word này lưu ở đời trước 1997 nên chưa đọc được. Mở bằng Word rồi lưu thành .docx.');
+    const Tb = stream(cf, [fl & 0x0200 ? '1table' : '0table']); if (!Tb) throw new Error('Tệp Word' + HURT); const tv = new DataView(Tb.buffer, Tb.byteOffset, Tb.byteLength), Dt = stream(cf, ['data']);
+    const ccp = dv.getUint32(0x4C, true), fcClx = dv.getUint32(0x01A2, true), lcbClx = dv.getUint32(0x01A6, true), fcPap = dv.getUint32(0x0102, true), lcbPap = dv.getUint32(0x0106, true);
+    // Bảng các mảnh chữ: vị trí ký tự -> chỗ nằm trong tệp
+    const parts = []; { let i = fcClx; const end = Math.min(Tb.length, fcClx + lcbClx); while (i < end && Tb[i] === 1) i += 3 + (Tb[i + 1] | Tb[i + 2] << 8); if (i + 5 > end || Tb[i] !== 2) throw new Error('Tệp Word' + HURT); const len = Math.min(tv.getUint32(i + 1, true), end - i - 5), n = Math.floor((len - 4) / 12), a = i + 5; for (let k = 0; k < n; k++) { const f = tv.getUint32(a + (n + 1) * 4 + k * 8 + 2, true), c0 = tv.getUint32(a + k * 4, true), c1 = tv.getUint32(a + k * 4 + 4, true); if (c1 > c0) parts.push({ c0, c1, n8: !!(f & 0x40000000), at: f & 0x40000000 ? (f & 0x3FFFFFFF) >>> 1 : f & 0x3FFFFFFF }); } }
+    // Chỗ kết thúc của từng đoạn -> 1: đoạn nằm trong bảng, 2: dấu cuối hàng. Dấu cuối hàng cũng là ký tự 07 như dấu cuối ô nên phải phân biệt bằng thuộc tính của đoạn
+    // Dấu cuối hàng còn mang mép trái các ô của hàng (tab), dùng để đặt đúng cột cho hàng có ô gộp
+    const flag = new Map(), edges = new Map(), look = (b, o, end, deep, z) => {
+      let f = 0; while (o + 2 < end) { const op = b[o] | b[o + 1] << 8; if (op === 0x2416) f |= b[o + 2] ? 1 : 0; else if (op === 0x2417) f |= b[o + 2] ? 3 : 0; else if (op === 0xD608) { const m = b[o + 4]; if (m && o + 5 + m * 2 <= b.length) { z.e = []; for (let k = 0; k < m; k++) z.e.push((b[o + 5 + k * 2] | b[o + 6 + k * 2] << 8) << 16 >> 16); } } else if ((op === 0x6645 || op === 0x6646) && Dt && !deep) { const p = (b[o + 2] | b[o + 3] << 8 | b[o + 4] << 16) + b[o + 5] * 16777216; if (p + 2 <= Dt.length) f |= look(Dt, p + 2, Math.min(Dt.length, p + 2 + (Dt[p] | Dt[p + 1] << 8)), true, z); } o += 2 + sprmLen(b, o + 2, op); } return f; };
+    { const n = Math.floor((lcbPap - 4) / 8); for (let k = 0; k < n; k++) { const e = fcPap + (n + 1) * 4 + k * 4; if (e + 4 > Tb.length) break; const pg = (tv.getUint32(e, true) & 0x3FFFFF) * 512; if (pg + 512 > W.length) continue; const m = W[pg + 511]; if (4 * (m + 1) + 13 * m > 511) continue; for (let i = 0; i < m; i++) { const w = W[pg + 4 * (m + 1) + 13 * i] * 2; if (!w) continue; let o = pg + w, cb = W[o]; let len; if (cb) { len = cb * 2 - 1; o++; } else { len = W[o + 1] * 2; o += 2; } const z = {}, f = look(W, o + 2, Math.min(pg + 511, o + len), false, z), at = dv.getUint32(pg + i * 4 + 4, true); if (f) flag.set(at, f); if (z.e) edges.set(at, z.e); } } }
+    // Đoạn chữ đã xóa nhưng còn giữ dấu sửa (Track Changes) thì bỏ, nếu không số cũ dính vào số mới; ký hiệu chèn bằng phông Symbol lấy đúng ký hiệu. Mỗi mục: [từ, đến, ký hiệu hoặc null khi đã xóa]
+    const odd = [], fcChp = dv.getUint32(0xFA, true), lcbChp = dv.getUint32(0xFE, true), SYM = { 0xB0: '°', 0xB1: '±', 0xB2: '″', 0xB4: '×', 0xA3: '≤', 0xB3: '≥', 0xB7: '•', 0xD7: '·', 0x2D: '−', 0x6D: 'μ', 0x44: 'Δ', 0xC6: 'Ø', 0x66: 'φ', 0xDE: '⇒', 0xAE: '→' };
+    { const n = Math.floor((lcbChp - 4) / 8); for (let k = 0; k < n; k++) { const e = fcChp + (n + 1) * 4 + k * 4; if (e + 4 > Tb.length) break; const pg = (tv.getUint32(e, true) & 0x3FFFFF) * 512; if (pg + 512 > W.length) continue; const m = W[pg + 511]; if (4 * (m + 1) + m > 511) continue; for (let i = 0; i < m; i++) { const w = W[pg + 4 * (m + 1) + i] * 2; if (!w) continue; let o = pg + w + 1, del = false, sym = null; const end = Math.min(pg + 511, o + W[pg + w]); while (o + 2 < end) { const op = W[o] | W[o + 1] << 8; if (op === 0x0800) del = (W[o + 2] & 1) === 1; else if (op === 0x6A09) sym = SYM[W[o + 4]] || ' '; o += 2 + sprmLen(W, o + 2, op); } if (del || sym) odd.push([dv.getUint32(pg + i * 4, true), dv.getUint32(pg + i * 4 + 4, true), del ? null : sym]); } } odd.sort((a, b) => a[0] - b[0]); }
+    const oddAt = f => { let a = 0, b = odd.length - 1; while (a <= b) { const m = a + b >> 1; if (f < odd[m][0]) b = m - 1; else if (f >= odd[m][1]) a = m + 1; else return odd[m]; } return null; };
+    const out = []; let cur = '', line = [], tb = [], code = 0, total = 0; const flush = () => { for (const c of XL.fitRows(tb)) out.push(c.join('\t')); tb = []; };
+    const cp1252 = (() => { try { const d = new TextDecoder('windows-1252'), t = []; for (let i = 0; i < 256; i++) t.push(d.decode(new Uint8Array([i]))); return t; } catch (e) { return null; } })();
+    for (const p of parts) for (let c = p.c0; c < Math.min(p.c1, ccp); c++) {
+      const z = p.n8 ? 1 : 2, at = p.at + (c - p.c0) * z; if (at + z > W.length) break; const v = p.n8 ? W[at] : dv.getUint16(at, true); if (++total > MAXTEXT) throw new Error('Tệp Word này quá lớn so với bộ nhớ của điện thoại.');
+      const x = odd.length ? oddAt(at) : null; if (x && v !== 7 && v !== 13 && (v < 0x13 || v > 0x15)) { if (x[2] && !code) cur += x[2]; continue; }
+      if (v === 0x13) { code++; continue; } if (v === 0x14 || v === 0x15) { if (code) code--; continue; } if (code) continue;                    // mã trường: chỉ lấy kết quả
+      const f = v === 7 || v === 13 ? flag.get(at + z) || 0 : 0;
+      if (v === 7) { if (f & 2) { tb.push({ c: line, b: edges.get(at + z) }); line = []; } else line.push(cur.replace(/\s+/g, ' ').trim()); cur = ''; }
+      else if (v === 13 || v === 12 || v === 14) { if (f & 1 || line.length) cur += ' '; else { if (tb.length) flush(); out.push(cur); cur = ''; } } else if (v === 11) cur += ' '; else if (v === 9) cur += '\t'; else if (v === 30) cur += '-'; else if (v === 31) cur += '\u00AD'; else if (v < 32) continue; else cur += p.n8 ? (cp1252 ? cp1252[v] : String.fromCharCode(v)) : String.fromCharCode(v);
+    }
+    if (tb.length) flush(); if (cur) out.push(cur); if (line.length) out.push(line.join('\t')); return out.join('\n');
+  }
+  return { kind, read, wordText, _html: htmlTables, _md5: md5 };
+})();
+if (typeof module !== 'undefined') module.exports = Xls;
 </script>
 <script>
 // Kinh tuyến trục của lưới chiếu VN-2000 múi 3° theo từng tỉnh, thành phố.
@@ -6683,7 +6935,7 @@ let tilesOK = false, sheetKind = null, moving = false, lastQ = '', fromSearch = 
 const cv = $('cv'), ctx = cv.getContext('2d');
 const acts = {}, changes = {};
 const SHARED = /[?&]nhan=/.test(location.search);      // trang được mở để nhận tệp ứng dụng khác chia sẻ sang
-const hooks = { draw: [], tap: [], gps: [], selName: [], selBtns: [], selInfo: [], measureBtns: [], file: [], zone: [], close: [], docZone: [], moved: [], backup: [], bkPut: [], bkGet: [], stand: [], area: [], traced: [], grow: [] };      // bkPut(z, nói), bkGet(gói, tệp): mô-đun khác góp phần của mình vào bản sao lưu chung (xem survey.js); stand(e, r): thêm dòng chữ, nút vào băng “đang đứng trên thửa” (xem stand.js); area(e, vx, vy), traced(e, vx, vy): thay vùng e vừa tìm được tại chỗ chạm bằng thửa đúng hơn, null là giữ e; docZone(d, z0, z1): một tệp đổi hệ riêng; moved(các tệp, z0, z1, đổi lưới chung): X, Y của các tệp giữ nguyên còn hệ đổi từ z0 sang z1. Đều trả về câu báo
+const hooks = { draw: [], tap: [], gps: [], selName: [], selBtns: [], selInfo: [], measureBtns: [], file: [], zone: [], close: [], docZone: [], moved: [], backup: [], bkPut: [], bkGet: [], stand: [], area: [], traced: [], grow: [], set: [] };      // bkPut(z, nói), bkGet(gói, tệp): mô-đun khác góp phần của mình vào bản sao lưu chung (xem survey.js); stand(e, r): thêm dòng chữ, nút vào băng “đang đứng trên thửa” (xem stand.js); area(e, vx, vy), traced(e, vx, vy): thay vùng e vừa tìm được tại chỗ chạm bằng thửa đúng hơn, null là giữ e; docZone(d, z0, z1): một tệp đổi hệ riêng; moved(các tệp, z0, z1, đổi lưới chung): X, Y của các tệp giữ nguyên còn hệ đổi từ z0 sang z1. Đều trả về câu báo
 const zone = () => ({ lon0: S.lon0, k0: S.zone === 6 ? 0.9996 : 0.9999, wgs: S.datum === 'wgs' });
 const gridName = () => S.datum === 'wgs' ? 'UTM WGS-84' : 'VN-2000';
 const unit = () => (D && !D.geo && D.unit) || 'm';
@@ -6694,11 +6946,15 @@ function decodeText(u8) {
 }
 // Các trang Excel hoặc phần chữ của tệp Word -> danh sách điểm. Nhiều trang cùng có tọa độ (mỗi thửa một trang) thì đọc hết, trang chép lại đúng các điểm đã có thì bỏ.
 // pages: [{ name, text, raw: số ô công thức chưa lưu kết quả }]
+// Tọa độ đọc được từ một danh sách có ra chỗ nào ở Việt Nam không: vĩ độ, kinh độ phải ghi từ hai số lẻ (số tờ, số thửa đứng cạnh nhau như “9, 105” không phải là vĩ độ, kinh độ)
+const inVN = r => r.crs === 'wgs84' ? r.info.res < 2000 : !r.ents.some(e => !(e.p[0] > 1e5 && e.p[1] > 8e5));
 function listIn(pages) {
   const raw = pages.reduce((n, g) => n + (g.raw || 0), 0);
-  const got = []; for (const g of pages) try { const r = Gis.points(g.text); if (!r.ents.some(e => e.p[0] < 100 || (e.p[0] > 120 && !(e.p[0] > 1e5 && e.p[1] > 8e5)))) got.push({ r, name: g.name || '' }); } catch (e) { /* trang không có tọa độ */ }
+  // Tên điểm gõ bằng phông .VnTime, VNI mà tệp không ghi tên phông: xét từng dòng, đổi về Unicode
+  const uni = t => { if (!/[\u00A1-\u00FF]/.test(t)) return t; const l = t.split('\n').map(x => ({ txt: x })); Enc.apply(l, S.enc, true); return l.map(e => e.txt).join('\n').replace(/\u00AD/g, ''); };
+  const got = []; for (const g of pages) try { const r = Gis.points(uni(g.text)); if (inVN(r)) got.push({ r, name: g.name || '' }); } catch (e) { /* trang không có tọa độ */ }
   if (!got.length && raw) throw new Error('Tệp Excel này có ' + raw + ' ô công thức chưa lưu kết quả nên không đọc được tọa độ. Mở tệp bằng Excel hoặc Google Trang tính, bấm Lưu (hoặc tải về dạng .xlsx), rồi mở lại.');
-  if (!got.length) throw new Error('Không tìm thấy bảng tọa độ trong tệp này. Bảng cần có cột tên điểm, X (Bắc) và Y (Đông) hệ VN-2000, hoặc vĩ độ và kinh độ.');
+  if (!got.length) throw new Error('Không tìm thấy bảng tọa độ trong tệp này. Bảng cần có cột tên điểm, X (Bắc) và Y (Đông) hệ VN-2000, hoặc vĩ độ và kinh độ. Danh sách chủ sử dụng đất thì nhập ở mục Kiểm kê.');
   const best = got.reduce((a, b) => b.r.ents.length > a.r.ents.length ? b : a); if (raw) best.r.info.warn.push('Tệp Excel này có ' + raw + ' ô công thức chưa lưu kết quả, ứng dụng coi là ô trống nên có thể thiếu điểm. Mở tệp bằng Excel hoặc Google Trang tính, bấm Lưu rồi mở lại; nếu không, kiểm tra kỹ số điểm trước khi dùng.');
   const key = e => e.p[0].toFixed(3) + ',' + e.p[1].toFixed(3), seen = new Set(best.r.ents.map(key)), use = [];
   for (const g of got) if (g === best || (g.r.crs === best.r.crs && g.r.ents.length > 1 && g.r.ents.filter(e => seen.has(key(e))).length <= 0.5 * g.r.ents.length)) { use.push(g); for (const e of g.r.ents) seen.add(key(e)); }
@@ -6710,11 +6966,12 @@ function listIn(pages) {
 // Những tệp hay bị chọn nhầm: nói rõ là tệp gì và làm thế nào; chuỗi rỗng là cứ đọc tiếp
 function notDrawing(head, ext) {
   if (/^(dbf|shx|prj|cpg|sbn|sbx|qix|qpj)$/.test(ext)) return 'Tệp .' + ext + ' chỉ là một phần đi kèm của Shapefile, không có hình. Hãy chọn cùng lúc các tệp .shp, .dbf, .prj cùng tên, hoặc mở gói .zip có đủ các tệp đó.';
-  if (/^(\xef\xbb\xbf)?\s*<(!doctype html|html|head|body)/i.test(head)) return 'Tệp này là một trang web, không phải bản vẽ, có thể do tải về chưa đúng. Hãy tải lại tệp gốc.';
+  if (/^(\xef\xbb\xbf)?\s*<(!doctype html|html|head|body)/i.test(head) && !/^(xls|doc)$/.test(ext)) return 'Tệp này là một trang web, không phải bản vẽ, có thể do tải về chưa đúng. Hãy tải lại tệp gốc.';
   if (/^SQLite format 3|^PMTiles/.test(head)) return 'Tệp GeoPackage, MBTiles, PMTiles chưa đọc được. Mở bằng phần mềm GIS rồi xuất ra Shapefile, GeoJSON hoặc DXF.';
   if (/^%PDF/.test(head)) return 'Đây là tệp PDF, ứng dụng chưa đọc được bản vẽ trong PDF. Nếu tệp có bảng tọa độ, chép bảng đó rồi dán ở mục Khảo sát, nút Nhập danh sách tọa độ.';
   if (/^Rar!|^7z\xbc\xaf/.test(head)) return 'Tệp .rar, .7z chưa đọc được. Hãy giải nén rồi chọn bản vẽ bên trong, hoặc nén lại thành .zip.';
-  if (/^(xls|doc|ppt|pps|mdb)$/.test(ext)) return 'Đây là tệp Office đời cũ (.' + ext + '). Mở bằng Excel, Word hoặc Google Drive rồi lưu thành .xlsx, .docx, sau đó mở lại.';
+  if (/^(ppt|pps|pptx|mdb|accdb)$/.test(ext)) return 'Tệp .' + ext + ' không chứa bản vẽ hay bảng tọa độ mà ứng dụng đọc được. Bảng tọa độ thì chép sang Excel rồi mở tệp Excel ấy.';
+  if (/^\{\\rtf/.test(head)) return 'Tệp này ở dạng RTF. Mở bằng Word rồi lưu thành .docx, sau đó mở lại.';
   if (/^\xff\xd8\xff|^\x89PNG|^GIF8|^RIFF[\s\S]{4}WEBP|^[\s\S]{4}ftyp(heic|heix|mif1)|^II\*\0|^MM\0\*/.test(head)) return 'Đây là tệp ảnh, không phải bản vẽ. Ảnh chụp hiện trạng thì thêm ở mục Khảo sát, nút Thêm ảnh có sẵn.';
   return '';
 }
@@ -6725,8 +6982,11 @@ function parseFile(name, buf, opt) {
   const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf), ext = (/\.([a-z0-9]+)$/i.exec(name) || [0, ''])[1].toLowerCase();
   const head = String.fromCharCode.apply(null, u8.subarray(0, 24));
   const no = notDrawing(head, ext); if (no) throw new Error(no);
-  let r;
-  if (u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0) {
+  // Danh sách chủ sử dụng đất mở nhầm như bản vẽ: báo bằng e.owners để load() mở thẳng màn Nhập danh sách chủ
+  const list = make => { let r = null, err = null; try { r = make(); } catch (e) { err = e; } if (r && inVN(r)) return r; const own = typeof Kiemke !== 'undefined' ? Kiemke.ownersIn(u8) : null; if (own) throw Object.assign(new Error('Đây là danh sách chủ sử dụng đất, không phải bản vẽ. Nhập ở mục Kiểm kê.'), { owners: own }); if (err) throw err; return r; };
+  let r; const ole = u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0, old = ole || /^(xls|doc|xlt)$/.test(ext) ? Xls.kind(u8) : '';      // Excel, Word đời cũ dùng chung kiểu kho với DGN V8
+  if (old) { r = list(() => listIn(old === 'doc' ? [{ text: Xls.wordText(u8) }] : Xls.read(u8).map(s => ({ name: s.name, text: Xlsx.lines(s), raw: 0 })))); r.kind = 'Danh sách điểm'; }
+  else if (ole) {
     r = Dgn8.parse(u8, { model: opt ? opt.model : undefined }); r.kind = 'DGN V8';
     dgnUnit(r);
   } else if (/^AC10/.test(head)) {
@@ -6735,7 +6995,7 @@ function parseFile(name, buf, opt) {
     r = Dxf.parseBinary(u8); r.kind = 'DXF';
   } else if (u8[0] === 0x50 && u8[1] === 0x4B && (u8[2] === 3 || u8[2] === 5)) {
     const tab = Xlsx.isBook(u8) ? Xlsx.read(u8).map(s => ({ name: s.name, text: Xlsx.lines(s), raw: s.raw })) : Xlsx.isWord(u8) ? [{ text: Xlsx.wordText(u8) }] : null;         // Excel, Word: lấy bảng tọa độ
-    if (tab) { r = listIn(tab); r.kind = 'Danh sách điểm'; }
+    if (tab) { r = list(() => listIn(tab)); r.kind = 'Danh sách điểm'; }
     else { r = Gis.fromZip(u8, name, { enc: S.enc }); r.kind = ext === 'kmz' ? 'KMZ' : r.info && r.info.files ? 'Shapefile' : 'Gói .zip'; }
   } else if (ext === 'shp' || (u8[0] === 0 && u8[1] === 0 && u8[2] === 0x27 && u8[3] === 0x0A)) {
     r = Gis.shp({ shp: u8, name: name.replace(/\.shp$/i, '') }, { enc: S.enc }); r.kind = 'Shapefile'; r.shpOnly = true;
@@ -6747,13 +7007,13 @@ function parseFile(name, buf, opt) {
     if (ext === 'gpx' || /<gpx[\s>]/i.test(xml)) { r = Gis.gpx(any()); r.kind = 'GPX'; }
     else if (ext === 'kml' || /<kml[\s>]/i.test(xml)) { r = Gis.kml(any()); r.kind = 'KML'; }
     else if (ext === 'geojson' || ext === 'json' || t[0] === '{') { r = Gis.geojson(any()); r.kind = 'GeoJSON'; }
-    else if (ext === 'csv' || ext === 'txt') { r = Gis.points(any()); r.kind = 'Danh sách điểm'; }
+    else if (/^(csv|txt|xls|doc)$/.test(ext)) { r = list(() => Gis.points(any())); r.kind = 'Danh sách điểm'; }
     else {
       r = Dxf.parse(text === null ? Enc.latin1(u8) : text); r.kind = 'DXF';
       if (text === null) { for (const e of r.ents) if (e.k === 1) e.b8 = true; for (const l of r.layers) l.b8 = true; }
       if (!r.ents.length && !/(^|\n)\s*0\s*\n\s*(SECTION|EOF)\s*(\n|$)/.test((text === null ? Enc.latin1(u8.subarray(0, 20000)) : text.slice(0, 20000)).replace(/\r\n?/g, '\n'))) {
         const s = any(); let pts = null; if (!/[\x00-\x08\x0e-\x1f]/.test(s.slice(0, 5000)) && !/^<[?!a-z]/i.test(t)) try { pts = Gis.points(s); } catch (e) {}      // tệp nhị phân, XML khác: không đoán là danh sách
-        if (!pts) throw new Error('Không đọc được tệp này. Ứng dụng mở được DGN (V7, V8), DWG, DXF, Shapefile (.shp hoặc gói .zip), KML, KMZ, GeoJSON, GPX và danh sách tọa độ .csv, .txt, .xlsx, .docx.');
+        if (!pts) throw new Error('Không đọc được tệp này. Ứng dụng mở được DGN (V7, V8), DWG, DXF, Shapefile (.shp hoặc gói .zip), KML, KMZ, GeoJSON, GPX và danh sách tọa độ .csv, .txt, Excel, Word.');
         r = pts; r.kind = 'Danh sách điểm';
       }
     }
@@ -7655,7 +7915,7 @@ const mark = k => {
   for (const b of $('tabs').children) if (b.id === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
 };
 // Bảng nào thuộc mục nào của thanh dưới; các bảng còn lại thuộc mục Bản đồ
-const TABS = [['btnFiles', /^file/], ['btnKiemke', /^(kk|kiemke)/], ['btnSurvey', /^(survey|sv|coords)/], ['btnSettings', /^(settings|mer|help)$/]];
+const TABS = [['btnFiles', /^file/], ['btnKiemke', /^(kk|kiemke)/], ['btnSurvey', /^(survey|sv|coords)/], ['btnSettings', /^(settings|mer|help|may)$/]];
 function openSheet(kind, title, html) {
   keepTyped(); const old = sheetKind;
   if (old && old !== kind) { if (old === 'sel') { sel = null; flash = null; } for (const f of hooks.close) f(old); }
@@ -7933,7 +8193,7 @@ function lacks(i) {
 }
 const CUT = 'Tệp bị cắt cụt ở cuối, có thể do tải về chưa xong, nên thiếu đối tượng. Hãy lấy lại tệp gốc.', ROWS = r => 'Bảng thuộc tính có ' + r[0].toLocaleString('vi-VN') + ' dòng còn tệp hình có ' + r[1].toLocaleString('vi-VN') + ' đối tượng, nên số thửa, loại đất có thể ghép lệch. Hãy kiểm tra lại vài thửa.';
 const badMsg = n => 'Có ' + n.toLocaleString('vi-VN') + ' đối tượng bị hỏng, không đọc được nên bản vẽ có thể thiếu. Nên lấy lại tệp gốc.';
-const READS = () => 'Đọc được: DGN V7 và V8, DWG, DXF, Shapefile (chọn cùng lúc .shp, .dbf, .prj hoặc một gói .zip), KML, KMZ, GeoJSON, GPX và danh sách tọa độ .csv, .txt, .xlsx, .docx.';
+const READS = () => 'Đọc được: DGN V7 và V8, DWG, DXF, Shapefile (chọn cùng lúc .shp, .dbf, .prj hoặc một gói .zip), KML, KMZ, GeoJSON, GPX và danh sách tọa độ .csv, .txt, Excel, Word.';
 // Thông tin về một tệp đang mở
 function aboutFile(d, unitTold) {
   const r = d.r, i = r.info, out = [], many = docs.length > 1, no = lacks(i);
@@ -7971,6 +8231,7 @@ function showSettings() {
   if (tilesOK) h += '<div class="field"><label for="sBase">Nền bản đồ</label><select id="sBase">' + BASES.map(b => opt(b[0], b[2], S.base === b[0])).join('') + '</select></div>';
   h += '<div class="field"><label for="sTheme">Giao diện</label><select id="sTheme">' + opt('', 'Theo máy', !S.theme) + opt('light', 'Sáng', S.theme === 'light') + opt('dark', 'Tối', S.theme === 'dark') + '</select></div></div>';
   if (!tilesOK) h += '<p class="warn">Nền ảnh vệ tinh không tải được ở nơi đang mở ứng dụng này (không có mạng, hoặc trang bị chặn tải ảnh từ ngoài).</p>';
+  h += hooks.set.map(f => f()).join('');
   h += '<h3 class="sec">Tệp đang mở</h3>' + (real().length ? '' : '<p class="note">' + (D.sample ? 'Đang xem bản vẽ mẫu.' : 'Chưa mở bản vẽ nào.') + '</p>');
   docs.filter(d => d.r.info.models && d.r.info.models.length > 1).forEach((d, k) => {
     const id = 'sModel' + (k || ''), i = d.r.info;
@@ -8258,7 +8519,7 @@ async function openMany(ks) {
 }
 
 const extOf = n => (/\.([a-z0-9]+)$/i.exec(n) || [0, ''])[1].toLowerCase();
-const EXT = ['dgn', 'dxf', 'dwg', 'kml', 'kmz', 'zip', 'geojson', 'json', 'gpx', 'shp', 'csv', 'txt', 'xlsx', 'docx'], SHP = ['shp', 'dbf', 'prj', 'cpg'];
+const EXT = ['dgn', 'dxf', 'dwg', 'kml', 'kmz', 'zip', 'geojson', 'json', 'gpx', 'shp', 'csv', 'txt', 'xlsx', 'docx', 'xls', 'doc'], SHP = ['shp', 'dbf', 'prj', 'cpg'];
 const MAX_OPEN = 150 * 1048576, MAX_DOCS = 12;
 const tick = () => new Promise(r => setTimeout(r, 30));                    // nhường một nhịp để màn hình kịp hiện dòng “Đang đọc tệp”
 const names = l => l.map(d => '“' + nm(d) + '”').join(', ');
@@ -8288,8 +8549,8 @@ function unpack(name, bytes) {
   const one = [{ name, bytes }], u8 = new Uint8Array(bytes);
   if (u8[0] !== 0x50 || u8[1] !== 0x4B) return one;
   const dir = Enc.latin1(u8.subarray(-65536)), nShp = (dir.match(/\.shp/gi) || []).length;
-  if (!nShp && !/\.(kml|geojson|json)/i.test(dir) && !/(xl\/workbook|word\/document)\.xml/.test(dir) && /\.(dgn|dxf|dwg|gpx|csv|txt|xlsx|docx)/i.test(dir)) {
-    const cad = Zip.read(u8, n => /\.(dgn|dxf|dwg|gpx|csv|txt|xlsx|docx)$/i.test(n) && !/(^|\/)(__MACOSX\/|\.)/.test(n)), draw = cad.filter(f => /\.(dgn|dxf|dwg|gpx)$/i.test(f.name)), use = draw.length ? draw : cad;
+  if (!nShp && !/\.(kml|geojson|json)/i.test(dir) && !/(xl\/workbook|word\/document)\.xml/.test(dir) && /\.(dgn|dxf|dwg|gpx|csv|txt|xlsx?|docx?)/i.test(dir)) {
+    const cad = Zip.read(u8, n => /\.(dgn|dxf|dwg|gpx|csv|txt|xlsx?|docx?)$/i.test(n) && !/(^|\/)(__MACOSX\/|\.)/.test(n)), draw = cad.filter(f => /\.(dgn|dxf|dwg|gpx)$/i.test(f.name)), use = draw.length ? draw : cad;
     if (use.length) return use.map(f => { const n = f.name.replace(/^.*[\/\\]/, ''), b = f.data.slice().buffer; return { name: n, bytes: b, key: keyOf(n, b), inZip: true }; });
   }
   if (nShp < 2) return one;
@@ -8362,7 +8623,7 @@ function parseFull(name, bytes, model) {
   const q = k < 0 ? r : parseFile(name, bytes, { model: k }); return q.ents.length ? q : r;
 }
 async function load(items, o) {
-  const seq = o.seq || ++loadSeq, got = [], no = [], now = Date.now(); if (seq !== loadSeq) return false; $('toast').hidden = true;      // đã có lần mở khác thay thế: thôi, đừng bật lại màn chờ
+  const seq = o.seq || ++loadSeq, got = [], no = [], owners = [], now = Date.now(); if (seq !== loadSeq) return false; $('toast').hidden = true;      // đã có lần mở khác thay thế: thôi, đừng bật lại màn chờ
   for (let i = 0; i < items.length; i++) {
     const it = items[i], mb = it.bytes.byteLength / 1048576, size = mb > 25 ? ' ' + Math.round(mb) + ' MB' : '';
     busy(true, items.length > 1 ? 'Đang đọc tệp ' + (i + 1) + '/' + items.length + (size ? ' (' + size.trim() + ')' : '') + '…' : size ? 'Đang đọc tệp' + size + ', chờ một lát…' : o.text);
@@ -8375,7 +8636,7 @@ async function load(items, o) {
         if (it.visible === false) d.visible = false; if (it.own && it.pz && !isLL(d) && d.geo) { d.pz = it.pz; d.by = true; } if (it.own && d.pz) d.own = true;
         { const f = kept.find(x => x.k === d.key); if (f) { d.nick = f.nick; d.op = f.op; } }          // tên hiển thị và độ mờ đã đặt cho tệp này
         d.t = it.t || now - got.length; d.z0 = it.z; got.push(d);
-      } catch (e) { if (!u.inZip) throw e; console.error(e); bad.push('“' + u.name + '”: ' + say(e)); }
+      } catch (e) { if (e && e.owners) { owners.push(e.owners); continue; } if (!u.inZip) throw e; console.error(e); bad.push('“' + u.name + '”: ' + say(e)); }
       if (bad.length) no.push((bad.length === us.length ? 'Gói .zip không chứa tệp đọc được. ' : 'Trong gói .zip có ' + bad.length + ' tệp không mở được. ') + bad.slice(0, 3).join(' ') + (bad.length > 3 ? ' …' : ''));
     } catch (e) { console.error(e); no.push(items.length > 1 ? 'Không mở được “' + it.name + '”: ' + say(e) : say(e)); }
   }
@@ -8392,6 +8653,9 @@ async function load(items, o) {
     }
     set.push(d); fresh.push(d);
   }
+  // Chọn nhầm hoặc chọn kèm danh sách chủ sử dụng đất: mở xong bản vẽ thì sang màn Nhập danh sách chủ, người dùng xem các cột rồi bấm Nhập
+  const ask = () => { if (!owners.length) return; Kiemke.take(owners[0]); toast('Đây là danh sách chủ sử dụng đất, không phải bản vẽ. Xem lại các cột rồi bấm Nhập.' + (owners.length > 1 ? ' Mỗi lần nhập một danh sách.' : '') + (no.length ? ' ' + no.join(' ') : ''), 6500); };
+  if (!fresh.length && owners.length) { busy(false); ask(); return false; }
   if (!fresh.length && real().length) no.push('Bản vẽ đang mở vẫn giữ nguyên.');
   if (!fresh.length) { if (o.note && o.store) no.unshift(o.note); busy(false); toast(no.join(' '), Math.max(9000, 3000 + no.join(' ').length * 45)); return false; }
   const msgs = o.note ? [o.note] : [], keep = o.keepView && D && D.name === fresh[0].name;
@@ -8421,7 +8685,7 @@ async function load(items, o) {
   hello(false); mem('mocranh.quen', '1');
   msgs.unshift(...no);                     // thiếu dữ liệu, không mở được: nói trước, kẻo chìm trong câu dài
   if (msgs.length) toast(msgs.join(' '), 4000 + msgs.join(' ').length * 45);
-  busy(false); checkMer(true); return true;
+  busy(false); checkMer(!owners.length); ask(); return true;
 }
 // Câu báo một bản vẽ được tính chuyển từ hệ a sang hệ đang chọn
 function convMsg(a) {
@@ -8605,7 +8869,7 @@ function gpsLost(k) {
 }
 function onOri(ev) {
   let h = null;
-  if (typeof ev.webkitCompassHeading === 'number' && isFinite(ev.webkitCompassHeading)) h = ev.webkitCompassHeading;
+  if (typeof ev.webkitCompassHeading === 'number' && isFinite(ev.webkitCompassHeading)) { if (ev.webkitCompassAccuracy < 0) return; h = ev.webkitCompassHeading; }          // độ lệch âm: la bàn chưa chuẩn, số hướng kèm theo không dùng được
   else if (ev.absolute && typeof ev.alpha === 'number') h = 360 - ev.alpha;
   if (h === null) return;
   const so = (screen.orientation && screen.orientation.angle) || 0;
@@ -9216,6 +9480,7 @@ const PG = { w: 210, h: 297, l: 30, r: 15, t: 20, b: 20 };
 const CW = PG.w - PG.l - PG.r, CX = PG.l + CW / 2;    // bề rộng và trục giữa phần nội dung
 const FONT = '"Times New Roman", Tinos, "Liberation Serif", "Noto Serif", serif';
 const DENS = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000, 500000, 1000000];
+const FINE = [150, 300, 400, 600, 800, 1500, 3000, 4000];          // tỷ lệ xen giữa, chỉ dùng cho hình chèn vào văn bản
 const BLANK = '......';
 function newPage() {
   const c = document.createElement('canvas'); c.width = PG.w * PX; c.height = PG.h * PX;
@@ -9260,20 +9525,21 @@ function spots(PP, own, width, room, taken) {
   }
   return out;
 }
-// Vẽ khung sơ đồ: ranh thửa và các vòng trong được trừ, số hiệu đỉnh, kích thước cạnh, các đường lân cận, mũi tên chỉ Bắc, thước tỷ lệ
-function drawMap(g, ring, holes, box, withCtx, mp, north) {
+// Vẽ khung sơ đồ: ranh thửa và các vòng trong được trừ, số hiệu đỉnh, kích thước cạnh, các đường lân cận, mũi tên chỉ Bắc, thước tỷ lệ. bare: không tô nền, không đánh số đỉnh
+function drawMap(g, ring, holes, box, withCtx, mp, north, bare) {
   const n = ring.length / 2, D = A.D;
   let e0 = Infinity, n0 = Infinity, e1 = -Infinity, n1 = -Infinity;
   for (let i = 0; i < n; i++) { const x = ring[2 * i], y = ring[2 * i + 1]; if (x < e0) e0 = x; if (x > e1) e1 = x; if (y < n0) n0 = y; if (y > n1) n1 = y; }
-  const pad = 15, den = DENS.find(d => (e1 - e0) * 1000 / d <= box.w - 2 * pad && (n1 - n0) * 1000 / d <= box.h - 2 * pad) || DENS[DENS.length - 1];
-  const k = 1000 / den, cE = (e0 + e1) / 2, cN = (n0 + n1) / 2, ox = box.x + box.w / 2, oy = box.y + box.h / 2;
+  // chừa lề [trái, trên, phải, dưới]: hình chèn vào văn bản để mũi tên chỉ Bắc và thước tỷ lệ chung một cột bên phải, thửa được vẽ to nhất
+  const M = bare ? [5, 5, 27, 5] : [15, 15, 15, 15], aw = box.w - M[0] - M[2], ah = box.h - M[1] - M[3], den = (bare ? DENS.concat(FINE).sort((a, b) => a - b) : DENS).find(d => (e1 - e0) * 1000 / d <= aw && (n1 - n0) * 1000 / d <= ah) || DENS[DENS.length - 1];
+  const k = 1000 / den, cE = (e0 + e1) / 2, cN = (n0 + n1) / 2, ox = box.x + M[0] + aw / 2, oy = box.y + M[1] + ah / 2;
   const X = E => ox + (E - cE) * k, Y = N => oy - (N - cN) * k;
   // chỗ dành cho mũi tên chỉ Bắc và thước tỷ lệ: chữ nào chạm vào hoặc bị khung cắt thì không ghi, khỏi còn nửa chữ
-  const ax = box.x + box.w - 9, ay = box.y + 6, target = 30 / k, p10 = Math.pow(10, Math.floor(Math.log10(target))), m = target / p10, Lm = (m >= 5 ? 5 : m >= 2 ? 2 : 1) * p10, Lp = Lm * k, sx0 = box.x + 5, sy0 = box.y + box.h - 5;
+  const ax = box.x + box.w - 9, ay = box.y + 6, target = (bare ? 17 : 30) / k, p10 = Math.pow(10, Math.floor(Math.log10(target))), m = target / p10, Lm = (m >= 5 ? 5 : m >= 2 ? 2 : 1) * p10, Lp = Lm * k, sx0 = bare ? box.x + box.w - 23 : box.x + 5, sy0 = box.y + box.h - 5;
   const keep = [[sx0 - 2.5, sy0 - 7.5, sx0 + Lp + 14.5, sy0 + 3]].concat(north ? [[ax - 5, ay - 4.5, ax + 5, ay + 15.5]] : []), room = (x0, y0, x1, y1) => x0 > box.x + 0.6 && y0 > box.y + 0.6 && x1 < box.x + box.w - 0.6 && y1 < box.y + box.h - 0.6 && !keep.some(q => q[0] < x1 && q[2] > x0 && q[1] < y1 && q[3] > y0);
   g.save(); g.beginPath(); g.rect(box.x, box.y, box.w, box.h); g.clip();
   if (withCtx) {
-    const hw = box.w / 2 / k, hh = box.h / 2 / k, cs = [[cE - hw, cN - hh], [cE + hw, cN - hh], [cE + hw, cN + hh], [cE - hw, cN + hh]].map(c => A.toView(c[0] / mp, c[1] / mp));
+    const hw = (box.w / 2 + 8) / k, hh = (box.h / 2 + 8) / k, cs = [[cE - hw, cN - hh], [cE + hw, cN - hh], [cE + hw, cN + hh], [cE - hw, cN + hh]].map(c => A.toView(c[0] / mp, c[1] / mp));
     const vb = [Math.min(...cs.map(c => c[0])), Math.min(...cs.map(c => c[1])), Math.max(...cs.map(c => c[0])), Math.max(...cs.map(c => c[1]))];
     const near = [...A.entsInBox(vb)].filter(e => D.layers[e.layer] && D.layers[e.layer].visible);
     if (near.length <= 20000) {
@@ -9300,7 +9566,7 @@ function drawMap(g, ring, holes, box, withCtx, mp, north) {
   const RS = [ring].concat(holes), PP = RS.map(r => { const P = []; for (let i = 0; i < r.length; i += 2) P.push(X(r[i]), Y(r[i + 1])); return P; });
   const own = (x, y) => pip(x, y, PP[0]) && !PP.some((P, k) => k && pip(x, y, P));                // điểm nằm trong phần đất của thửa
   g.beginPath(); for (const P of PP) { g.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) g.lineTo(P[i], P[i + 1]); g.closePath(); }
-  g.fillStyle = 'rgba(210,52,27,0.07)'; g.fill('evenodd'); g.strokeStyle = '#000'; g.lineWidth = 0.5; g.stroke();
+  if (!bare) { g.fillStyle = 'rgba(210,52,27,0.07)'; g.fill('evenodd'); } g.strokeStyle = '#000'; g.lineWidth = 0.5; g.stroke();
   // kích thước cạnh, ghi phía trong thửa
   font(g, 8); g.textAlign = 'center'; g.fillStyle = '#000'; const taken = [];
   PP.forEach((P, k) => {
@@ -9319,8 +9585,8 @@ function drawMap(g, ring, holes, box, withCtx, mp, north) {
   g.textBaseline = 'alphabetic';
   // đỉnh và số hiệu đỉnh, ghi phía ngoài thửa; chừa chỗ của mũi tên chỉ Bắc và thước tỷ lệ
   font(g, 9, 'bold');
-  const at = spots(PP, own, i => g.measureText(String(i + 1)).width, room, taken);
-  g.lineWidth = 0.3; for (const P of PP) for (let i = 0; i < P.length; i += 2) { g.beginPath(); g.arc(P[i], P[i + 1], 0.65, 0, 7); g.fillStyle = '#fff'; g.fill(); g.stroke(); }
+  const at = bare ? [] : spots(PP, own, i => g.measureText(String(i + 1)).width, room, taken);
+  g.lineWidth = 0.3; for (const P of bare ? [] : PP) for (let i = 0; i < P.length; i += 2) { g.beginPath(); g.arc(P[i], P[i + 1], 0.65, 0, 7); g.fillStyle = '#fff'; g.fill(); g.stroke(); }
   g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.strokeStyle = '#fff'; g.lineWidth = 0.6; g.lineJoin = 'round'; at.forEach((q, i) => { if (q) { g.strokeText(String(i + 1), q[0], q[1]); g.fillText(String(i + 1), q[0], q[1]); } }); g.restore(); g.textBaseline = 'alphabetic';
   g.restore();
   g.lineWidth = 0.35; g.strokeStyle = '#000'; g.strokeRect(box.x, box.y, box.w, box.h);
@@ -9333,10 +9599,19 @@ function drawMap(g, ring, holes, box, withCtx, mp, north) {
   font(g, 9, 'bold'); g.textAlign = 'center'; g.fillText('B', ax, ay - 0.9);
   }
   // thước tỷ lệ
-  g.fillStyle = '#fff'; g.fillRect(sx0 - 2.5, sy0 - 7.5, Lp + 17, 10.5);
+  g.fillStyle = '#fff'; g.fillRect(sx0 - 2.5, sy0 - 7.5, Math.min(Lp + 17, box.x + box.w - sx0 + 2.2), 10.5);
   g.fillStyle = '#000'; g.lineWidth = 0.3; g.strokeRect(sx0, sy0 - 1.4, Lp, 1.4); g.fillRect(sx0, sy0 - 1.4, Lp / 2, 1.4);
   font(g, 8); g.textAlign = 'left'; g.fillText('0', sx0 - 0.6, sy0 - 2.4); g.textAlign = 'center'; g.fillText(String(Lm >= 1 ? Lm : vn(Lm, 2)) + ' m', sx0 + Lp, sy0 - 2.4);
   return [den, at.filter(q => !q).length];
+}
+// Hình một thửa để chèn vào văn bản Word, nền trắng để còn vẽ tay lên. j: { ring, holes: tọa độ mét khi geo, không thì theo đơn vị bản vẽ; geo; ctx: vẽ cả đường lân cận }; w, h: mm.
+// Trả về { png, w, h, den: mẫu số tỷ lệ }. Dùng lại một khung vẽ vì iPhone giới hạn tổng bộ nhớ của các khung
+let slate = null;
+async function sketch(j, w, h) {
+  const mp = !j.geo && A.D.mp || 1, U = p => mp === 1 ? Array.from(p) : Array.from(p, v => v * mp), ring = U(j.ring), c = slate || (slate = document.createElement('canvas')); c.width = w * PX; c.height = h * PX;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(PX, PX); g.fillStyle = '#000'; g.strokeStyle = '#000'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+  const [den] = drawMap(g, ring, (j.holes || []).map(U).filter(q => pip(q[0], q[1], ring)), { x: 0.25, y: 0.25, w: w - 0.5, h: h - 0.5 }, !!j.ctx, mp, j.geo || A.D.geo, true), b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b) throw new Error('Không dựng được hình thửa.');
+  return { png: new Uint8Array(await b.arrayBuffer()), w, h, den };
 }
 // Một khối bảng kê tọa độ; rows: [số hiệu, X, Y, cạnh], hoặc một chuỗi là dòng tiêu đề của một vòng trong
 function drawTable(g, x, y, widths, rows, rh) {
@@ -9470,7 +9745,7 @@ A.acts['pdf-make'] = async () => {
     await A.save('so-do-thua' + (safe(f.so) ? '-' + safe(f.so) : '') + '-' + stamp() + '.pdf', pdf, 'application/pdf');
   } catch (e) { A.busy(false); A.toast(e && e.message ? e.message : 'Không tạo được tệp PDF.', 6000); console.error(e); }
 };
-return { exportItems, fromSurvey, fromEnt, partsOf, render, makePdf, spots };
+return { exportItems, fromSurvey, fromEnt, partsOf, render, makePdf, sketch, spots };
 })();
 </script>
 <script>
@@ -10084,7 +10359,7 @@ return { get items() { return items; }, get cur() { return cur; }, enOf, holesOf
 })();
 </script>
 <script>
-// Danh sách tọa độ: dán từ Excel, Word, Zalo (hoặc mở tệp .csv, .txt, .xlsx, .docx) rồi đặt thành các điểm, nối thành vùng khép kín, hay làm ranh thu hồi.
+// Danh sách tọa độ: dán từ Excel, Word, Zalo (hoặc mở tệp .csv, .txt, Excel, Word) rồi đặt thành các điểm, nối thành vùng khép kín, hay làm ranh thu hồi.
 const Coords = (() => {
 const A = App, $ = A.$, esc = A.esc, fx = A.fx, CL = typeof Clip !== 'undefined' ? Clip : require('./clip.js');
 const same = (a, b, tol) => Math.abs(a[0] - b[0]) < tol && Math.abs(a[1] - b[1]) < tol;
@@ -12945,7 +13220,7 @@ if (typeof module !== 'undefined') module.exports = Gpmb;
 // hxy, cxy (các vòng còn lại và điểm giữa của thửa ở bản vẽ cục bộ), phx (mã các ảnh đã xóa, để gộp với máy khác thì ảnh đã xóa không sống lại).
 const Kiemke = (() => {
 const NODE = typeof App === 'undefined';
-const CL = typeof Clip !== 'undefined' ? Clip : require('./clip.js'), ENC = typeof Enc !== 'undefined' ? Enc : require('./enc.js');
+const CL = typeof Clip !== 'undefined' ? Clip : require('./clip.js'), ENC = typeof Enc !== 'undefined' ? Enc : require('./enc.js'), XL = typeof Xlsx !== 'undefined' ? Xlsx : require('./xlsx.js'), OLD = typeof Xls !== 'undefined' ? Xls : require('./xls.js');
 const plain = s => String(s === null || s === undefined ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
 // Làm tròn như ROUND của Excel; trong ứng dụng dùng đúng hàm của App
 const round = NODE ? (v, d) => { const k = Math.pow(10, d); return Math.round((v + Math.sign(v) * (d < 3 ? [2e-7, 2e-7, 5e-8][d] : 1e-9)) * k) / k; } : App.round;
@@ -13214,15 +13489,40 @@ function table(text) {
   }
   if (c || row.length) { row.push(c.trim()); rows.push(row); } return rows;
 }
+// Bảng có cả ô Unicode (tiêu đề mới gõ) lẫn ô gõ bằng phông cũ mà tệp không ghi tên phông: xét từng ô, chỉ đổi ô nào giải ra đúng tiếng Việt hơn
+function mixed(rows) {
+  const l = []; rows.forEach(r => r.forEach((v, j) => { if (typeof v === 'string' && /[\u0080-\uFFFF]/.test(v)) l.push({ txt: v, r, j }); })); if (!l.some(e => /[\u00A1-\u00AE\u00B5-\u00B9\u00BB-\u00BE\u00D0-\u00FF]/.test(e.txt))) return rows;
+  const g = ENC.apply(l, 'auto', true); if (g !== 'tcvn3' && g !== 'vni') return rows; for (const e of l) e.r[e.j] = e.txt; return rows;
+}
 // Bảng gõ bằng phông .VnTime (TCVN3) hoặc VNI: đổi cả bảng về Unicode. Chỉ đổi khi không có chữ Việt Unicode nào và có đủ dấu hiệu
-function mend(rows) {
-  let all = ''; for (const r of rows.slice(0, 400)) for (const v of r) if (typeof v === 'string') all += v + ' '; if (/[\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]/.test(all)) return rows;
+function mend(rows) { return bare(turn(rows)); }
+// Dấu nối ẩn còn lại sau khi đổi mã (không phải chữ “ư” của .VnTime) và khoảng trắng không bề rộng: bỏ đi, nếu không tên, số thửa trông giống nhau mà so không khớp
+const bare = rows => rows.map(r => r.map(x => typeof x === 'string' && /[\u00AD\u200B\u2060\uFEFF]/.test(x) ? x.replace(/[\u00AD\u200B\u2060\uFEFF]/g, '') : x));
+function turn(rows) {
+  let all = ''; for (const r of rows.slice(0, 400)) for (const v of r) if (typeof v === 'string') all += v + ' '; if (/[\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]/.test(all)) return mixed(rows);
   const n = r => (all.match(r) || []).length, t = n(/[\u00A1-\u00AE\u00B5-\u00B9\u00BB-\u00BE]/g), v = n(/[ñöøûåäïëüæî]/gi), f = t >= 2 && t >= v / 10 ? s => ENC.tcvn3(s) : v >= 3 ? s => ENC.vni(s) : null;
   return f ? rows.map(r => r.map(x => typeof x === 'string' ? f(x).normalize('NFC') : x)) : rows;
 }
 function decode(u) {
   if (u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder('utf-16le').decode(u.subarray(2)); if (u[0] === 0xFE && u[1] === 0xFF) return new TextDecoder('utf-16be').decode(u.subarray(2));
   try { return new TextDecoder('utf-8', { fatal: true }).decode(u).replace(/^\uFEFF/, ''); } catch (e) { const s = ENC.latin1(u); return /[\u00A8-\u00AE\u00B5-\u00B9\u00BB-\u00BE]/.test(s) || /[ñöøûåäïëüæî]/.test(s) ? s : ENC.cp1258(u); }
+}
+
+// Tệp danh sách (Excel, Word đời mới và đời cũ, trang web đặt đuôi .xls, văn bản) -> các trang { name, rows }
+const wordRows = t => { const l = t.split('\n'); return l.filter(x => x.indexOf('\t') >= 0).length > 1 ? l.map(x => x.split('\t').map(c => c.trim())) : table(t); };          // bảng trong Word đã tách sẵn từng ô: không coi dấu ngoặc kép là dấu bao ô
+function pagesOf(u) {
+  const page = s => ({ name: s.name, rows: s.rows }); if (XL.isBook(u)) return XL.read(u).map(page); if (XL.isWord(u)) return [{ name: '', rows: wordRows(XL.wordText(u)) }];
+  const k = OLD.kind(u); if (k === 'doc') return [{ name: '', rows: wordRows(OLD.wordText(u)) }]; if (k) return OLD.read(u).map(page);
+  if (u[0] === 0x7B && u[1] === 0x5C && u[2] === 0x72) throw new Error('Tệp này ở dạng RTF. Mở bằng Word rồi lưu thành .docx, sau đó nhập lại.');
+  if ((u[0] === 0x50 && u[1] === 0x4B) || (u[0] === 0xD0 && u[1] === 0xCF) || (u.subarray(0, 4000).indexOf(0) >= 0 && !(u[0] >= 0xFE))) throw new Error('Tệp này không phải danh sách. Hãy chọn tệp Excel, Word, .csv hoặc .txt.');
+  return [{ name: '', rows: table(decode(u)) }];
+}
+
+// Tệp người dùng mở như bản vẽ có phải danh sách chủ sử dụng đất không: có dòng tiêu đề với cột số thửa kèm tên chủ (hoặc tờ và diện tích), không có cột tọa độ. Trả về các trang, null khi không phải
+function ownersIn(u) {
+  let l; try { l = pagesOf(u); } catch (e) { return null; }
+  const xy = v => typeof v === 'string' && /^(x|y|e|n|kinh do|vi do|lat|lon|lng|long|latitude|longitude|toa do.*)( m)?$/.test(plain(one(v)).replace(/[^a-z0-9]+/g, ' ').trim());
+  return l.some(p => { const r = mend(p.rows), g = guess(r), has = f => g.cols.indexOf(f) >= 0; if (g.head < 0 || !(has('no') || has('tt')) || !(has('own') || ((has('to') || has('tt')) && has('pr')))) return false; if ((r[g.head] || []).concat(g.two ? r[g.head + 1] : []).some(xy)) return false; return entries(r, g.from, g.cols, false, false).list.length > 0; }) ? l : null;
 }
 
 // ---------- Kiểm tra số liệu đọc từ bản sao lưu ----------
@@ -13325,9 +13625,10 @@ const HELP = [
   'Một thửa có nhiều hộ: trong phiếu bấm “Thêm hộ khác”, mỗi hộ có tên chủ, tài sản, ảnh, diện tích riêng. Diện tích các hộ được cộng lại để so với cả thửa; khi xuất Excel, diện tích cả thửa chỉ tính một lần.',
   'Nhập danh sách chủ sử dụng chỉ điền vào ô còn trống; số liệu đã ghi tại thực địa được giữ nguyên trừ khi bạn chọn “Ghi đè”.',
   'Cuối ngày xuất Excel, kèm ảnh đã đóng dấu tọa độ nếu cần, và bấm “Sao lưu (.zip)” để giữ thêm một bản ngoài máy.',
+  'Biên bản để ký: trong phiếu bấm “Biên bản Word”, hoặc ở màn xuất số liệu bấm “Biên bản Word từng hộ” để lập một lượt. Số liệu trong phiếu được điền sẵn, chỗ chưa có thì in dòng chấm; có thể kèm hình thửa và in bản trống mang theo ghi tay. Tên cơ quan, thành phần tham gia gõ một lần rồi dùng lại. So câu chữ với mẫu cơ quan đang dùng trước khi in.',
   'Nhiều người cùng làm: lập danh sách trên một máy, gửi bản sao lưu cho các máy khác khôi phục rồi chia nhau đi. Cuối ngày khôi phục các bản sao lưu vào một máy để gộp; cùng một phiếu thì bản sửa sau cùng được giữ.'
 ];
-const Core = { oneSpot, crowds, plots, faceOf, shares, keyOf, ST, GROUPS, UNITS, FIELDS, NOTE, HELP, calc, numOf, areaIn, qty, sheetOf, keyNo, sortNo, nameOf, heart, geomOf, overlap, find, counts, twins, headOf, guess, nosOf, entries, plan, fillIn, table, mend, decode, clean, cleanPhoto, merge, totals, book, shareText, photoPath, hit, when, round, inside };
+const Core = { fileSafe, oneSpot, crowds, plots, faceOf, shares, keyOf, ST, GROUPS, UNITS, FIELDS, NOTE, HELP, calc, numOf, areaIn, qty, sheetOf, keyNo, sortNo, nameOf, heart, geomOf, overlap, find, counts, twins, headOf, guess, nosOf, entries, plan, fillIn, table, mend, pagesOf, ownersIn, decode, clean, cleanPhoto, merge, totals, book, shareText, photoPath, hit, when, round, inside };
 if (NODE) return Core;
 // ====================== Giao diện ======================
 const A = App, $ = A.$, esc = A.esc, X = A.acts, int = n => n.toLocaleString('vi-VN');
@@ -13445,8 +13746,8 @@ const okEnt = e => !!e && e.k === 0 && !!e.closed && !e.gp && e.p.length >= 6;
 const inPlot = e => { const t = Gpmb.whole(e); return okEnt(t) ? t : e; };          // đang chọn hình nhà nằm trong thửa thì phiếu là phiếu của thửa ấy
 A.hooks.selBtns.push(e => { if (!okEnt(e)) return ''; const t = inPlot(e), m = lookup(t), r = m.rec, n = t !== e && m.q.no ? ' thửa ' + esc(m.q.no) : '', g = r && crowd().get(keyOf(r)); return btn('kk-open', 'Kiểm kê' + n + (g ? ': ' + g.length + ' hộ, xong ' + counts(g)[2] : r ? ': ' + ST[r.st].toLowerCase() : ''), 'kk-go'); });
 A.hooks.stand.push(e => {
-  if (!okEnt(e)) return null; const r = lookup(e).rec, g = r && crowd().get(keyOf(r)), nm = g ? g.map(hoName).join('; ') : '';
-  return { text: g ? g.length + ' hộ: ' + cutTo(nm, 70) + ' · xong ' + counts(g)[2] + '/' + g.length : r ? [r.own, ST[r.st].toLowerCase()].filter(Boolean).join(' · ') : recs.length ? 'chưa có phiếu kiểm kê' : '', btn: '<button type="button" class="btn sm" data-act="kk-open" data-from="stand">Kiểm kê</button>', color: r ? (A.pal.dark ? L : C)[g ? faceOf(g) : r.st] : '' };
+  if (!okEnt(e)) return null; const k = lookup(e), r = k.rec, g = r && crowd().get(keyOf(r)), nm = g ? g.map(hoName).join('; ') : '';
+  return { to: (r && r.to) || k.q.to, say: g ? g.length + ' hộ, xong ' + counts(g)[2] : r ? ST[r.st].toLowerCase() : recs.length ? 'chưa có phiếu' : '', text: g ? g.length + ' hộ: ' + cutTo(nm, 70) + ' · xong ' + counts(g)[2] + '/' + g.length : r ? [r.own, ST[r.st].toLowerCase()].filter(Boolean).join(' · ') : recs.length ? 'chưa có phiếu kiểm kê' : '', btn: '<button type="button" class="btn sm" data-act="kk-open" data-from="stand">Kiểm kê</button>', color: r ? (A.pal.dark ? L : C)[g ? faceOf(g) : r.st] : '' };
 });
 X['kk-open'] = el => {
   const e = el && el.dataset && el.dataset.from === 'stand' ? A.standing || (A.gps && A.gps.v && A.areaAt(A.gps.v[0], A.gps.v[1])) : A.sel; if (!okEnt(e)) { A.toast('Chưa xác định được thửa khép kín ở chỗ này. Chạm vào giữa thửa rồi bấm Kiểm kê.', 5000); return; }
@@ -13504,13 +13805,15 @@ function areaHtml(r) {
   const say = q._hint && q._hint.length ? q._hint : [], must = say.length ? say.must || [] : q.ck ? [q.ck] : [], more = say.length ? say.filter(s => !must.includes(s)) : q.nb ? [q.nb] : [], line = (l, c) => l.length ? '<p class="' + c + '">' + esc(l.map(up1).join('. ')) + '.</p>' : '';
   return h + line(must, 'warn') + line(more, 'note');
 }
-// Phần trong, ngoài ranh thu hồi: chỉ khi đang đặt ranh và thửa có hình
-function insideHtml(r) {
+// Phần trong, ngoài ranh thu hồi { rI, rO }: chỉ khi đang đặt ranh và thửa có hình, không thì null. q: phiếu hoặc số liệu của thửa đang nối
+function insideOf(q) {
   try {
-    const b = Gpmb.active(), g = geomOf(r._link || r); if (!b || !g || !g.rings.length || g.geo !== !!A.D.geo) return ''; const u = A.D.geo ? 1 : 1 / (A.D.mp || 1);
-    const R = Gpmb.order(g.rings.map(q => ({ hole: q.hole, p: g.geo ? enOf(q.p) : Array.from(q.p) }))), s = Gpmb.cut(R, b.h, u), k = g.geo ? 1 : mp2(), f = Gpmb.figures(s.T * k, s.none ? 0 : s.I * k, s.none ? s.T * k : s.O * k);
-    return '<div class="kv"><div><label>Trong ranh thu hồi</label><b>' + fx(f.rI, 1) + ' <small>m²</small></b></div><div><label>Ngoài ranh</label><b>' + fx(f.rO, 1) + ' <small>m²</small></b></div></div>';
-  } catch (e) { return ''; }
+    const b = Gpmb.active(), g = geomOf(q); if (!b || !g || !g.rings.length || g.geo !== !!A.D.geo) return null; const u = A.D.geo ? 1 : 1 / (A.D.mp || 1);
+    const R = Gpmb.order(g.rings.map(q => ({ hole: q.hole, p: g.geo ? enOf(q.p) : Array.from(q.p) }))), s = Gpmb.cut(R, b.h, u), k = g.geo ? 1 : mp2(); return Gpmb.figures(s.T * k, s.none ? 0 : s.I * k, s.none ? s.T * k : s.O * k);
+  } catch (e) { return null; }
+}
+function insideHtml(r) {
+  const f = insideOf(r._link || r); return f ? '<div class="kv"><div><label>Trong ranh thu hồi</label><b>' + fx(f.rI, 1) + ' <small>m²</small></b></div><div><label>Ngoài ranh</label><b>' + fx(f.rO, 1) + ' <small>m²</small></b></div></div>' : '';
 }
 const enOf = ll => { const p = []; for (let i = 0; i < ll.length; i += 2) { const q = A.fromLL(ll[i + 1], ll[i]); p.push(q[0], q[1]); } return p; };
 const stHtml = r => ST.map((t, i) => '<button type="button" data-act="kk-st" data-v="' + i + '" aria-pressed="' + (r.st === i) + '">' + badge(i) + '<span>' + t + '</span></button>').join('');
@@ -13545,7 +13848,7 @@ function showForm() {
     '<div class="kk-2">' + F('ld', 'Loại đất theo bản đồ', r.ld || (r._link ? r._link.ld : ''), ' list="kkLand" autocapitalize="characters"') + F('ln', 'Loại đất hiện trạng', r.ln, ' list="kkLand" autocapitalize="characters"') + '</div><datalist id="kkLand">' + Array.from(new Set(recs.reduce((a, q) => { if (q.ln) a.push(q.ln); if (q.ld) a.push(q.ld); return a; }, []))).slice(0, 20).concat(LANDS).filter((v, i, a) => a.indexOf(v) === i).map(v => '<option value="' + esc(v) + '">').join('') + '</datalist>' +
     '<div id="kkItems">' + itemsHtml() + '</div><div id="kkPhotos">' + photosHtml() + '</div>' +
     '<div class="field"><label for="kk_note">Ghi chú</label><textarea id="kk_note" class="kk-ta" rows="3" data-kk="note" data-id="' + r.id + '" maxlength="' + MAX.note + '">' + esc(r.note) + '</textarea></div>' +
-    '<p class="note" id="kkSaved" role="status"></p><div class="row">' + btn('kk-next', 'Đã xong, sang thửa gần nhất chưa làm', 'pri kk-wide') + (A.D.geo && (r.c || (r._link && r._link.c)) ? btn('kk-go', 'Dẫn tới') : '') + btn('kk-share', 'Chia sẻ') + btn('kk-hoadd', 'Thêm hộ khác', '', ' id="kkHoAdd"' + (isLive && !many ? '' : ' hidden')) + btn('kk-del', 'Xóa phiếu', 'danger', ' id="kkDel"' + (isLive ? '' : ' hidden')) + '</div>' +
+    '<p class="note" id="kkSaved" role="status"></p><div class="row">' + btn('kk-next', 'Đã xong, sang thửa gần nhất chưa làm', 'pri kk-wide') + (A.D.geo && (r.c || (r._link && r._link.c)) ? btn('kk-go', 'Dẫn tới') : '') + btn('kk-share', 'Chia sẻ') + btn('kk-bb', 'Biên bản Word') + btn('kk-hoadd', 'Thêm hộ khác', '', ' id="kkHoAdd"' + (isLive && !many ? '' : ' hidden')) + btn('kk-del', 'Xóa phiếu', 'danger', ' id="kkDel"' + (isLive ? '' : ' hidden')) + '</div>' +
     (r.fix ? '<p class="note">Vị trí GPS lúc ghi phiếu: sai số ±' + fx(r.fix.acc, 0) + ' m, ' + when(r.fix.t) + (r.c ? ', cách giữa thửa ' + far(metres(r.c[0], r.c[1], r.fix.lon, r.fix.lat)) : '') + '.</p>' : '');
   A.openSheet('kk-f', nameOf({ no: r.no, to: r.to || (r._link ? r._link.to : '') }), h); saidSave(); thumbs(); look(r); A.redraw();
 }
@@ -13786,7 +14089,7 @@ function showList(keepTop) {
     if (made) h += '<div class="kk-undo"><span>Vừa lập ' + int(made.length) + ' ' + unit() + '.</span>' + btn('kk-unmake', 'Bỏ danh sách vừa lập', 'sm') + '</div>';
     if (ov && ov.t >= BOOT) h += ovH('Vừa ghi đè ' + int(ov.l.length) + ' phiếu.');
     h += '<div class="kk-2 kk-find"><div class="field"><label for="kkQ">Tìm số thửa, tên chủ</label><input id="kkQ" type="search" autocomplete="off" placeholder="Ví dụ 263 hoặc 2/263" value="' + esc(q) + '"></div><div class="field"><label for="kkSort">Xếp theo</label><select id="kkSort">' + [['no', 'Số thửa'], ['near', 'Gần tôi nhất'], ['last', 'Mới sửa']].map(o => '<option value="' + o[0] + '"' + (set.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div></div>' +
-      '<div class="row">' + btn('kk-new', 'Lập thêm') + btn('kk-imp', 'Nhập danh sách chủ') + btn('kk-x', 'Xuất Excel, ảnh', 'pri') + '</div><label class="chk"><input type="checkbox" id="kkPaint"' + (set.paint ? ' checked' : '') + '> Tô màu trạng thái trên bản đồ</label><div id="kkRows">' + rowsHtml() + '</div>' + setup + tail;
+      '<div class="row">' + btn('kk-new', 'Lập thêm') + btn('kk-imp', 'Nhập danh sách chủ') + btn('kk-x', 'Xuất Excel, ảnh, biên bản', 'pri') + '</div><label class="chk"><input type="checkbox" id="kkPaint"' + (set.paint ? ' checked' : '') + '> Tô màu trạng thái trên bản đồ</label><div id="kkRows">' + rowsHtml() + '</div>' + setup + tail;
   }
   A.openSheet('kk', 'Kiểm kê thực địa', h); if (top) $('sheetBody').scrollTop = top; const el = $('kkQ'); if (el) el.addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { q = el.value.trim(); shown = PAGE; drawRows(); }, 120); });
 }
@@ -13878,7 +14181,7 @@ X['kk-unmake'] = el => { if (!made) return; const l = made.filter(r => live(r) &
 // ---------- Nhập danh sách chủ sử dụng ----------
 let imp = null; lst.accept = '';
 function showImp() {
-  imp = null; A.openSheet('kk-i', 'Nhập danh sách chủ', '<div class="row">' + btn('kk-list', '‹ Danh sách', 'sm') + '</div><p>Chọn tệp Excel (.xlsx), Word (.docx), .csv, .txt, hoặc dán bảng chép từ Excel, Zalo. Bảng cần có cột số thửa.</p><div class="row">' + btn('kk-i-file', 'Chọn tệp', 'pri') + '</div><div class="field"><label for="kkPaste">Dán bảng vào đây</label><textarea id="kkPaste" class="kk-ta" rows="5" placeholder="Tờ&#9;Thửa&#9;Chủ sử dụng"></textarea></div><div class="row">' + btn('kk-i-paste', 'Đọc bảng đã dán') + '</div>');
+  imp = null; A.openSheet('kk-i', 'Nhập danh sách chủ', '<div class="row">' + btn('kk-list', '‹ Danh sách', 'sm') + '</div><p>Chọn tệp Excel (.xlsx, .xls), Word (.docx, .doc), .csv, .txt, hoặc dán bảng chép từ Excel, Zalo. Bảng cần có cột số thửa.</p><div class="row">' + btn('kk-i-file', 'Chọn tệp', 'pri') + '</div><div class="field"><label for="kkPaste">Dán bảng vào đây</label><textarea id="kkPaste" class="kk-ta" rows="5" placeholder="Tờ&#9;Thửa&#9;Chủ sử dụng"></textarea></div><div class="row">' + btn('kk-i-paste', 'Đọc bảng đã dán') + '</div>');
 }
 X['kk-imp'] = showImp; X['kk-i-file'] = () => lst.click();
 X['kk-i-paste'] = () => { const t = $('kkPaste').value; if (!t.trim()) { A.toast('Chưa có gì trong ô. Chép bảng ở Excel rồi giữ ngón tay vào ô, chọn Dán.', 4500); return; } setPages([{ name: '', rows: table(t) }]); };
@@ -13886,8 +14189,7 @@ lst.onchange = async ev => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; A.busy(true, 'Đang đọc danh sách…'); let pages = null, err = '';
   try {
     if (f.size > 60 * 1048576) throw new Error('Tệp quá lớn, không giống một danh sách chủ sử dụng.'); const u = new Uint8Array(await f.arrayBuffer());
-    if (Xlsx.isBook(u)) pages = Xlsx.read(u).map(s => ({ name: s.name, rows: s.rows })); else if (Xlsx.isWord(u)) pages = [{ name: '', rows: table(Xlsx.wordText(u)) }];
-    else if (u[0] === 0xD0 && u[1] === 0xCF) throw new Error('Đây là tệp Office đời cũ (.xls, .doc). Mở trong Excel, chọn Lưu thành .xlsx rồi nhập lại.'); else if (u[0] === 0x50 && u[1] === 0x4B || u.subarray(0, 4000).indexOf(0) >= 0 && !(u[0] >= 0xFE)) throw new Error('Tệp này không phải danh sách. Hãy chọn tệp .xlsx, .docx, .csv hoặc .txt.'); else pages = [{ name: '', rows: table(decode(u)) }];
+    pages = pagesOf(u);
   } catch (e) { err = e && e.message && !(e instanceof TypeError || e instanceof RangeError) ? e.message : 'Không đọc được tệp này. Tệp có thể bị hỏng.'; }
   A.busy(false); if (err) A.toast(err, 7000); else setPages(pages);
 };
@@ -13939,12 +14241,13 @@ X['kk-i-go'] = () => {
 
 // ---------- Xuất ----------
 let scope = 'all';
+const scopeText = () => scope === 'done' ? 'các phiếu đã xong' : scope === 'flt' ? 'theo bộ lọc ' + fltText() : 'tất cả các phiếu';
 const scoped = () => scope === 'done' ? recs.filter(r => r.st === 2) : scope === 'flt' ? chosen() : recs;
 const isFlt = () => flt !== '' || !!q, fltText = () => [flt === 't' ? 'trùng thửa' : flt !== '' ? ST[+flt].toLowerCase() : '', q ? 'tìm “' + q + '”' : ''].filter(Boolean).join(', ');
 function showX() {
   if (scope === 'flt' && !isFlt()) scope = 'all'; const l = scoped(), np = l.reduce((s, r) => s + r.ph.length, 0), o = (v, t) => '<label class="chk"><input type="radio" name="kkScope" value="' + v + '"' + (scope === v ? ' checked' : '') + '> ' + t + '</label>';
   A.openSheet('kk-x', 'Xuất số liệu kiểm kê', '<div class="row">' + btn('kk-list', '‹ Danh sách', 'sm') + '</div>' + o('all', 'Tất cả ' + int(recs.length) + ' ' + unit()) + o('done', 'Chỉ ' + int(counts(recs)[2]) + ' ' + unit() + ' đã xong') + (isFlt() ? o('flt', 'Theo bộ lọc đang chọn: ' + esc(fltText()) + ' (' + int(chosen().length) + ' ' + unit() + ')') : '') +
-    '<div class="row">' + btn('kk-x-go', 'Xuất Excel', 'pri', l.length ? '' : ' disabled') + btn('kk-x-go', 'Excel kèm ' + int(np) + ' ảnh (.zip)', '', ' data-zip="1"' + (np ? '' : ' disabled')) + '</div><p class="note">Tệp Excel có bốn trang: Thửa đất, Tài sản, Ảnh, Tổng hợp tài sản. Ảnh trong gói được đóng dấu số tờ, số thửa, tên chủ, tọa độ và ngày giờ, xếp theo từng thửa.</p>' + (set.proj ? '' : '<p class="note">Chưa ghi tên dự án. Ghi ở mục Thông tin chung trong danh sách thì tên dự án có ở đầu các bảng.</p>') + '<p class="note">' + NOTE + '</p>');
+    '<div class="row">' + btn('kk-x-go', 'Xuất Excel', 'pri', l.length ? '' : ' disabled') + btn('kk-x-go', 'Excel kèm ' + int(np) + ' ảnh (.zip)', '', ' data-zip="1"' + (np ? '' : ' disabled')) + btn('kk-bb', 'Biên bản Word từng hộ', '', ' data-all="1"' + (l.length ? '' : ' disabled')) + '</div><p class="note">Tệp Excel có bốn trang: Thửa đất, Tài sản, Ảnh, Tổng hợp tài sản. Ảnh trong gói được đóng dấu số tờ, số thửa, tên chủ, tọa độ và ngày giờ, xếp theo từng thửa. Biên bản Word điền sẵn số liệu của từng hộ, chỗ chưa có thì để ghi tay.</p>' + (set.proj ? '' : '<p class="note">Chưa ghi tên dự án. Ghi ở mục Thông tin chung trong danh sách thì tên dự án có ở đầu các bảng.</p>') + '<p class="note">' + NOTE + '</p>');
 }
 X['kk-x'] = showX; $('sheetBody').addEventListener('change', ev => { if (ev.target.name === 'kkScope') { scope = ev.target.value; showX(); } });
 const dayName = () => { const d = new Date(); return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); };
@@ -14000,10 +14303,237 @@ const keepLater = r => { forget(r); wait.set('kk:' + r.id, { s: 'kk', id: r.id, 
   el.onclick = () => { if (/^kk/.test(A.sheetKind || '')) A.closeSheet(); else { if (A.sheetKind === 'measure') A.setMode('pick'); showList(); } };
 })();
 setTimeout(loadAll, 0);
-Object.assign(Core, { showList, openRec, photoOf, factsOf, lookup, flush, hurry, make, set }); Object.defineProperties(Core, { recs: { get: () => recs }, cur: { get: () => cur }, ready: { get: () => loaded }, marks: { get: () => marks } });
+Object.assign(Core, { take: setPages, showList, showX, scoped, scopeText, houses, insideOf, viewOf, enOf, openRec, photoOf, factsOf, lookup, flush, hurry, make, set }); Object.defineProperties(Core, { recs: { get: () => recs }, cur: { get: () => cur }, ready: { get: () => loaded }, marks: { get: () => marks } });
 return Core;
 })();
 if (typeof module !== 'undefined') module.exports = Kiemke;
+</script>
+<script>
+'use strict';
+// Biên bản kiểm kê từng hộ, xuất thành tệp Word (.docx) mở ra sửa được: số liệu trong phiếu điền sẵn, chỗ chưa có thì in dòng chấm để ghi tay.
+// Nửa đầu dựng tệp, chỉ tính toán, chạy được trong Node (test/bienban.test.js). Nửa sau là màn chọn trong ứng dụng, mở từ phiếu và từ màn xuất số liệu.
+// Trình bày theo thể thức văn bản hành chính: khổ A4, lề trên và dưới 20 mm, trái 30 mm, phải 15 mm, phông Times New Roman màu đen, số trang ở giữa lề trên, ẩn ở trang đầu.
+// Tên cơ quan, thành phần tham gia do người dùng gõ và nằm trên máy; trong mã không ghi sẵn tên cơ quan nào.
+const BienBan = (() => {
+const NODE = typeof App === 'undefined';
+const ZP = typeof Zip !== 'undefined' ? Zip : require('./zip.js'), XL = typeof Xlsx !== 'undefined' ? Xlsx : require('./xlsx.js'), K = typeof Kiemke !== 'undefined' ? Kiemke : require('./kiemke.js');
+const DOT = '......', NB = '\u00a0', FULL = 9355, LEFT = 3755, RIGHT = 5600, MM = 36000;          // bề rộng tính bằng 1/20 điểm; MM: đơn vị hình vẽ của Word trong 1 mm
+const TY = 'Kiểm kê hiện trạng đất đai, tài sản gắn liền với đất';
+const TP = 'Đại diện tổ chức thực hiện bồi thường:\nĐại diện UBND cấp xã:\nĐại diện tổ dân phố (thôn):';
+const THEM = 'Nguồn gốc, thời điểm sử dụng đất';
+// Các phần của bảng tài sản: nhà, công trình trước, cây trồng, vật nuôi sau
+const PARTS = [['Nhà, công trình xây dựng, vật kiến trúc', ['Nhà ở', 'Công trình khác']], ['Cây trồng, vật nuôi', ['Cây trồng', 'Vật nuôi, thủy sản']], ['Mồ mả', ['Mồ mả']], ['Tài sản khác', null]];
+const COLS = [['STT', 640], ['Tên tài sản', 2660], ['Quy cách, diễn giải', 2655], ['Đơn vị', 850], ['Số lượng', 1150], ['Ghi chú', 1400]];
+
+const nfc = s => String(s === null || s === undefined ? '' : s).normalize('NFC'), one = s => nfc(s).replace(/\s+/g, ' ').trim(), lines = s => nfc(s).split(/\r\n|\r|\n/).map(one).filter(Boolean);
+const up = s => s.toLocaleUpperCase('vi-VN'), pad2 = v => String(v).padStart(2, '0'), xs = s => XL.esc(nfc(s));
+const dots3 = s => s.replace(/\B(?=(\d{3})+$)/g, '.');
+// Số viết kiểu Việt Nam: 1.250,5. lo: bỏ số 0 thừa ở cuối phần lẻ
+function num(v, d, lo) { let [a, b] = K.round(v, d).toFixed(d).split('.'); if (lo && b) b = b.replace(/0+$/, ''); return dots3(a) + (b ? ',' + b : ''); }
+const m2 = v => (v === null || v === undefined ? DOT : num(v, 1)) + NB + 'm²', end = s => /\.$/.test(s) ? s : s + '.';          // NB: dấu cách không cho xuống dòng, giữ số liền đơn vị
+const sayVN = s => s.replace(/\d+(\.\d+)?/g, t => { const p = t.split('.'); return dots3(p[0]) + (p[1] ? ',' + p[1] : ''); }).replace(/ ([×÷]) /g, NB + '$1' + NB);
+// “ngày 05 tháng 02 năm 2026”: thêm số 0 trước ngày nhỏ hơn 10 và tháng 1, 2. t: null thì để chấm, giữ năm đang dùng
+function dayText(t, now) { if (t === null || t === undefined) return 'ngày ' + DOT + ' tháng ' + DOT + ' năm ' + new Date(now).getFullYear(); const d = new Date(t), m = d.getMonth() + 1; return 'ngày ' + pad2(d.getDate()) + ' tháng ' + (m < 3 ? pad2(m) : m) + ' năm ' + d.getFullYear(); }
+
+// ---------- Ngắt tên cơ quan ----------
+// Bề rộng chữ Times New Roman, phần nghìn cỡ chữ: [chữ đứng, chữ đậm], theo thứ tự A–Z rồi a–z
+const RONG = ['722 667 667 722 611 556 722 722 333 389 722 611 889 722 722 556 722 667 556 611 722 722 944 722 722 611 444 500 444 500 444 333 500 500 278 278 500 278 778 500 500 500 500 333 389 278 500 500 722 500 500 444',
+  '722 667 722 722 667 611 778 778 389 500 778 667 944 722 778 611 778 722 556 667 722 722 1000 722 722 667 500 556 444 556 444 333 500 556 278 333 556 278 833 556 500 556 556 444 389 333 556 500 722 500 500 444'].map(s => s.split(' ').map(Number));
+function wide(s, bold) {
+  let n = 0; for (const c of nfc(s)) {
+    const b = c.normalize('NFD')[0].replace('Đ', 'D').replace('đ', 'd'), k = b.charCodeAt(0), i = k >= 65 && k <= 90 ? k - 65 : k >= 97 && k <= 122 ? k - 71 : -1;
+    n += i >= 0 ? RONG[bold ? 1 : 0][i] + (/[\u01af\u01b0\u1ee8-\u1ef1]/.test(c) ? 74 : 0) : /[ .,]/.test(c) ? 250 : c === '-' ? 333 : c === '/' ? 278 : 500;
+  }
+  return n;
+}
+// Chia thành ít dòng nhất vừa bề rộng max (1/20 điểm), các dòng dài gần bằng nhau, ưu tiên ngắt sau dấu phẩy, tránh ngắt giữa từ ghép; chỗ người dùng tự xuống dòng thì giữ nguyên.
+// Chỉ hơi quá bề rộng thì kéo sát chữ lại, nhiều nhất 0,6 điểm, để không phải thêm dòng. Trả về { l: các dòng, sp: độ kéo sát, 1/20 điểm }
+const GHEP = new Set('trung tâm|phát triển|quỹ đất|chi nhánh|nhân dân|ủy ban|uỷ ban|thành phố|dân phố|hội đồng|dự án|tổ chức|thực hiện|bồi thường|hỗ trợ|tái định|định cư|đại diện|quản lý|xây dựng|đất đai|phòng kinh|kinh tế|hạ tầng|đô thị|giải phóng|mặt bằng|tổ dân|chủ sử|sử dụng|mặt trận|tổ quốc'.split('|'));
+function breakUp(s, size, bold, max) {
+  const out = []; let sp = 0; const cap = max / 20 - 1.2, pt = t => wide(t, bold) * size / 1000, need = t => Math.max(0, Math.ceil((pt(t) - cap) * 20 / t.length));
+  for (const l of lines(s)) {
+    const w = l.split(' '), n = w.length, W = w.map(pt); let lim = 0;
+    const cost = (i, j) => { let x = 0.25 * size * (j - i - 1); for (let k = i; k < j; k++) x += W[k]; const q = x > cap ? need(w.slice(i, j).join(' ')) : 0; if (q > lim) return Infinity; return x * x * (1 + 0.03 * q) * (j < n ? /[,;–-]$/.test(w[j - 1]) ? 0.85 : GHEP.has((w[j - 1] + ' ' + w[j].replace(/[,;.]+$/, '')).toLocaleLowerCase('vi-VN')) ? 1.2 : 1 : 1); };
+    const best = (i, k) => {          // chia w[i..] thành k dòng: { m: tổng bình phương độ dài (nhỏ nhất là đều nhất), at: các chỗ ngắt }
+      if (k === 1) return { m: cost(i, n), at: [n] }; let b = { m: Infinity, at: null };
+      for (let j = i + 1; j <= n - k + 1; j++) { const y = cost(i, j); if (y === Infinity) break; if (y >= b.m) continue; const r = best(j, k - 1); if (y + r.m < b.m) b = { m: y + r.m, at: [j].concat(r.at) }; }
+      return b;
+    };
+    let got = null; for (let k = 1; k <= Math.min(5, n) && !got; k++) { lim = k > 1 ? 12 : 6; const r = best(0, k); if (r.m === Infinity) continue; let i = 0; got = r.at.map(j => { const x = w.slice(i, j).join(' '); i = j; return x; }); sp = Math.max(sp, ...got.map(need)); }
+    out.push(...(got || [l]));
+  }
+  return { l: out, sp };
+}
+// Mỗi dòng một bên tham gia: “Đại diện UBND phường: Nguyễn Văn A, Công chức địa chính; Trần Thị B, …”
+function sides(s) {
+  return lines(s).map(l => {
+    const i = l.indexOf(':'), t = one(i < 0 ? l : l.slice(0, i)), who = (i < 0 ? '' : l.slice(i + 1)).split(';').map(one).filter(Boolean).map(p => { const m = /^(.*?)\s*(?:,|\s[-–—]\s)\s*(.*)$/.exec(p); return m && one(m[1]) ? { n: one(m[1]), r: one(m[2]) } : { n: p, r: '' }; });
+    return t || who.length ? { t: t || 'Người tham gia', who } : null;
+  }).filter(Boolean);
+}
+
+// ---------- Mảnh văn bản Word ----------
+const R = (s, p) => s === '' ? '' : '<w:r>' + (p ? '<w:rPr>' + p + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + xs(s) + '</w:t></w:r>', B = '<w:b/><w:bCs/>', TAB = '<w:r><w:tab/></w:r>';
+const P = (st, inner, more) => '<w:p><w:pPr><w:pStyle w:val="' + st + '"/>' + (more || '') + '</w:pPr>' + (inner || '') + '</w:p>';
+const LEAD = l => '<w:tabs>' + l.map(x => '<w:tab w:val="' + (x === FULL ? 'right' : 'left') + '" w:leader="dot" w:pos="' + x + '"/>').join('') + '</w:tabs>';
+const T = s => P('BBNoidung', R(s)), H = s => P('BBMuc', R(s)), LINE = P('BBCham', TAB, LEAD([FULL]));
+// “- Tên mục: giá trị”, chưa có giá trị thì chấm đến hết dòng
+const item = (k, v) => v ? P('BBNoidung', R('- ' + k + ': ' + v)) : P('BBCham', R('- ' + k + ': ') + TAB, LEAD([FULL]));
+const rule = (w, col) => P('BBKe', '', '<w:pBdr><w:top w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr><w:ind w:left="' + Math.max(0, Math.round((col - w) / 2)) + '" w:right="' + Math.max(0, Math.round((col - w) / 2)) + '"/>');
+const cell = (w, inner, more) => '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (more || '') + '</w:tcPr>' + inner + '</w:tc>', row = (cells, pr) => '<w:tr>' + (pr ? '<w:trPr>' + pr + '</w:trPr>' : '') + cells + '</w:tr>';
+const EDGE = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'], borders = k => '<w:tblBorders>' + EDGE.map(e => '<w:' + e + (k ? ' w:val="single" w:sz="4" w:space="0" w:color="000000"/>' : ' w:val="nil"/>')).join('') + '</w:tblBorders>';
+const table = (w, line, mar, rows) => '<w:tbl><w:tblPr><w:tblW w:w="' + w.reduce((a, b) => a + b, 0) + '" w:type="dxa"/>' + (line ? '<w:tblInd w:w="0" w:type="dxa"/>' : '') + borders(line) + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="' + mar + '" w:type="dxa"/><w:right w:w="' + mar + '" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + w.map(x => '<w:gridCol w:w="' + x + '"/>').join('') + '</w:tblGrid>' + rows + '</w:tbl>';
+
+// ---------- Một biên bản ----------
+// Nội dung lấy từ phiếu. x: { mates: các phiếu cùng thửa kể cả phiếu này, q: số liệu của thửa đang nối khi phiếu chưa có, inn: { rI, rO } diện tích trong, ngoài ranh, day }
+function form(r, x) {
+  x = x || {}; const q = x.q || r, g = x.mates && x.mates.length > 1 ? x.mates : null, v1 = f => { const m = (g ? [r].concat(g) : [r]).concat(q).find(o => o[f] !== null && o[f] !== undefined); return m ? K.round(m[f], 1) : null; };
+  return { no: one(r.no || q.no), to: one(r.to || q.to), own: one(r.own), tel: one(r.tel), adr: one(r.adr), gcn: one(r.gcn), ld: one(r.ld || q.ld), ln: one(r.ln), ar: v1('ar'), pr: v1('pr'), hs: r.hs > 0 ? K.round(r.hs, 1) : null, ho: g ? g.length : 1, ck: v1('ar') !== null && !!(r.ck || q.ck || (g && g.some(m => m.ck))),
+    inn: x.inn || null, done: r.st === 2, note: nfc(r.note).trim(), day: x.day === undefined ? null : x.day, pic: x.pic || null,
+    items: (r.items || []).map(it => { const c = it.e ? K.calc(it.e) : null; return { g: it.g, n: one(it.n), q: one(it.q), u: one(it.u), v: it.v === null || it.v === undefined ? null : K.round(it.v, 2), how: c && c.ops && !c.err ? sayVN(c.say) : '', c: one(it.c) }; }) };
+}
+// Chỗ còn trống của một biên bản, để báo trước khi lập
+const gaps = h => ({ own: !h.own, no: !h.no, area: h.ar === null && h.pr === null, qty: h.items.filter(i => i.v === null).length, none: !h.items.length && !h.done, ck: h.ck });
+
+function assets(h, o) {
+  const cellP = (st, s) => P(st, R(s)), head = row(COLS.map(c => cell(c[1], P('BBODau', R(c[0])), '<w:vAlign w:val="center"/>')).join(''), '<w:cantSplit/><w:tblHeader/>');
+  const known = new Set([].concat(...PARTS.map(p => p[1] || []))), line = (c, i) => row(COLS.map((k, j) => cell(k[1], j === 0 ? cellP('BBOGiua', c || i ? String(i || '') : '') : !c ? P('BBO') : j === 1 ? cellP('BBO', c.n || DOT) : j === 2 ? (c.q || !c.how ? cellP('BBO', c.q) : '') + (c.how ? cellP('BBO', 'Cách tính: ' + c.how) : '') : j === 3 ? cellP('BBOGiua', c.u) : j === 4 ? cellP('BBOPhai', c.v === null ? '' : num(c.v, 2, true)) : cellP('BBO', c.c), c ? '<w:vAlign w:val="center"/>' : '')).join(''), '<w:cantSplit/>' + (c ? '' : '<w:trHeight w:val="454" w:hRule="atLeast"/>'));
+  const part = (k, t) => row(cell(COLS[0][1], P('BBOGiua', R(['I', 'II', 'III', 'IV'][k], B), '<w:keepNext/>')) + cell(FULL - COLS[0][1], P('BBO', R(t, B), '<w:keepNext/>'), '<w:gridSpan w:val="5"/>'), '<w:cantSplit/>');
+  let body = '', k = 0; const auto = o.rows === 'auto';
+  if (!h.items.length && auto) { if (h.done) return T('Tại thời điểm kiểm kê, trên thửa đất không có tài sản gắn liền với đất.'); for (const [i, n] of [[0, 5], [1, 7]]) { body += part(i, PARTS[i][0]); for (let j = 1; j <= n; j++) body += line(null, j); } }
+  for (const p of PARTS) { const l = h.items.filter(it => p[1] ? p[1].indexOf(it.g) >= 0 : !known.has(it.g)); if (!l.length) continue; body += part(k++, p[0]); l.forEach((it, i) => { body += line(it, i + 1); }); }
+  for (let i = auto ? 0 : Math.max(0, Math.min(60, +o.rows || 0)); i > 0; i--) body += line(null, 0);
+  return body ? table(COLS.map(c => c[1]), true, 60, head + body) : T('Phiếu kiểm kê chưa ghi tài sản nào.');
+}
+const picture = (c, i) => '<w:p><w:pPr><w:pStyle w:val="BBHinh"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + Math.round(c.w * MM) + '" cy="' + Math.round(c.h * MM) + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="' + (i + 1) + '" name="Hình thửa ' + (i + 1) + '" descr="Hình thửa đất, kích thước cạnh tính bằng mét"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>' +
+  '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="' + (i + 1) + '" name="hinh-thua-' + (i + 1) + '.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdH' + (i + 1) + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + Math.round(c.w * MM) + '" cy="' + Math.round(c.h * MM) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+const person = p => p ? P('BBNoidung', R('- ' + (/^(ông|bà)[\s(\/]/i.test(p.n) ? '' : 'Ông (bà): ') + p.n + (p.r ? '; chức vụ: ' + p.r : ''))) : P('BBCham', R('- Ông (bà): ') + TAB + R(' chức vụ: ') + TAB, LEAD([5400, FULL]));
+function sign(l) {          // l: [chức danh, họ tên]. Hàng đầu là chủ sử dụng đất và người lập; các bên còn lại mỗi hàng hai hoặc ba bên cho đỡ tốn giấy
+  const G = [1559, 1559, 1559, 1559, 1559, FULL - 5 * 1559], one1 = (t, n, w, z) => { const c = breakUp(up(t), z, true, w - 120); return c.l.map((s, k) => P('BBKy', R(s, (c.sp ? '<w:spacing w:val="-' + c.sp + '"/>' : '') + (z < 14 ? sz(z) : '')), k ? '<w:spacing w:before="0"/>' : '')).join('') + P('BBKyGhi', R('(Ký, ghi rõ họ tên)')) + P('BBKyTen', R(n)); };
+  let h = '', i = 0, n = 2; while (i < l.length) { const span = 6 / n; let c = ''; for (let k = 0; k < n; k++) { const w = G.slice(k * span, (k + 1) * span).reduce((a, b) => a + b, 0); c += cell(w, one1(l[i + k][0], l[i + k][1], w, n > 2 ? 13 : 14), '<w:gridSpan w:val="' + span + '"/>'); } h += row(c, '<w:cantSplit/>'); i += n; const m = l.length - i; n = m === 4 ? 2 : Math.min(3, m); }
+  return table(G, false, 60, h);
+}
+function sheet(h, o, i) {
+  const day = o.day === 'phieu' ? h.day : o.day === undefined || o.day === '' ? null : o.day, when = dayText(day, o.now), c1 = breakUp(up(o.co1), 13, false, LEFT), c2 = breakUp(up(o.co2), 13, true, LEFT), long = Math.max(0, ...c2.l.map(s => wide(s, true) * 13 / 50 - s.length * c2.sp)), ty = lines(o.ty || TY), tyW = wide(ty[ty.length - 1], true) * 14 * 20 / 1000;
+  const no = h.no || DOT, to = h.to || DOT, area = one(o.area), proj = one(o.proj).replace(/^dự án\s*:?\s*/i, ''), many = h.ho > 1, tp = sides(o.tp), mark = many ? ' (cả thửa)' : '';
+  const near = c => c.sp ? '<w:spacing w:val="-' + c.sp + '"/>' : '', left = c1.l.map(s => P('BBCap', R(s, near(c1)))).join('') + (c2.l.length ? c2.l.map(s => P('BBCap', R(s, B + near(c2)))).join('') + rule(Math.min(LEFT - 200, long * 0.42), LEFT) : P('BBCap', TAB, LEAD([LEFT]))) + (one(o.so) ? P('BBCap', R('Số: ' + DOT + '/' + one(o.so).replace(/^\/+/, '')), '<w:spacing w:before="60"/>') : '');
+  const right = P('BBCap', R('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', B)) + P('BBTieungu', R('Độc lập - Tự do - Hạnh phúc')) + rule(3420, RIGHT) + (one(o.noi) ? P('BBNgay', R(one(o.noi) + ', ' + when)) : '');
+  let d = table([LEFT, RIGHT], false, 0, row(cell(LEFT, left) + cell(RIGHT, right), '<w:cantSplit/>'));
+  d += P('BBTen', R('BIÊN BẢN'), '<w:spacing w:before="240"/>') + ty.map(s => P('BBTen', R(s))).join('') + rule(tyW > FULL ? 2600 : tyW * 0.42, FULL);
+  d += T('Hôm nay, hồi ' + DOT + ' giờ ' + DOT + ' phút, ' + when + ', tại thửa đất số' + NB + no + ', tờ bản đồ số' + NB + to + (area ? ', ' + area : '') + ', chúng tôi gồm có:');
+  d += H('I. Thành phần tham gia'); tp.forEach((s, k) => { d += P('BBMuc2', R((k + 1) + '. ' + s.t + ':')) + (s.who.length ? s.who.map(person).join('') : person(null)); });
+  d += P('BBMuc2', R((tp.length + 1) + '. Chủ sử dụng đất (hoặc người đại diện):')) + item('Họ và tên (tên tổ chức)', h.own) + item('Địa chỉ', h.adr) + item('Điện thoại', h.tel);
+  d += T('Đã tiến hành kiểm kê hiện trạng đất đai, tài sản gắn liền với đất' + (proj ? ' để thực hiện dự án ' + proj : '') + ', kết quả như sau:');
+  d += H('II. Nội dung kiểm kê') + P('BBMuc2', R('1. Về đất đai')) + T(end('- Thửa đất số:' + NB + no + '; tờ bản đồ số:' + NB + to + '; loại đất theo bản đồ: ' + (h.ld || DOT) + '; loại đất theo hiện trạng sử dụng: ' + (h.ln || DOT)));
+  d += T(h.ar === null && h.pr === null ? '- Diện tích thửa đất: ' + m2(null) + '.' : '- ' + [h.ar !== null && 'diện tích đo trên bản vẽ' + mark + ': ' + m2(h.ar), h.pr !== null && 'diện tích ghi trên bản đồ, danh sách' + mark + ': ' + m2(h.pr)].filter(Boolean).join('; ').replace(/^d/, 'D') + '.' + (h.ck ? ' Diện tích đo cần kiểm tra lại trước khi sử dụng.' : ''));
+  if (many) d += T('- Thửa đất có ' + h.ho + ' hộ cùng sử dụng; diện tích hộ này sử dụng: ' + m2(h.hs) + '.'); else if (h.hs !== null) d += T('- Diện tích hộ sử dụng: ' + m2(h.hs) + '.');
+  if (h.inn) d += T('- Diện tích trong ranh giới thu hồi' + mark + ': ' + m2(h.inn.rI) + '; ngoài ranh giới thu hồi: ' + m2(h.inn.rO) + '.');
+  d += item('Giấy tờ về quyền sử dụng đất', h.gcn) + lines(o.them).map(s => item(s.replace(/\s*[:.…]+$/, ''), '')).join('');
+  d += P('BBMuc2', R('2. Về tài sản gắn liền với đất')) + assets(h, o); let k = 3; const note = o.note ? lines(h.note) : [];
+  if (h.pic) d += P('BBMuc2', R(k++ + '. Hình thửa, vị trí tài sản')) + picture(h.pic, i) + P('BBNho', R('Tỷ lệ 1:' + dots3(String(h.pic.den)) + ', kích thước cạnh tính bằng mét' + (h.pic.more ? '; thửa có ' + h.pic.more + ' phần rời nhau, đây là phần lớn nhất' : '') + '. Đánh dấu vị trí tài sản lên hình.'));
+  if (note.length) d += P('BBMuc2', R(k + '. Ghi chú')) + note.map(T).join('');
+  d += H('III. Ý kiến của chủ sử dụng đất') + LINE + LINE + LINE + P('BBNoidung', R('Biên bản kết thúc hồi ' + DOT + ' giờ ' + DOT + ' phút cùng ngày, được lập thành ' + DOT + ' bản có giá trị như nhau, đã đọc lại cho những người có tên trên cùng nghe, công nhận là đúng và ký tên dưới đây./.'), '<w:keepNext/>');
+  return d + sign([['Chủ sử dụng đất', ''], ['Người lập biên bản', one(o.who)]].concat(tp.map(s => [s.t, s.who.length === 1 ? s.who[0].n.replace(/^(ông|bà)\s+/i, '') : ''])));
+}
+
+// ---------- Tệp .docx ----------
+const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"', XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', TNR = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/>';
+const style = (id, name, ppr, rpr) => '<w:style w:type="paragraph" w:customStyle="1" w:styleId="' + id + '"><w:name w:val="' + name + '"/><w:basedOn w:val="Normal"/><w:qFormat/>' + (ppr ? '<w:pPr>' + ppr + '</w:pPr>' : '') + (rpr ? '<w:rPr>' + rpr + '</w:rPr>' : '') + '</w:style>', sz = p => '<w:sz w:val="' + p * 2 + '"/><w:szCs w:val="' + p * 2 + '"/>', gap = (a, b, l) => '<w:spacing w:before="' + a + '" w:after="' + b + '"' + (l ? ' w:line="' + l + '" w:lineRule="auto"' : '') + '/>', C = '<w:jc w:val="center"/>', I = '<w:i/><w:iCs/>';
+const STYLES = XML + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr>' + TNR + '<w:color w:val="000000"/>' + sz(14) + '<w:lang w:val="vi-VN" w:eastAsia="vi-VN" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+  '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="character" w:default="1" w:styleId="DefaultParagraphFont"><w:name w:val="Default Paragraph Font"/><w:uiPriority w:val="1"/><w:semiHidden/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>' +
+  '<w:style w:type="paragraph" w:styleId="Header"><w:name w:val="header"/><w:basedOn w:val="Normal"/><w:pPr>' + C + '</w:pPr><w:rPr>' + sz(13) + '</w:rPr></w:style>' +
+  style('BBNoidung', 'BB Nội dung', gap(60, 60, 276) + '<w:ind w:firstLine="567"/><w:jc w:val="both"/>') + style('BBCham', 'BB Dòng chấm', gap(60, 60, 276) + '<w:ind w:firstLine="567"/>') + style('BBMuc', 'BB Mục', '<w:keepNext/>' + gap(120, 60, 276) + '<w:ind w:firstLine="567"/>', B) + style('BBMuc2', 'BB Tiểu mục', '<w:keepNext/>' + gap(60, 60, 276) + '<w:ind w:firstLine="567"/>', B) +
+  style('BBTen', 'BB Tên biên bản', '<w:keepNext/>' + C, B) + style('BBCap', 'BB Cơ quan', C, sz(13)) + style('BBTieungu', 'BB Tiêu ngữ', C, B) + style('BBNgay', 'BB Địa danh, ngày', gap(60, 0) + C, I) + style('BBKe', 'BB Đường kẻ', '<w:spacing w:before="50" w:after="0" w:line="80" w:lineRule="exact"/>', sz(2)) +
+  style('BBO', 'BB Ô bảng', gap(40, 40), sz(12)) + style('BBOGiua', 'BB Ô giữa', gap(40, 40) + C, sz(12)) + style('BBOPhai', 'BB Ô số', gap(40, 40) + '<w:jc w:val="right"/>', sz(12)) + style('BBODau', 'BB Đầu bảng', gap(40, 40) + C, B + sz(12)) +
+  style('BBHinh', 'BB Hình', '<w:keepNext/>' + gap(60, 0) + C) + style('BBNho', 'BB Chú thích', gap(20, 80) + C, I + sz(12)) + style('BBKy', 'BB Chức danh ký', gap(200, 0) + C, B) + style('BBKyGhi', 'BB Lời nhắc ký', C, I + sz(13)) + style('BBKyTen', 'BB Họ tên ký', gap(1760, 0) + C, B) + style('BBCuoi', 'BB Cuối', '<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>', sz(1)) + '</w:styles>';
+const SETTINGS = XML + '<w:settings ' + NS + '><w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="vi-VN"/><w:decimalSymbol w:val=","/><w:listSeparator w:val=";"/></w:settings>';
+const HEAD = XML + '<w:hdr ' + NS + '>' + P('Header', '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>') + '</w:hdr>', HEAD1 = XML + '<w:hdr ' + NS + '>' + P('Header') + '</w:hdr>';
+const SECT = '<w:sectPr><w:headerReference w:type="default" r:id="rId3"/><w:headerReference w:type="first" r:id="rId4"/><w:type w:val="nextPage"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1701" w:header="567" w:footer="567" w:gutter="0"/><w:pgNumType w:start="1"/><w:cols w:space="708"/><w:titlePg/></w:sectPr>';
+const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/', CT = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
+// list: các biên bản (xem form); mỗi biên bản là một phần riêng, sang trang mới và đánh số trang lại từ 1
+// o: { co1, co2, so, noi, ty, tp, them: như màn chọn; proj, area, who; day: '' để trống | 'phieu' | thời điểm; rows: 'auto' hoặc số dòng trống thêm; note; now }
+function make(list, o) {
+  o = Object.assign({ co1: '', co2: '', so: '', noi: '', ty: TY, tp: TP, them: THEM, proj: '', area: '', who: '', day: '', rows: 'auto', note: false, now: Date.now() }, o); if (!list.length) throw new Error('Chưa có phiếu nào để lập biên bản.');
+  const pics = [], body = list.map((h, i) => sheet(h, o, i) + (h.pic && pics.push([i + 1, h.pic.png]), i < list.length - 1 ? P('BBCuoi', '', SECT) : P('BBCuoi') + SECT)).join('');
+  const doc = XML + '<w:document ' + NS + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>' + body + '</w:body></w:document>', rel = (id, t, to) => '<Relationship Id="' + id + '" Type="' + OFFICE + t + '" Target="' + to + '"/>', RELS = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+  return ZP.write([
+    { name: '[Content_Types].xml', data: XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>' + [['document', 'document.main'], ['styles', 'styles'], ['settings', 'settings'], ['header1', 'header'], ['header2', 'header']].map(p => '<Override PartName="/word/' + p[0] + '.xml" ContentType="' + CT + p[1] + '+xml"/>').join('') + '</Types>' },
+    { name: '_rels/.rels', data: XML + RELS + rel('rId1', 'officeDocument', 'word/document.xml') + '</Relationships>' }, { name: 'word/document.xml', data: doc }, { name: 'word/styles.xml', data: STYLES }, { name: 'word/settings.xml', data: SETTINGS }, { name: 'word/header1.xml', data: HEAD }, { name: 'word/header2.xml', data: HEAD1 },
+    { name: 'word/_rels/document.xml.rels', data: XML + RELS + rel('rId1', 'styles', 'styles.xml') + rel('rId2', 'settings', 'settings.xml') + rel('rId3', 'header', 'header1.xml') + rel('rId4', 'header', 'header2.xml') + pics.map(p => rel('rIdH' + p[0], 'image', 'media/thua' + p[0] + '.png')).join('') + '</Relationships>' }
+  ].concat(pics.map(p => ({ name: 'word/media/thua' + p[0] + '.png', data: p[1] }))));
+}
+// Tên tệp: “to-9-thua-101-nguyen-van-a”, không trùng nhau trong một gói
+function nameFor(h, used) { const to = K.fileSafe(h.to, 12), no = K.fileSafe(h.no, 16), own = K.fileSafe(h.own, 30), b = (to ? 'to-' + to + '-' : '') + 'thua-' + (no || 'chua-so') + (own ? '-' + own : ''); let s = b; if (used) { for (let k = 2; used.has(s); k++) s = b + '-' + k; used.add(s); } return s; }
+const Core = { make, form, gaps, sides, breakUp, wide, num, dayText, nameFor, TY, TP, THEM };
+if (NODE) return Core;
+// ====================== Giao diện ======================
+const A = App, $ = A.$, esc = A.esc, X = A.acts, int = n => n.toLocaleString('vi-VN'), KEY = 'mocranh.bienban', LIM = 200, MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const set = { co1: '', co2: '', so: '', noi: '', ty: TY, tp: TP, them: THEM, day: '', rows: 'auto', note: false, sk1: true, skn: false };
+const take = o => { for (const k in set) if (o && typeof o[k] === typeof set[k]) set[k] = typeof o[k] === 'string' ? o[k].slice(0, 2000) : o[k]; };
+try { take(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* chưa lưu lần nào */ }
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) { /* nơi không cho lưu */ } };
+const btn = (act, t, cls, more) => '<button type="button" class="btn' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (more || '') + '>' + t + '</button>';
+let job = null;          // { l: [{ r: phiếu, q: số liệu của thửa đang nối }], one, what: tên phạm vi, back }
+const paper = (p, pic) => form(p.r, { q: p.q, mates: K.houses(p.r), inn: K.insideOf(p.q || p.r), day: p.r.fix && p.r.fix.t ? p.r.fix.t : null, pic: pic || null });          // ngày: lúc máy bắt được vị trí GPS tại thửa
+// Hình thửa: phần lớn nhất của thửa và các vòng trong. Bản vẽ cục bộ thì chỉ vẽ được khi đang mở đúng bản vẽ ấy và biết đơn vị
+async function pictureOf(p) {
+  const q = p.q || p.r, g = K.geomOf(q); if (!g || !g.rings.length || typeof Output === 'undefined') return null; const here = !!K.viewOf(q); if (!g.geo && (!here || (A.unit() !== 'm' && !A.D.mp))) return null;
+  const at = p => g.geo ? K.enOf(p) : Array.from(p), out = g.rings.filter(x => !x.hole).map(x => at(x.p)).sort((a, b) => A.ringArea(b).a - A.ringArea(a).a); if (!out.length) return null;
+  const c = await Output.sketch({ ring: out[0], holes: g.rings.filter(x => x.hole).map(x => at(x.p)), geo: g.geo, ctx: here }, 165, 78); if (out.length > 1) c.more = out.length; return c;
+}
+const AREA = (k, label, rows, max, hint) => '<div class="field"><label for="bb_' + k + '">' + label + '</label><textarea id="bb_' + k + '" class="kk-ta" rows="' + rows + '" data-bb="' + k + '" maxlength="' + max + '"' + (hint ? ' placeholder="' + hint + '"' : '') + '>' + esc(set[k]) + '</textarea></div>';
+const INPUT = (k, label, max, hint) => '<div class="field"><label for="bb_' + k + '">' + label + '</label><input id="bb_' + k + '" data-bb="' + k + '" maxlength="' + max + '" autocomplete="off" placeholder="' + hint + '" value="' + esc(set[k]) + '"></div>';
+const PICK = (k, label, opts) => '<div class="field"><label for="bb_' + k + '">' + label + '</label><select id="bb_' + k + '" data-bb="' + k + '">' + opts.map(o => '<option value="' + o[0] + '"' + (set[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>';
+const CHK = (k, label) => '<label class="chk"><input type="checkbox" id="bb_' + k + '" data-bb="' + k + '"' + (set[k] ? ' checked' : '') + '> ' + label + '</label>';
+// Những chỗ còn thiếu, nói trước để khỏi in ra mới thấy
+function missing(l) {
+  const G = l.map(p => gaps(form(p.r, { q: p.q, mates: K.houses(p.r) }))), n = k => G.filter(g => g[k]).length, one = l.length === 1, c = (k, t) => { const v = n(k); return v ? one ? t : int(v) + ' phiếu ' + t : ''; }, q = G.reduce((s, g) => s + g.qty, 0);
+  const a = [c('no', 'chưa có số thửa'), c('own', 'chưa có tên chủ'), c('area', 'chưa có diện tích'), c('none', 'chưa ghi tài sản'), q ? int(q) + ' dòng tài sản chưa có số lượng' : ''].filter(Boolean), ck = n('ck');
+  return (a.length ? '<p class="note">Chỗ chưa có số liệu được in chấm hoặc để trống để ghi tay: ' + a.join(', ') + '.</p>' : '') + (ck ? '<p class="warn">' + (one ? 'Diện tích đo của thửa này cần kiểm tra lại' : 'Có ' + int(ck) + ' phiếu mà diện tích đo cần kiểm tra lại') + '; biên bản có ghi điều này.</p>' : '');
+}
+function show() {
+  const l = job.l, r = l[0].r, q = l[0].q || r, many = !job.one, parts = Math.ceil(l.length / LIM); let h = '<div class="row">' + btn('bb-back', many ? '‹ Xuất số liệu' : '‹ Phiếu', 'sm') + '</div>';
+  h += many ? '<p>Lập cho <b>' + int(l.length) + '</b> phiếu, ' + esc(job.what) + '. Mỗi hộ một biên bản, bắt đầu ở trang mới.</p>' : '<p><b>' + esc(K.nameOf({ no: r.no || q.no, to: r.to || q.to })) + '</b>' + (r.own ? ' · ' + esc(r.own) : '') + '</p>';
+  h += missing(l) + (one(set.co2) ? '' : '<p class="note">Chưa ghi tên cơ quan. Ghi một lần ở mục “Phần in sẵn” bên dưới, dùng chung cho mọi biên bản.</p>');
+  h += '<div class="row">' + (many ? btn('bb-go', parts > 1 ? 'Tệp chung, ' + parts + ' phần (.zip)' : 'Một tệp Word chung', 'pri', ' data-k="all"') + btn('bb-go', 'Mỗi hộ một tệp (.zip)', '', ' data-k="zip"') : btn('bb-go', 'Lập biên bản', 'pri', ' data-k="one"')) + btn('bb-go', 'Bản trống để ghi tay', '', ' data-k="blank"') + '</div>';
+  h += '<div class="kk-2">' + PICK('day', 'Ngày lập', [['', 'Để trống, ghi tay'], ['nay', 'Hôm nay'], ['phieu', 'Ngày ghi phiếu']]) + PICK('rows', 'Dòng trống', [['auto', 'Tự động'], ['0', 'Không thêm'], ['3', 'Thêm 3'], ['5', 'Thêm 5'], ['10', 'Thêm 10'], ['20', 'Thêm 20']]) + '</div>' + CHK(many ? 'skn' : 'sk1', 'Kèm hình thửa có kích thước cạnh') + CHK('note', 'In cả ghi chú trong phiếu');
+  h += '<p class="note">Tệp .docx mở và sửa được bằng Word, Google Docs, Pages. Dòng trống “Tự động”: phiếu chưa ghi tài sản thì in 12 dòng để ghi tay; phiếu đã xong mà không có dòng tài sản nào thì ghi là không có tài sản. “Ngày ghi phiếu” là ngày bật GPS ghi phiếu tại thửa, phiếu không có vị trí GPS thì để trống ngày. Hình thửa đúng tỷ lệ khi in cỡ 100%.</p>';
+  h += '<details class="hd kk-set"' + (one(set.co2) ? '' : ' open') + '><summary>Phần in sẵn</summary><div>' + AREA('co1', 'Cơ quan chủ quản', 2, 200, 'Để trống nếu không có') + AREA('co2', 'Cơ quan lập biên bản', 2, 200, 'Xuống dòng ở chỗ muốn ngắt') + '<div class="kk-2">' + INPUT('so', 'Ký hiệu văn bản', 40, 'Ví dụ BB-KK') + INPUT('noi', 'Địa danh', 80, 'Trống thì không in') + '</div>' + AREA('ty', 'Về việc', 2, 300) + AREA('tp', 'Thành phần tham gia', 5, 1500) +
+    '<p class="note">Mỗi dòng một bên: Tên bên: họ tên, chức vụ; họ tên, chức vụ. Chưa rõ người thì để trống sau dấu hai chấm. Chủ sử dụng đất và người lập biên bản có sẵn, không cần ghi.</p>' + AREA('them', 'Mục in thêm để ghi tay', 2, 600) + '<p class="note">Mỗi dòng một mục, in ở phần đất đai kèm dòng chấm. Tên dự án, địa bàn, người lập lấy ở “Thông tin chung” trong danh sách kiểm kê.</p>' + '<div class="row">' + btn('bb-reset', 'Lấy lại câu chữ ban đầu', 'sm') + '</div></div></details>';
+  h += '<p class="note">Mẫu này do ứng dụng dựng, chưa đối chiếu với mẫu cơ quan bạn đang dùng. So lại câu chữ và thành phần ký trước khi in.</p>'; A.openSheet('kk-bb', 'Biên bản Word', h);
+}
+X['kk-bb'] = el => {
+  if (el.dataset.all) { const l = K.scoped(); if (!l.length) return; job = { one: false, l: K.sortNo(l).map(r => ({ r, q: null })), what: K.scopeText(), back: () => K.showX() }; show(); return; }
+  const r = K.cur; if (!r) return; const q = r._link || null; job = { one: true, l: [{ r, q }], what: '', back: () => K.openRec(r, q ? { q, by: 'hình', amb: [] } : {}) }; K.hurry(); show();
+};
+X['bb-back'] = () => { if (job) job.back(); else K.showList(); };
+X['bb-reset'] = () => { set.ty = TY; set.tp = TP; set.them = THEM; keep(); const t = $('sheetBody').scrollTop; show(); const d = $('sheetBody').querySelector('details'); if (d) d.open = true; $('sheetBody').scrollTop = t; };
+for (const ev of ['input', 'change']) $('sheetBody').addEventListener(ev, e => { const t = e.target, k = t.dataset ? t.dataset.bb : ''; if (!k || !(k in set)) return; const v = t.type === 'checkbox' ? t.checked : t.value; if (set[k] !== v) { set[k] = v; keep(); } });
+const opts = () => Object.assign({}, set, { proj: K.set.proj, area: K.set.area, who: K.set.who, now: Date.now(), day: set.day === 'nay' ? Date.now() : set.day }), rest = () => new Promise(r => setTimeout(r, 0));
+X['bb-go'] = async el => {
+  const k = el.dataset.k, o = opts(), d = new Date(), day = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); if (!job && k !== 'blank') return; K.hurry();
+  if (k === 'blank') { await A.save('bien-ban-trong.docx', make([form({ items: [] })], o), MIME); return; }
+  const l = job.l, pic = job.one ? set.sk1 : set.skn, n = l.length; let bare = 0, name = '', data = null; A.busy(true, 'Đang lập biên bản…'); await new Promise(r => setTimeout(r, 30));
+  try {
+    const papers = async (a, b) => { const out = []; for (let i = a; i < b; i++) { let c = null; if (pic) { if (n > 3) A.busy(true, 'Đang vẽ hình thửa ' + int(i + 1) + '/' + int(n) + '…'); c = await pictureOf(l[i]); if (!c) bare++; } else if (i % 50 === 49) await rest(); out.push(paper(l[i], c)); } return out; };
+    const base = 'bien-ban-kiem-ke-' + (K.set.proj ? K.fileSafe(K.set.proj) + '-' : '') + day;
+    if (k === 'one') { const h = await papers(0, 1); name = 'bien-ban-' + nameFor(h[0]) + '.docx'; data = make(h, o); }
+    else if (k === 'all' && n <= LIM) { name = base + '.docx'; data = make(await papers(0, n), o); }
+    else {
+      const z = ZP.pack(), used = new Set(), step = k === 'all' ? LIM : 20; name = base + '.zip';
+      for (let i = 0; i < n; i += step) { const h = await papers(i, Math.min(n, i + step)); if (k === 'all') z.add('bien-ban-' + String(i + 1).padStart(3, '0') + '-den-' + String(i + h.length).padStart(3, '0') + '.docx', make(h, o)); else for (const x of h) z.add(nameFor(x, used) + '.docx', make([x], o)); A.busy(true, 'Đang lập biên bản ' + int(i + h.length) + '/' + int(n) + '…'); await rest(); }
+      data = z.done();
+    }
+  } catch (e) { A.busy(false); console.error(e); A.toast('Không lập được biên bản: ' + (e && e.message ? e.message : 'lỗi không rõ') + '.', 7000); return; }
+  A.busy(false); const ok = await A.save(name, data, /zip$/.test(name) ? 'application/zip' : MIME); if (ok && bare) A.toast((n === 1 ? 'Phiếu này' : 'Có ' + int(bare) + ' phiếu') + ' chưa có hình trên bản đồ đang mở nên biên bản không kèm hình thửa.', 6000);
+};
+// Phần in sẵn đi cùng bản sao lưu; máy nhận chỉ lấy khi chưa tự ghi tên cơ quan
+A.hooks.bkPut.push(async z => { if (one(set.co2)) z.add('bien-ban.json', JSON.stringify({ app: 'Mốc Ranh', version: 1, set: { co1: set.co1, co2: set.co2, so: set.so, noi: set.noi, ty: set.ty, tp: set.tp, them: set.them } })); return 0; });
+A.hooks.bkGet.push(async (pack, by) => { const e = by.get('bien-ban.json'); if (!e || one(set.co2)) return ''; try { const d = JSON.parse(new TextDecoder('utf-8').decode(await pack.get(e, 1048576))); if (!d || !d.set || typeof d.set.co2 !== 'string' || !one(d.set.co2)) return ''; take(d.set); keep(); return 'Đã lấy phần in sẵn của biên bản Word.'; } catch (x) { return ''; } });
+Object.assign(Core, { set });
+return Core;
+})();
+if (typeof module !== 'undefined') module.exports = BienBan;
 </script>
 <script>
 'use strict';
@@ -14992,9 +15522,199 @@ A.hooks.draw.push(ctx => {
   for (const g of A.selGroup(cur.e)) { const m = g.m; ctx.moveTo(A.sx(m[0]), A.sy(m[1])); for (let i = 2; i < m.length; i += 2) ctx.lineTo(A.sx(m[i]), A.sy(m[i + 1])); ctx.closePath(); }
   ctx.globalAlpha = 0.14; ctx.fillStyle = A.pal.fix; ctx.fill('evenodd'); ctx.globalAlpha = 1; ctx.strokeStyle = A.pal.fix; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
 });
-return { at, again, seek, get busy() { return busy; }, get cur() { return cur; }, on: v => cur && cur.D === D() && inIt(cur, v) ? cur.e : null, refresh };          // on: thửa dải báo đã tìm ra, nếu điểm v còn nằm trong thửa ấy
+// Tình trạng lúc này, cho phần đọc to (loa.js): cùng cách hiểu với dải báo. more() mới tra phiếu kiểm kê, chỉ gọi khi sắp nói
+function now() {
+  const g = A.gps; if (!g || !g.v || shut || !D() || !D().geo || D().blank) return null; const acc = Math.max(1, g.acc || 0), s = sheetFor(g);
+  if (g.lost) return { k: g.lost === 2 ? 'cho' : 'mat' }; if (vague(acc) && (cur || !s)) return { k: 'mo' }; if (!cur) return { k: busy ? 'cho' : s ? 'khac' : 'ngoai' };
+  const c = cur, any = !c.no && c.any && c.any.length > 1 ? c.any : null, b = c.e.bb;
+  return { k: 'thua', id: (c.e.doc === undefined ? '' : c.e.doc) + ' ' + (c.no || c.one || [b[0], b[1], b[2], b[3]].map(v => Math.round(v)).join(' ')), no: String(c.no || (any ? '' : c.one) || ''), any: any ? any.join(' hoặc ') : '', near: near.map(String), loose, acc, s: g.s, warn: !!((c.no || any || c.row) && c.notes && c.notes.length),
+    more: () => { const o = {}; for (const f of A.hooks.stand) { const r = safe(() => f(c.e, c), null); if (r && r.say) o.st = r.say; if (r && r.to) o.to = r.to; } return o; } };
+}
+return { at, again, seek, now, get busy() { return busy; }, get cur() { return cur; }, on: v => cur && cur.D === D() && inIt(cur, v) ? cur.e : null, refresh };          // on: thửa dải báo đã tìm ra, nếu điểm v còn nằm trong thửa ấy
 })();
 if (typeof module !== 'undefined') module.exports = Stand;
+</script>
+<script>
+'use strict';
+// Đọc to số thửa khi bước sang thửa khác, để người đi thực địa nhìn đường chứ không phải nhìn màn hình. Mặc định tắt, bật trong Cài đặt.
+// Nửa đầu chỉ quyết định lúc nào nói và nói câu gì, chạy được trong Node (test/loa.test.js). Nửa sau dùng giọng đọc có sẵn của máy, không gửi gì lên mạng.
+// Chỉ nói số thửa và tiến độ kiểm kê; không đọc tên chủ, vì người đứng quanh cùng nghe.
+const Loa = (() => {
+const NODE = typeof App === 'undefined';
+// Chữ của số thửa viết sao cho giọng đọc nói đúng: “125/3” là “125 xuyệt 3”, “12a” là “12 a”
+const sayNo = s => String(s).normalize('NFC').replace(/\//g, ' xuyệt ').replace(/[-–—]/g, ' gạch ').replace(/\./g, ' chấm ').replace(/(\d)(?=[^\d\s])/g, '$1 ').replace(/([^\d\s])(?=\d)/g, '$1 ').replace(/\s+/g, ' ').trim();
+// Phải ở yên một tình trạng bấy lâu (ms) mới nói: GPS nhảy qua lại sát ranh thì không nói liên hồi
+const HOLD = { thua: 1500, sat: 3000, ngoai: 4000, khac: 4000, mat: 800, mo: 6000 }, FIRST = { ngoai: 8000, khac: 4000, mat: 8000, mo: 20000 }, SWING = 10000;
+const fresh = () => ({ said: '', no: '', to: '', cand: '', since: 0, at: null, near: [] });
+// q: tình trạng lúc này (xem Stand.now). k: 'thua' đang trong một thửa, 'ngoai' không trong thửa nào, 'khac' trong tờ bản đồ khác đã lưu, 'mo' sai số quá lớn, 'mat' mất tín hiệu, 'cho' đang tìm
+// Trả về câu cần đọc, hoặc '' khi không có gì mới
+function next(m, q, t) {
+  if (!q || q.k === 'cho') return ''; const plot = q.k === 'thua', key = plot ? 'thua ' + q.id : q.k, near = q.near || [];
+  if (key !== m.cand) { m.cand = key; m.since = t; } if (key === m.said) return '';
+  if (t - m.since < (plot ? (near.length || q.loose ? HOLD.sat : HOLD.thua) : m.said ? HOLD[q.k] : FIRST[q.k])) return '';
+  // đứng sát ranh, GPS nhảy qua lại giữa đúng hai thửa vừa nêu tên: đừng đọc lại, trừ khi đã đi chỗ khác hoặc vị trí ở hẳn bên này
+  if (plot && q.no && m.said.startsWith('thua ') && m.near.includes(q.no) && near.includes(m.no) && m.at && q.s && Math.hypot(q.s[0] - m.at[0], q.s[1] - m.at[1]) < Math.max(5, q.acc) && t - m.since < SWING) return '';
+  const s = words(m, q, near); m.said = key; if (plot) { m.no = q.no || q.any || ''; m.at = q.s ? q.s.slice() : null; m.near = q.acc > 12 ? [] : near.slice(0, 2); } return s;
+}
+const cap = s => s.charAt(0).toLocaleUpperCase('vi-VN') + s.slice(1);
+function words(m, q, near) {
+  if (q.k === 'mat') return 'Mất tín hiệu GPS.'; if (q.k === 'mo') return 'GPS sai số còn lớn, chưa rõ đang ở thửa nào.'; if (q.k === 'khac') return 'Chỗ này thuộc bản đồ khác đã lưu trên máy.';
+  if (q.k === 'ngoai') { const s = m.no && m.said !== 'ngoai' ? 'Đã ra khỏi thửa ' + sayNo(m.no) + '.' : 'Chỗ này không nằm trong thửa nào.'; m.no = ''; return s; }
+  const x = q.more ? q.more() : {}, big = q.acc > 12 && (near.length || q.loose), to = q.no && x.to && x.to !== m.to ? ', tờ ' + sayNo(x.to) : ''; if (to) m.to = x.to;
+  let s = q.no ? (big ? 'Có thể là thửa ' : 'Thửa ') + sayNo(q.no) + to : q.any ? 'Chỗ này ghi nhiều số thửa, ' + sayNo(q.any) : 'Thửa chưa đọc được số';
+  if (big) s += '. GPS sai số còn lớn'; else if (near.length) s += ', sát ranh thửa ' + near.slice(0, 2).map(sayNo).join(' và thửa '); else if (q.loose) s += ', sát ranh';
+  return s + '.' + (x.st ? ' ' + cap(x.st) + '.' : '') + (q.warn ? ' Có điều cần kiểm tra.' : '');
+}
+const Core = { next, fresh, sayNo };
+if (NODE) return Core;
+// ====================== Giao diện, giọng đọc ======================
+const A = App, KEY = 'mocranh.loa', synth = window.speechSynthesis, Utt = window.SpeechSynthesisUtterance, can = !!(synth && Utt && synth.speak);
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let on = false, open = false, m = fresh(), timer = null, now = null; try { on = localStorage.getItem(KEY) === '1'; } catch (e) { /* nơi không cho lưu */ }          // open: Safari đã cho phát tiếng. now: câu đang đọc, giữ lại để trình duyệt không dọn mất giữa chừng
+// Giọng tiếng Việt của máy, ưu tiên giọng nằm sẵn trên máy vì ngoài thực địa có khi mất sóng. n: số giọng máy có, 0 là máy chưa kịp trả lời hoặc không cho biết
+function voice() { let l = []; try { l = Array.from(synth.getVoices() || []); } catch (e) { /* không hỗ trợ */ } return { n: l.length, v: l.filter(v => /^vi([-_]|$)/i.test(v.lang || '')).sort((a, b) => (b.localService ? 1 : 0) - (a.localService ? 1 : 0))[0] || null }; }
+function speak(t, tell) {
+  if (!can) { if (tell) tell('khong'); return; }
+  const go = () => {
+    const u = new Utt(t), w = voice().v; u.lang = w ? w.lang.replace('_', '-') : 'vi-VN'; if (w) u.voice = w; let told = false; const say = k => { if (!told && tell) { told = true; tell(k); } };
+    u.onstart = () => say('dang'); u.onend = () => { if (now === u) now = null; say('xong'); }; u.onerror = e => { if (now === u) now = null; if (!/interrupted|cancel/.test((e && e.error) || '')) say('loi'); }; now = u;
+    try { if (synth.paused) synth.resume(); synth.speak(u); } catch (e) { say('loi'); } if (tell) setTimeout(() => say('im'), 3000);
+  };
+  if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(go, 90); } else go();          // chỉ câu mới nhất là đáng nghe
+}
+const hush = () => { try { if (can && (synth.speaking || synth.pending)) synth.cancel(); } catch (e) { /* không hỗ trợ */ } };
+function tick() { if (!on || !A.gpsOn || document.hidden) return; const s = next(m, Stand.now(), performance.now()); if (s) speak(s); }
+const run = () => { if (on && can && A.gpsOn) { if (!timer) timer = setInterval(tick, 500); } else if (timer) { clearInterval(timer); timer = null; } };
+A.hooks.gps.push(g => { if (!g) { m = fresh(); hush(); } run(); if (g) tick(); });
+// Safari chỉ cho phát tiếng sau khi người dùng chạm vào trang. Câu rỗng xong ngay, không phát ra gì, nhưng mở khóa cho các câu sau
+document.addEventListener('click', ev => {
+  if (!on || !can) return; const b = ev.target && ev.target.closest && ev.target.closest('#btnGps');
+  if (b && !A.gpsOn && A.D && A.D.geo) { open = true; m = fresh(); speak('Đang tìm vị trí.'); } else if (!open && IOS) { open = true; try { synth.speak(new Utt('')); } catch (e) { /* để lần chạm sau */ } }
+}, true);
+const OFF = () => (IOS ? 'Tăng âm lượng, gạt nút bên sườn máy ra khỏi chế độ im lặng' : 'Tăng âm lượng') + ' rồi bấm “Nghe thử” lại.';
+const MORE = 'Vào Cài đặt của máy, tìm mục giọng đọc (chuyển văn bản thành giọng nói), thêm tiếng Việt.';
+function note() { if (!can) return 'Trình duyệt này không có giọng đọc.'; const w = voice(); return (w.n && !w.v ? 'Máy chưa có giọng đọc tiếng Việt. ' + MORE + ' ' : '') + 'Khi GPS đang bật, máy nói số thửa mỗi lần bạn bước sang thửa khác, nói rõ khi sát ranh hoặc mất tín hiệu. Không đọc tên chủ.'; }
+A.hooks.set.push(() => '<h3 class="sec">Đi thực địa</h3><label class="chk"><input type="checkbox" id="loaOn"' + (on ? ' checked' : '') + (can ? '' : ' disabled') + '> Đọc to số thửa khi bước sang thửa khác</label><p class="note" id="loaMsg" role="status">' + A.esc(note()) + '</p><div class="row"><button type="button" class="btn" data-act="loa-thu"' + (can ? '' : ' disabled') + '>Nghe thử</button></div>');
+const msg = t => { const e = A.$('loaMsg'); if (e) e.textContent = t; };
+function set(v) { on = !!v && can; try { localStorage.setItem(KEY, on ? '1' : ''); } catch (e) { /* nơi không cho lưu */ } m = fresh(); if (!on) hush(); run(); }
+A.$('sheetBody').addEventListener('change', ev => { if (ev.target.id !== 'loaOn') return; set(ev.target.checked); if (on) test(); else msg(note()); });
+function test(tell) { open = true; speak('Thửa 125, tờ 14. Chưa kiểm kê.', k => { if (tell) tell(k); msg(k === 'dang' || k === 'xong' ? 'Đang đọc mẫu: “Thửa 125, tờ 14. Chưa kiểm kê.” Không nghe thấy: ' + OFF().replace(/^T/, 't') : k === 'khong' ? 'Trình duyệt này không có giọng đọc.' : 'Máy chưa phát được tiếng. ' + (voice().v ? OFF() : MORE)); }); }
+A.acts['loa-thu'] = () => test();
+Object.assign(Core, { voice, speak, test, set, can, get on() { return on; }, get state() { return m; } });
+return Core;
+})();
+if (typeof module !== 'undefined') module.exports = Loa;
+</script>
+<script>
+'use strict';
+// Kiểm tra máy trước khi đi thực địa: chỗ mở ứng dụng, GPS, la bàn, chỗ lưu, dùng khi mất sóng, giữ màn hình sáng, giọng đọc, gửi tệp, giờ của máy.
+// Nửa đầu đổi các điều đo được thành lời, chạy được trong Node (test/kiemmay.test.js). Nửa sau đo ngay trên máy.
+// Kết quả chỉ hiện trên màn hình, người dùng tự chép nếu muốn gửi đi; trong đó không có vị trí, tên tệp hay số liệu kiểm kê.
+const May = (() => {
+const NODE = typeof App === 'undefined';
+const TOT = 1, XEM = 0, HONG = -1, CHUA = 2, DANG = 3;          // tốt, nên xem, chưa dùng được, chưa thử, đang thử
+const vn = (v, d) => v.toFixed(d).replace('.', ','), size = b => b >= 1e9 ? vn(b / 1e9, 1) + ' GB' : Math.max(0, Math.round(b / 1e6)) + ' MB', metre = a => a >= 1000 ? vn(a / 1000, 1) + ' km' : Math.round(a) + ' m';
+const APPS = [[/Zalo/i, 'Zalo'], [/FBAN|FBAV|FB_IAB/, 'Facebook'], [/Instagram/, 'Instagram'], [/\bLine\//, 'Line'], [/MicroMessenger/, 'WeChat'], [/; wv\)/, 'một ứng dụng khác']];
+// Tên trình duyệt đọc từ chuỗi tự giới thiệu của nó. Từ iOS 26, chuỗi này luôn ghi iOS 18_6; ứng dụng đã cài thì không ghi số bản Safari
+function browser(ua) {
+  const g = r => (r.exec(ua) || [])[1], ios = /iP(hone|ad|od)/.test(ua), os = ios ? (g(/ OS (\d+_\d+)/) || '').replace('_', '.') : '', l = [['Chrome', g(/CriOS\/(\d+)/)], ['Edge', g(/Edg(?:iOS|A)?\/(\d+)/)], ['Firefox', g(/(?:FxiOS|Firefox)\/(\d+)/)], ['Samsung Internet', g(/SamsungBrowser\/(\d+)/)], ['Cốc Cốc', g(/coc_coc_browser\/(\d+)/)], ['Safari', /Android|Chrome/.test(ua) ? '' : g(/Version\/(\d+(?:\.\d+)?).*Safari/)], ['Chrome', g(/Chrome\/(\d+)/)]].find(x => x[1]);
+  return { ios, os, name: l ? l[0] + ' ' + l[1] : os ? 'iOS ' + os + (os === '18.6' ? ' trở lên' : '') : ios ? 'trình duyệt trên iPhone' : 'trình duyệt lạ', host: (APPS.find(a => a[0].test(ua)) || [])[1] || '' };
+}
+const HUONG = { co: [TOT, 'Có hướng. Bản đồ xoay theo hướng đi được.'], run: [DANG, 'Đang thử…'], khong: [XEM, 'Trình duyệt này không có la bàn. Vẫn xác định được thửa.'], im: [XEM, 'Máy không báo hướng. Vẫn xác định được thửa, chỉ không xoay được bản đồ theo hướng máy khi đứng yên.'],
+  lech: [XEM, 'Có la bàn nhưng đang lệch nhiều. Cầm máy vẽ hình số 8 trong không khí vài lần, đứng xa ô tô, cột điện, tháo ốp lưng có nam châm, rồi thử lại.'],
+  'tu-choi': [XEM, 'Chưa được phép dùng cảm biến hướng. Muốn dùng: đóng hẳn ứng dụng, mở lại, thử lần nữa và chọn cho phép. Không có hướng thì vẫn xác định được thửa.'] };
+// f: các điều đo được, chưa có thì undefined. Trả về [{ k, v: mức, t: tên, s: lời, act: nút kèm }]
+function judge(f) {
+  const out = [], add = (k, t, v, s, act) => out.push({ k, t, v, s, act: act || '' }), own = f.ios ? 'Safari' : 'Chrome';
+  if (f.framed) add('cho', 'Chỗ đang mở', HONG, 'Đang xem thử trong Claude: không có GPS, không cài lên máy được. Khi đi thực địa, mở địa chỉ web riêng của ứng dụng.');
+  else if (!f.secure) add('cho', 'Chỗ đang mở', HONG, 'Địa chỉ không bắt đầu bằng https:// nên trình duyệt chặn GPS và không lưu để dùng khi mất sóng.');
+  else if (f.host) add('cho', 'Chỗ đang mở', HONG, 'Đang mở bên trong ' + f.host + '. Chạm dấu ba chấm, chọn mở bằng ' + own + ': ở đây GPS, chụp ảnh, tải tệp có thể không chạy và dữ liệu không dùng chung.');
+  else if (f.installed) add('cho', 'Chỗ đang mở', TOT, 'Đã cài lên màn hình chính, đang chạy toàn màn hình.');
+  else add('cho', 'Chỗ đang mở', XEM, 'Đang mở trong trình duyệt, chưa cài lên màn hình chính. ' + (f.ios ? 'Nên cài trước khi ghi số liệu: Safari có thể tự xóa dữ liệu của trang nhiều ngày không mở, và dữ liệu đã ghi trong Safari có thể không sang theo ứng dụng cài sau (khi ấy sao lưu ở Safari rồi khôi phục trong ứng dụng).' : 'Cài rồi thì mở nhanh hơn và máy giữ dữ liệu chắc hơn.'), 'cai');
+  const g = f.gps; if (f.framed || !f.secure) add('gps', 'GPS', HONG, 'Không dùng được ở chỗ đang mở.');
+  else if (f.noGeo) add('gps', 'GPS', HONG, 'Trình duyệt này không có chức năng định vị. Mở bằng ' + own + '.');
+  else if (g && g.run) add('gps', 'GPS', DANG, g.acc ? 'Đang đo, sai số lúc này ±' + metre(g.acc) + '…' : 'Đang dò vệ tinh. Đứng ở chỗ thoáng, giữ yên máy…');
+  else if ((g && g.err === 1) || (!g && f.perm === 'denied')) add('gps', 'GPS', HONG, 'Chưa được phép dùng vị trí. ' + (f.ios ? 'Vào Cài đặt của iPhone, Quyền riêng tư & Bảo mật, Dịch vụ định vị, bật lên; ở mục Trang web Safari chọn Trong khi dùng ứng dụng và bật Vị trí chính xác.' : 'Chạm biểu tượng cạnh địa chỉ trang, mục Quyền, bật Vị trí; rồi kiểm tra Vị trí của máy đang bật.'));
+  else if (g && g.err) add('gps', 'GPS', XEM, 'Chờ 30 giây chưa có vị trí. Trong nhà thường như vậy: ra chỗ thoáng rồi thử lại. Vẫn không có thì xem mục Vị trí của máy đã bật chưa.');
+  else if (g) add('gps', 'GPS', g.acc <= 15 ? TOT : XEM, 'Có vị trí sau ' + Math.max(1, Math.round(g.first)) + ' giây, sai số ±' + metre(g.acc) + '.' + (g.acc >= 1000 ? ' Điện thoại đang chỉ cho vị trí gần đúng: ' + (f.ios ? 'vào Cài đặt, Quyền riêng tư & Bảo mật, Dịch vụ định vị, Trang web Safari, bật Vị trí chính xác.' : 'vào Cài đặt của máy, cho trình duyệt dùng vị trí chính xác.') : g.acc > 15 ? ' Trong nhà hoặc dưới mái che thì sai nhiều hơn; ra chỗ thoáng thử lại, thường còn 3–10 m.' : ''));
+  else add('gps', 'GPS', CHUA, f.perm === 'granted' ? 'Đã được phép dùng vị trí. Bấm nút thử ở trên để đo sai số.' : 'Bấm nút thử ở trên; máy hỏi quyền vị trí thì chọn cho phép.');
+  if (!f.framed && f.secure) { const h = HUONG[f.huong] || [CHUA, 'Thử cùng lúc với GPS.']; add('huong', 'La bàn', h[0], h[1]); }
+  if (f.map) { const m = f.map; add('bando', 'Bản đồ', m.n && m.geo && m.kept === m.n ? TOT : XEM, !m.n ? 'Chưa mở bản đồ nào. Thêm bản đồ khi còn mạng, chỗ sóng yếu khó tải tệp.' : !m.geo ? 'Bản vẽ đang mở không ở hệ VN-2000 nên không đặt được vị trí GPS lên bản vẽ.' : (m.n === 1 ? 'Đang mở 1 bản vẽ' : 'Đang mở ' + m.n + ' bản vẽ') + (m.kept === m.n ? ', đã lưu trên máy, mất sóng vẫn mở được.' : ', có ' + (m.n - m.kept) + ' tệp máy không lưu được (tệp quá lớn hoặc máy hết chỗ): lần sau phải mở lại từ tệp gốc, nên để sẵn tệp trong máy.')); }
+  if (f.db !== undefined) add('luu', 'Lưu dữ liệu', f.db ? f.room !== undefined && f.room < 3e8 ? XEM : TOT : HONG, f.db ? 'Ghi rồi đọc lại đúng.' + (f.room !== undefined ? ' Máy còn cho dùng khoảng ' + size(f.room) + (f.room < 3e8 ? ', dễ thiếu chỗ khi chụp nhiều ảnh: dọn bớt máy trước khi đi.' : '.') : '') + (f.keep ? ' Máy đã nhận giữ dữ liệu, không tự xóa.' : '') : 'Máy không cho ứng dụng ghi dữ liệu. Tắt chế độ duyệt riêng tư (ẩn danh), xem máy còn chỗ trống không, rồi thử lại.');
+  if (f.sw !== undefined && !f.framed && f.secure) add('song', 'Dùng khi mất sóng', f.sw ? TOT : XEM, f.sw ? 'Đã lưu trọn ứng dụng trên máy.' : f.sw === null ? 'Trình duyệt này không lưu được ứng dụng để dùng khi mất sóng. Mở bằng ' + own + '.' : 'Chưa lưu xong ứng dụng. Mở khi có mạng, chờ nửa phút, đóng rồi mở lại và kiểm tra lần nữa.');
+  const cu = f.wake === 1 && f.ios && f.installed && f.os && parseFloat(f.os) < 18.4;          // trước iOS 18.4, ứng dụng cài lên màn hình chính xin giữ sáng thì được nhận nhưng màn hình vẫn tắt (lỗi WebKit 254545)
+  if (f.wake !== undefined) add('sang', 'Giữ màn hình sáng', f.wake === 1 && !cu ? TOT : XEM, f.wake === 1 && !cu ? 'Màn hình không tự tắt khi GPS đang bật.' : (cu ? 'iPhone này chạy iOS ' + f.os + ': trước iOS 18.4, ứng dụng cài lên màn hình chính không giữ sáng được. Nên cập nhật iOS. Chưa cập nhật thì ' : f.wake === null ? 'Trình duyệt này không giữ được màn hình sáng. ' : 'Máy không cho giữ màn hình sáng, thường do đang bật tiết kiệm pin. ') + (f.ios ? (cu ? 'vào' : 'Vào') + ' Cài đặt của iPhone, Màn hình & Độ sáng, Tự động khóa, chọn thời gian dài hơn.' : 'Vào Cài đặt của máy, tăng thời gian tự tắt màn hình.') + ' Màn hình tắt thì GPS ngừng gửi vị trí.');
+  if (f.voice !== undefined) add('noi', 'Giọng đọc tiếng Việt', f.voice === 1 ? TOT : XEM, f.voice === 1 ? 'Có. Bật đọc to số thửa trong Cài đặt, mục Đi thực địa.' : f.voice === 0 ? 'Máy chưa có giọng tiếng Việt. Cần đọc to số thửa thì thêm trong Cài đặt của máy, mục giọng đọc.' : f.voice === 2 ? 'Máy chưa cho biết có giọng nào. Bấm Nghe thử trong Cài đặt, mục Đi thực địa.' : 'Trình duyệt này không có giọng đọc.');
+  if (f.share !== undefined && !f.framed) add('gui', 'Gửi tệp', TOT, f.share ? 'Gửi thẳng tệp qua Zalo, thư điện tử được.' : 'Tệp xuất ra nằm trong mục Tải về của máy, từ đó gửi đi.');
+  if (f.zone !== undefined) { const far = f.skew !== undefined && Math.abs(f.skew) > 120; add('gio', 'Giờ của máy', f.zone !== -420 || far ? XEM : TOT, (f.zone !== -420 ? 'Máy không đặt múi giờ Việt Nam (GMT+7). ' : '') + (far ? 'Đồng hồ của máy ' + (f.skew > 0 ? 'nhanh' : 'chậm') + ' khoảng ' + (Math.abs(f.skew) < 5400 ? Math.round(Math.abs(f.skew) / 60) + ' phút' : vn(Math.abs(f.skew) / 3600, 1) + ' giờ') + '. ' : '') + (f.zone !== -420 || far ? 'Ngày giờ ghi trên ảnh và trong phiếu lấy theo đồng hồ của máy: bật đặt giờ tự động rồi kiểm tra lại.' : f.skew !== undefined ? 'Đúng giờ, múi giờ Việt Nam.' : 'Múi giờ Việt Nam.')); }
+  if (f.ban) add('ban', 'Bản ứng dụng', f.newer ? XEM : TOT, 'Đang dùng bản ' + f.ban + (f.newer ? '. Đã có bản mới ' + f.newer + ': đóng hẳn rồi mở lại ứng dụng khi có mạng, máy tải ngầm và dùng bản mới từ lần mở sau đó.' : f.newer === '' ? ', là bản mới nhất.' : '.'));
+  return out;
+}
+function total(l, f) {          // f: để nói đúng khi vướng ở chỗ mở chứ không phải ở máy
+  if (f && f.framed) return { v: HONG, s: 'Đây là bản xem thử trong Claude, không có GPS nên không dùng đi thực địa được.' }; if (f && f.host && f.secure) return { v: HONG, s: 'Đang mở bên trong ' + f.host + '. Mở lại bằng ' + (f.ios ? 'Safari' : 'Chrome') + ' rồi kiểm tra.' };
+  const n = v => l.filter(x => x.v === v).length, bad = n(HONG), see = n(XEM), wait = n(CHUA); if (n(DANG)) return { v: DANG, s: 'Đang kiểm tra…' };
+  return bad ? { v: HONG, s: 'Chưa nên đi với máy này: ' + bad + ' mục chưa dùng được' + (see ? ', ' + see + ' mục nên xem' : '') + '.' } : wait ? { v: CHUA, s: (see ? 'Có ' + see + ' mục nên xem. ' : '') + 'Còn phải thử GPS và la bàn.' } : see ? { v: XEM, s: 'Dùng được. Có ' + see + ' mục nên xem.' } : { v: TOT, s: 'Máy sẵn sàng đi thực địa.' };
+}
+const MARK = { [TOT]: '✓', [XEM]: '!', [HONG]: '×', [CHUA]: '?', [DANG]: '…' }, WORD = { [TOT]: 'tốt', [XEM]: 'nên xem', [HONG]: 'chưa dùng được', [CHUA]: 'chưa thử', [DANG]: 'đang thử' };
+const RANK = { [HONG]: 0, [DANG]: 1, [CHUA]: 2, [XEM]: 3, [TOT]: 4 }, sort = l => l.slice().sort((a, b) => RANK[a.v] - RANK[b.v]);          // việc phải xử lý đứng trước, mục tốt xuống dưới
+const plain = (f, l, when) => ['Mốc Ranh, kiểm tra máy ' + when, (f.ios ? 'iPhone, iPad' : f.android ? 'Android' : 'Máy khác') + ', ' + f.name + (f.installed ? ', đã cài' : ''), total(l, f).s].concat(sort(l).map(x => MARK[x.v] + ' ' + x.t + ': ' + x.s)).join('\n');
+const Core = { judge, total, plain, browser, sort, TOT, XEM, HONG, CHUA, DANG };
+if (NODE) return Core;
+// ====================== Đo trên máy ======================
+const A = App, $ = A.$, esc = A.esc, nav = navigator, framed = window.self !== window.top, wait = ms => new Promise(r => setTimeout(r, ms));
+const within = (p, ms, d) => Promise.race([Promise.resolve(p).catch(() => d), wait(ms).then(() => d)]);          // mục nào treo thì bỏ qua, không giữ cả trang
+let f = null, run = 0, halt = null;          // halt: dừng lần đo GPS đang chạy
+const installed = () => { try { return nav.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
+async function luu() { const k = 'thu:' + Date.now(), a = new Uint8Array(200000); for (let i = 0; i < a.length; i++) a[i] = i * 31 & 255; let b = null; try { await A.tx('readwrite', s => { s.put({ a }, k); }); b = await A.tx('readonly', (s, get, done) => get(k, done)); await A.tx('readwrite', s => { s.delete(k); }); } catch (e) { return false; } return !!(b && b.a && b.a.length === a.length && b.a[77777] === a[77777]); }
+async function song() { if (!('serviceWorker' in nav) || typeof caches === 'undefined') return null; const r = await nav.serviceWorker.getRegistration(); if (!r || !r.active) return false; return !!(await caches.match('./index.html') || await caches.match('./')); }
+async function sang() { if (!('wakeLock' in nav)) return null; try { const w = await nav.wakeLock.request('screen'); w.release().catch(() => {}); return 1; } catch (e) { return 0; } }
+async function noi() { if (typeof Loa === 'undefined' || !Loa.can) return -1; let v = Loa.voice(); for (let i = 0; i < 8 && !v.n; i++) { await wait(200); v = Loa.voice(); } return v.v ? 1 : v.n ? 0 : 2; }
+const share = () => { try { return !!(nav.canShare && nav.canShare({ files: [new File(['x'], 'x.zip', { type: 'application/zip' })] })); } catch (e) { return false; } };
+const map = () => { const l = A.docs.filter(d => !d.r.sample && !d.r.blank), k = new Set((A.kept || []).map(x => x.k)); return { n: l.length, geo: !!(A.D && A.D.geo), kept: l.filter(d => k.has(d.key)).length }; };
+async function mayChu(o) {          // giờ và số bản hỏi ở chính nơi đã tải ứng dụng; mất sóng thì thôi
+  if (framed || !nav.onLine) return; const u = location.href.replace(/[?#].*$/, ''), t0 = Date.now(), r = await fetch(u, { method: 'HEAD', cache: 'no-store' }), d = Date.parse(r.headers.get('date') || ''), t1 = Date.now(); if (isFinite(d) && t1 - t0 < 5000) o.skew = Math.round(((t0 + t1) / 2 - d - 500) / 1000);
+  if (!o.ban) return; const s = await (await fetch(new URL('sw.js', u).href, { cache: 'no-store' })).text(), v = (/const V = 'mocranh-([^']+)'/.exec(s) || [])[1]; if (v) o.newer = v === o.ban ? '' : v;
+}
+function show() {
+  if (A.sheetKind !== 'may' || !f) return; const l = judge(f), t = total(l, f), body = $('mayList'); if (!body) return; $('mayTom').textContent = t.s; $('mayTom').className = 'may-t v' + t.v; $('mayGo').disabled = l.some(x => x.v === DANG) || framed || !f.secure; $('mayGo').textContent = f.gps ? 'Thử lại GPS và la bàn' : 'Thử GPS và la bàn';
+  body.innerHTML = sort(l).map(x => '<li class="v' + x.v + '"><i aria-label="' + WORD[x.v] + '">' + MARK[x.v] + '</i><div><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small>' + (x.act === 'cai' ? '<button type="button" class="btn sm" data-act="help" data-h="cai">Cách cài</button>' : '') + '</div></li>').join('');
+}
+async function open() {
+  if (halt) halt(); const b = browser(nav.userAgent), meta = document.querySelector('meta[name="ban"]'), o = f = { ios: b.ios || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1), android: /Android/.test(nav.userAgent), os: b.os, name: b.name, host: b.host, framed, secure: window.isSecureContext !== false, installed: installed(), noGeo: !nav.geolocation, ban: meta ? meta.content.replace(/^mocranh-/, '') : '', zone: new Date().getTimezoneOffset(), share: share(), map: map() };
+  A.openSheet('may', 'Kiểm tra máy', '<p class="may-t" id="mayTom" role="status">Đang kiểm tra…</p><div class="row"><button type="button" class="btn pri" id="mayGo" data-act="may-gps">Thử GPS và la bàn</button><button type="button" class="btn" data-act="may-chep">Chép kết quả</button></div><ul class="may" id="mayList"></ul><p class="note">Nên thử ở ngoài trời trước ngày đi. Máy ảnh thì chụp thử một ảnh trong phiếu kiểm kê. Kết quả chỉ hiện ở đây, không gửi đi đâu và không ghi vị trí của bạn; cần hỏi người khác thì bấm “Chép kết quả” rồi dán vào tin nhắn.</p>'); show(); ++run; await quick(o);
+}
+// Các mục không cần người dùng bấm hay cho phép gì. Chạy lại khi quay về từ Cài đặt của máy để thấy ngay chỗ vừa sửa
+async function quick(o) {
+  const my = run, put = (k, p, ms, d) => within(p, ms, d).then(v => { if (my === run) { o[k] = v; show(); } });
+  await Promise.all([put('db', luu(), 6000, false), put('sw', song(), 4000, false), put('wake', sang(), 3000, 0), put('voice', noi(), 3000, 2),
+    within(nav.storage && nav.storage.estimate ? nav.storage.estimate() : null, 3000, null).then(e => { if (e && e.quota > 0) o.room = Math.max(0, e.quota - (e.usage || 0)); }), within(nav.storage && nav.storage.persisted ? nav.storage.persisted() : false, 3000, false).then(v => { o.keep = !!v; }),
+    within(nav.permissions && nav.permissions.query ? nav.permissions.query({ name: 'geolocation' }) : null, 2000, null).then(p => { if (p && p.state) o.perm = p.state; }), within(mayChu(o), 6000, null)]);
+  if (my === run) show();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && A.sheetKind === 'may' && f) { f.map = map(); f.zone = new Date().getTimezoneOffset(); quick(f).catch(e => console.error(e)); } });
+// Đo tối đa 30 giây tới khi có vị trí đầu tiên, rồi thêm 12 giây để sai số thu nhỏ lại
+function gps(o) {
+  return new Promise(res => {
+    const t0 = performance.now(); let first = 0, best = Infinity, n = 0, id = null, end = false, cap = null; const stop = r => { if (end) return; end = true; halt = null; clearTimeout(cap); if (id !== null) nav.geolocation.clearWatch(id); res(r); }, good = () => ({ first, acc: best, n });
+    halt = () => stop(null); cap = setTimeout(() => stop(n ? good() : { err: 3 }), 30000);
+    id = nav.geolocation.watchPosition(p => { if (end) return; const a = p.coords.accuracy || 0; n++; if (!first) { first = Math.max(0.1, (performance.now() - t0) / 1000); clearTimeout(cap); cap = setTimeout(() => stop(good()), 12000); } best = Math.min(best, a); o.gps = { run: 1, acc: best }; show(); if (n >= 3 && best <= 6) stop(good()); }, e => { if (e.code === 1) stop({ err: 1 }); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+    if (end) nav.geolocation.clearWatch(id);
+  });
+}
+// Safari chỉ hỏi quyền dùng cảm biến ngay trong lần chạm nên phải gọi trước mọi việc chờ khác
+function huong() {
+  const W = window.DeviceOrientationEvent; if (!W) return Promise.resolve('khong');
+  const nghe = () => new Promise(r => { let lech = false; const F = ['deviceorientationabsolute', 'deviceorientation'], end = v => { for (const k of F) removeEventListener(k, on); r(v); }, on = ev => { const c = ev.webkitCompassHeading, a = ev.webkitCompassAccuracy; if (typeof c === 'number' ? !isFinite(c) : !(ev.absolute && typeof ev.alpha === 'number')) return; if (typeof c === 'number' && typeof a === 'number' && (a < 0 || a > 45)) lech = true; else end('co'); }; for (const k of F) addEventListener(k, on); setTimeout(() => end(lech ? 'lech' : 'im'), 3000); });
+  return typeof W.requestPermission === 'function' ? W.requestPermission().then(s => s === 'granted' ? nghe() : 'tu-choi', () => 'tu-choi') : nghe();
+}
+A.hooks.close.push(k => { if (k === 'may' && halt) halt(); });          // đóng bảng là thôi dò ngay, đỡ tốn pin và không chồng lên GPS của bản đồ
+A.acts.may = () => { open().catch(e => console.error(e)); };
+A.acts['may-gps'] = async () => { const o = f, my = run; if (!o || !nav.geolocation) return; const h = huong(), g = gps(o); o.huong = 'run'; o.gps = { run: 1 }; show(); h.then(v => { if (my === run) { o.huong = v; show(); } }); const r = await g; if (my !== run) return; o.gps = r || undefined; show(); };
+A.acts['may-chep'] = () => { if (f) A.copy(plain(f, judge(f), new Date().toLocaleString('vi-VN')), 'Đã chép kết quả. Dán vào Zalo hoặc thư để gửi.'); };
+A.hooks.set.push(() => '<div class="row"><button type="button" class="btn" data-act="may">Kiểm tra máy trước khi đi</button></div>');
+return Object.defineProperty(Core, 'facts', { get: () => f });
+})();
+if (typeof module !== 'undefined') module.exports = May;
 </script>
 <script>
 // Hướng dẫn ngay trong ứng dụng; cài lên màn hình chính; báo có bản mới; xin máy giữ dữ liệu lâu dài; nạp sẵn phông cho sơ đồ PDF.
@@ -15013,20 +15733,20 @@ function installHtml() {
   if (framed) return '<p>Bản đang mở là bản xem thử trong Claude: không dùng được GPS và không cài lên màn hình chính được. Khi đi thực địa, hãy mở địa chỉ web riêng của ứng dụng (địa chỉ bạn đã đưa ứng dụng lên).</p>';
   if (installed()) return '<p>Ứng dụng đã được cài và đang chạy toàn màn hình.</p>';
   if (ios) return ol(['Mở trang này bằng <b>Safari</b>.', 'Chạm nút <b>Chia sẻ</b> (hình ô vuông có mũi tên lên). Không thấy nút này thì chạm dấu ba chấm <b>⋯</b> cạnh thanh địa chỉ rồi chọn <b>Chia sẻ</b>.', 'Chọn <b>Thêm vào MH chính</b> (kéo danh sách xuống nếu chưa thấy). Có công tắc <b>Mở dưới dạng ứng dụng web</b> thì để bật. Chạm <b>Thêm</b>.', 'Từ nay mở ứng dụng bằng biểu tượng Mốc Ranh trên màn hình chính.']) +
-    '<p class="note">Nên cài trên iPhone: nếu chỉ mở trong Safari mà nhiều ngày không dùng, máy có thể tự xóa dữ liệu khảo sát đã lưu.</p>';
+    '<p class="note">Nên cài trước khi ghi số liệu: nếu chỉ mở trong Safari mà nhiều ngày không dùng, máy có thể tự xóa dữ liệu đã lưu. Dữ liệu đã ghi trong Safari có thể không sang theo ứng dụng cài sau; khi ấy bấm <b>Sao lưu</b> ở Safari rồi <b>Khôi phục</b> trong ứng dụng.</p>';
   return (askInstall ? '<div class="row"><button class="btn pri" type="button" data-act="h-install">Cài lên màn hình chính</button></div>' : '') +
     ol(['Mở trang này bằng <b>Chrome</b>.', 'Chạm nút <b>⋮</b> ở góc trên bên phải.', 'Chọn <b>Thêm vào màn hình chính</b> hoặc <b>Cài đặt ứng dụng</b>.']);
 }
 
 function html() {
   return '<p class="note">Chạm một mục để xem cách làm.</p>' +
-    sec('di', 'Một buổi đi kiểm kê', ol(['Còn ở nhà có mạng: vào <b>Dữ liệu</b>, chọn <b>Mở bản vẽ</b> để thêm bản đồ. Kiểm tra <b>Kinh tuyến trục</b> trong <b>Cài đặt</b>.', 'Vào <b>Kiểm kê</b>, lập danh sách thửa từ bảng thu hồi, từ số thửa trên bản đồ hoặc từ tệp Excel. Bước này có thể bỏ qua.', 'Ra thực địa, chạm <b>GPS</b>. Dải trên cùng báo bạn đang đứng trên thửa nào.', 'Chạm <b>Kiểm kê</b> ngay trên dải ấy, ghi chủ sử dụng, tài sản, chụp ảnh. Ghi tới đâu lưu tới đó.', 'Làm xong thì đánh dấu <b>Đã xong</b>; thửa đổi màu trên bản đồ để biết còn sót chỗ nào.', 'Cuối ngày vào <b>Kiểm kê</b>, chọn xuất Excel và <b>Sao lưu</b>.'])) +
+    sec('di', 'Một buổi đi kiểm kê', ol(['Còn ở nhà có mạng: vào <b>Dữ liệu</b>, chọn <b>Mở bản vẽ</b> để thêm bản đồ. Kiểm tra <b>Kinh tuyến trục</b> trong <b>Cài đặt</b>, và chạy <b>Kiểm tra máy trước khi đi</b> ở cùng chỗ đó.', 'Vào <b>Kiểm kê</b>, lập danh sách thửa từ bảng thu hồi, từ số thửa trên bản đồ hoặc từ tệp Excel. Bước này có thể bỏ qua.', 'Ra thực địa, chạm <b>GPS</b>. Dải trên cùng báo bạn đang đứng trên thửa nào.', 'Chạm <b>Kiểm kê</b> ngay trên dải ấy, ghi chủ sử dụng, tài sản, chụp ảnh. Ghi tới đâu lưu tới đó.', 'Làm xong thì đánh dấu <b>Đã xong</b>; thửa đổi màu trên bản đồ để biết còn sót chỗ nào.', 'Cuối ngày vào <b>Kiểm kê</b>, chọn xuất Excel, lập biên bản Word từng hộ nếu cần, và <b>Sao lưu</b>.'])) +
     sec('mo', 'Mở bản vẽ', ol(['Vào <b>Dữ liệu</b> ở hàng nút dưới cùng (hoặc chạm tên bản vẽ ở góc trên bên trái), chọn <b>Mở bản vẽ</b>.', 'Chọn tệp trong máy, Zalo, Google Drive… Dữ liệu chỉ đọc trên máy này, không gửi đi đâu.', 'Vuốt để di chuyển, chụm hai ngón để phóng to thu nhỏ. Lạc mất bản vẽ thì chạm <b>Toàn bộ</b>.']) +
       (ios ? '<p>Tệp nằm trong Zalo: mở tệp, chạm nút <b>Chia sẻ</b>, chọn <b>Lưu vào Tệp</b>; sau đó quay lại đây chọn <b>Mở bản vẽ</b> và tìm tệp trong mục Tệp.</p>'
         : '<p>Tệp nằm trong Zalo: lưu tệp về máy rồi chọn <b>Mở bản vẽ</b>. Nếu đã cài ứng dụng lên màn hình chính, có thể chạm <b>Chia sẻ</b> trên tệp và chọn thẳng Mốc Ranh.</p>') +
-      '<p>Đọc được: DGN V7 và V8, DWG, DXF, Shapefile, KML, KMZ, GeoJSON, GPX, danh sách điểm CSV hoặc TXT, bảng tọa độ trong tệp Excel (.xlsx) và Word (.docx). Với Shapefile, chọn cùng lúc các tệp .shp, .shx, .dbf, .prj, hoặc nén chung thành một tệp .zip. Gói .zip chứa nhiều bản vẽ cũng mở được.</p>' +
+      '<p>Đọc được: DGN V7 và V8, DWG, DXF, Shapefile, KML, KMZ, GeoJSON, GPX, danh sách điểm CSV hoặc TXT, bảng tọa độ trong tệp Excel (.xlsx, .xls) và Word (.docx, .doc), kể cả chữ gõ bằng phông .VnTime, VNI. Với Shapefile, chọn cùng lúc các tệp .shp, .shx, .dbf, .prj, hoặc nén chung thành một tệp .zip. Gói .zip chứa nhiều bản vẽ cũng mở được.</p>' +
       '<p>Tệp KML, GeoJSON, Shapefile thường ghi số thửa trong bảng thuộc tính hoặc trong tên từng thửa, không vẽ thành chữ. Ứng dụng lấy số ấy viết lên bản đồ và dùng như bản vẽ CAD.</p>' +
-      '<p>Chưa đọc được: PDF, .rar, .7z và tệp Office đời cũ (.xls, .doc).</p>' +
+      '<p>Chưa đọc được: PDF, .rar, .7z, Word trước đời 1997 và tệp Excel, Word có đặt mật khẩu.</p>' +
       '<p><b>Chồng thêm bản vẽ</b> dùng để xem chung tờ bản đồ địa chính với ranh thiết kế hoặc các tờ bên cạnh. Trong <b>Dữ liệu</b> có danh sách tệp đang mở và tệp đã lưu trên máy; chạm hình con mắt để ẩn, hiện từng tệp, chạm vào tệp để đổi tên, chỉnh độ đậm nhạt, xếp vào thư mục.</p>') +
     sec('ktt', 'Đặt đúng kinh tuyến trục', '<p>Đây là bước quan trọng nhất trước khi dùng GPS: sai kinh tuyến trục thì bản vẽ lệch hàng chục ki-lô-mét.</p>' +
       ol(['Vào <b>Cài đặt</b>, gõ tên tỉnh theo tên cũ trước ngày 01/7/2025, chọn đúng dòng.', 'Đối chiếu với kinh tuyến trục, múi chiếu ghi ở khung bản đồ.', 'Trong <b>Cài đặt</b>, mục <b>Nền bản đồ</b>, chọn <b>Ảnh vệ tinh</b>: đường, bờ ruộng phải trùng với nét vẽ. Nếu lệch, hỏi lại đơn vị đo đạc.']) +
@@ -15047,6 +15767,7 @@ function html() {
       '<p>Ranh của dự án khác vẽ chung lớp với nét thửa: ứng dụng nhận ra nhờ đường ấy cắt ngang nhiều thửa, và ghi rõ ở dòng của thửa. Đường chỉ cắt qua một thửa, hoặc có góc trùng đúng góc thửa, thì có khi không nhận ra. Chắc nhất là để ở lớp riêng rồi tắt lớp ấy trước khi thống kê.</p>' +
       '<p class="note">Số liệu tính từ bản vẽ số, dùng để tham khảo và đối chiếu; không thay thế kết quả đo đạc, trích đo địa chính.</p>') +
     sec('gps', 'Đi thực địa với GPS', ol(['Chạm <b>GPS</b> và cho phép dùng vị trí. Chấm xanh là chỗ bạn đứng, vòng nhạt là sai số.', 'Đặt đích: chọn một góc thửa, hoặc vào <b>Tới điểm</b> nhập tọa độ (X, Y hoặc vĩ độ, kinh độ; dán được cả cặp).', 'Đi theo đường nét đứt; ô đen phía trên báo khoảng cách và hướng còn lại. Chạm dấu × trên ô ấy để dừng.', 'Khi GPS đang bật, dải trên cùng bản đồ luôn báo bạn đang đứng trên thửa nào, loại đất, diện tích. Đứng sát ranh hoặc trên đường, bờ ruộng thì có số các thửa ngay cạnh. Chạm vào dải để xem thửa.']) +
+      (typeof Loa !== 'undefined' ? '<p>Muốn nhìn đường chứ không nhìn màn hình: trong <b>Cài đặt</b>, mục <b>Đi thực địa</b>, bật <b>Đọc to số thửa khi bước sang thửa khác</b>. Máy nói số thửa và tiến độ kiểm kê, nói rõ khi sát ranh, khi mất tín hiệu; không đọc tên chủ. Màn hình phải để sáng.</p>' : '') +
       '<p>Khi bản vẽ không đủ rõ, dải báo nói ra để bạn nhìn lại bản đồ trước khi ghi:</p>' + ul(['<b>Có điều cần kiểm tra</b>: chạm vào dải để đọc lời nhắc của thửa ấy.', '<b>3 hoặc 2</b>: trong thửa ghi cả hai số, một số có thể là số tầng nhà. Diện tích là của cả thửa; mở <b>Kiểm kê</b> rồi chọn đúng số.', '<b>Chỗ này ghi số 2, được coi là số tầng nhà</b>: nếu 2 đúng là số thửa thì diện tích đang báo gồm cả thửa bên cạnh.', '<b>Có thể cùng thửa 145</b>: chỗ đang đứng không có số thửa, có khi chỉ là phần nhà của thửa 145.']) +
       '<p>Màn hình tắt hoặc chuyển sang ứng dụng khác thì điện thoại ngừng gửi vị trí. Mở lại, dải báo ghi <b>Đang lấy lại vị trí GPS</b> cho tới khi có vị trí mới, thường vài giây; lúc ấy đừng vội ghi phiếu. Màn hình hay tự tắt giữa chừng thì ' + (ios ? 'vào <b>Cài đặt</b> của iPhone, mục <b>Màn hình &amp; Độ sáng</b>, <b>Tự động khóa</b>, chọn thời gian dài hơn' : 'vào <b>Cài đặt</b> của máy, tăng thời gian tự tắt màn hình') + '.</p>' +
       '<p>Vừa bật GPS, vài giây đầu sai số còn lớn: dải báo ghi <b>GPS còn sai tới</b> bao nhiêu mét và chưa nói đang đứng ở thửa nào. Để lâu vẫn báo sai số tính bằng km thì điện thoại đang chỉ cho vị trí gần đúng: ' + (ios ? 'vào <b>Cài đặt</b>, <b>Quyền riêng tư &amp; Bảo mật</b>, <b>Dịch vụ định vị</b>, <b>Trang web Safari</b>, bật <b>Vị trí chính xác</b>' : 'vào <b>Cài đặt</b> của máy, cho trình duyệt dùng vị trí chính xác') + '.</p>' +
