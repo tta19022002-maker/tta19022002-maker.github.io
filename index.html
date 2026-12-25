@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-86c1a5aafd">
+<meta name="ban" content="mocranh-a6d7a0b33f">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -514,7 +514,7 @@ body[data-gc] #toast:not(.up) { bottom: calc(var(--gcb, 90px) + 18px) !important
 .gc-trash .btn { flex: none; }
 #gcTxt { width: 100%; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); font: 16px/1.4 var(--f-body); resize: none; }
 /* Bảng công cụ thấp như bảng đo để tâm ngắm không bị che */
-#sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"] { max-height: 44%; }
+#sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="gps-c"] { max-height: 44%; }
 .gc-on td { background: color-mix(in srgb, var(--stake) 14%, transparent); }
 .gc-tl li { padding: 0; }
 .gc-tl li > button { min-height: 60px; margin: 0; }
@@ -599,15 +599,15 @@ body[data-sheet] #stand .act { display: none; }
 /* nối bố cục với thanh vẽ ghi chú và bảng đo góc, tra tọa độ */
 body[data-gc] #hello, body[data-gc] .tools2, body[data-gc] #guide { display: none; }
 body[data-gc] .tools { bottom: calc(var(--gcb, 90px) + 16px); }
-#sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"] { max-height: calc(46% - var(--tabs)); }
-@media (orientation: landscape) and (max-height: 520px) { body[data-gc] .tools { bottom: 8px; } #sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"] { max-height: none; } }
+#sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="gps-c"] { max-height: calc(46% - var(--tabs)); }
+@media (orientation: landscape) and (max-height: 520px) { body[data-gc] .tools { bottom: 8px; } #sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="gps-c"] { max-height: none; } }
 #sheet[data-kind="kk-f"], #sheet[data-kind="kk-i"], #sheet[data-kind="kk-p"] { max-height: calc(72% - var(--tabs)); }
 #sheet[data-kind="kk"] { max-height: calc(70% - var(--tabs)); }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) { #sheet[data-kind^="kk"] { max-height: none; } }
 @media (orientation: landscape) and (max-height: 520px) { body[data-gc] #stand { display: none; } .list li .kk-ops button { min-width: 44px; } .kk-ops { gap: 4px; } }
 .btn.sm { min-width: 44px; }
 /* đang đo, đang vẽ: nhường cả mặt bản vẽ, dải báo thửa tạm ẩn */
-body[data-gc] #stand, body[data-sheet="measure"] #stand, body[data-sheet="gc-goc"] #stand, body[data-sheet="gc-td"] #stand { display: none; }
+body[data-gc] #stand, body[data-sheet="measure"] #stand, body[data-sheet="gc-goc"] #stand, body[data-sheet="gc-td"] #stand, body[data-sheet="gps-c"] #stand { display: none; }
 .btn, #sheet button { min-width: 44px; }
 /* iPhone chạy iOS 15 đến 16.1 chưa có color-mix: nền trong suốt thì chữ chìm vào bản vẽ, nên dùng màu đặc */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
@@ -620,6 +620,26 @@ body[data-gc] #stand, body[data-sheet="measure"] #stand, body[data-sheet="gc-goc
 #stage.kin .tools, #stage.kin .tools2 { visibility: hidden; }
 body #toast.hi { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 3px); bottom: auto !important; left: 14px; right: 82px; padding: 7px 12px; line-height: 1.3; z-index: 6; }
 @media (max-width: 340px) { body #toast.hi { left: 6px; font-size: 12px; } }
+/* Chỉnh GPS */
+.gp-now { margin: 0 0 8px; padding: 7px 11px; border-left: 4px solid var(--fix); border-radius: 6px; background: var(--paper); font-size: 14.5px; line-height: 1.4; }
+.gp-l { margin: 0 0 10px; padding-left: 22px; }
+.gp-l li { margin-bottom: 7px; }
+.gp-l li::marker { font-weight: 600; }
+.gp-how { margin: 0 0 7px; }
+#sheet[data-kind="gps-c"] #sheetBody { display: flex; flex-direction: column; }
+#sheet[data-kind="gps-c"] #sheetBody > * { flex: none; }
+#stand small span.lg { white-space: normal; }
+/* điện thoại thấp: nút bấm phải nằm trọn trong bảng, dải báo không che chỗ đang đứng */
+@media (orientation: portrait) and (max-height: 700px) {
+  #sheet[data-kind="gps-c"] > header { padding: 3px 16px 1px; }
+  #sheet[data-kind="gps-c"] h2 { font-size: 18px; }
+  .gp-how { font-size: 14px; line-height: 1.35; margin-bottom: 5px; }
+  .gp-now { font-size: 13.5px; line-height: 1.35; padding: 5px 10px; margin-bottom: 6px; }
+}
+@media (orientation: portrait) and (max-height: 600px) { #sheet[data-kind="gps-c"] .gp-how { order: 1; margin-top: 8px; } #sheet[data-kind="gps-c"] .gp-how ~ .row, #sheet[data-kind="gps-c"] .note { order: 2; } #stand .lg { display: none; } }
+#gpBad:not(:empty) + .gp-how { display: none; }          /* đang có lời cảnh báo thì nó đứng vào chỗ lời dặn, nút xác nhận thấy ngay */
+#gpBad .warn { margin: 0 0 6px; }
+#gpBad .row { margin: 0 0 8px; }
 /* Phương án đất */
 #stand strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; font: 600 16px/1.25 var(--f-body); overflow-wrap: anywhere; }
 #sheet[data-kind="kk-pa"], #sheet[data-kind="kk-pm"], #sheet[data-kind="kk-pd"] { max-height: 74%; }
@@ -732,7 +752,7 @@ body #toast.hi { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 3px)
   <div id="roMore" hidden>
     <div class="sub"><span id="outLL">—</span><span id="outZone"></span><span id="roScale"></span></div>
     <div class="ro-gps" id="roGps"></div>
-    <div class="ro-btn"><button class="btn sm" id="roCopy" type="button">Sao chép tâm ngắm</button><button class="btn sm" id="roCopyGps" type="button">Sao chép GPS</button></div>
+    <div class="ro-btn"><button class="btn sm" id="roCopy" type="button">Sao chép tâm ngắm</button><button class="btn sm" id="roCopyGps" type="button">Sao chép GPS</button><button class="btn sm" id="roFix" type="button">Chỉnh GPS</button></div>
   </div>
 </footer>
 
@@ -7282,6 +7302,105 @@ if (typeof module !== 'undefined') module.exports = Bat;
 </script>
 <script>
 'use strict';
+// Lọc vị trí GPS trước khi đưa lên bản đồ. Điện thoại báo từng vị trí rời rạc: lúc đứng yên thì các lần đo nhảy quanh, thỉnh thoảng chen một lần rất sai (dò theo Wi-Fi, trạm phát sóng), có khi im hẳn vì máy không động đậy.
+// - Đứng yên (cảm biến chuyển động cho biết): lấy trung bình các lần đo, lần nào máy báo sai số nhỏ thì nặng hơn; không cộng thêm sai số khi máy im tiếng.
+// - Đang đi, hoặc không biết đang đi hay đứng: dùng ngay lần đo mới, không làm chấm xanh chậm lại phía sau; riêng lần đo kém hẳn so với vị trí đang có thì không để nó kéo đi.
+// - Phần chỉnh: độ lệch giữa vị trí máy báo và một điểm thật người dùng chỉ ra trên bản đồ, cộng vào mọi lần đo sau đó.
+// Không dùng App nên chạy được trong Node (test/dinhvi.test.js). Thời gian tính bằng mili giây, khoảng cách bằng mét.
+const Dinhvi = (() => {
+const WALK = 1.3, RUNS = 3600000, REACH = 2000;          // WALK: quãng có thể đi bộ mỗi giây; phần chỉnh dùng được RUNS, trong vòng REACH mét quanh chỗ chỉnh: sai lệch của GPS đổi dần theo giờ và theo nơi
+const KY = 110700, kx = lat => 111320 * Math.cos(lat * Math.PI / 180), gap = (a, b) => Math.hypot((b.lon - a.lon) * kx(a.lat), (b.lat - a.lat) * KY);
+
+// ---------- Đang đi hay đứng yên ----------
+// Độ lớn gia tốc (m/s²) lúc cầm máy đứng yên gần như không đổi, đi bộ thì lên xuống theo từng bước. Xét độ dao động trong từng giây, bỏ 15% số đo ở mỗi đầu: chạm tay vào màn hình chỉ làm nẩy vài số đo nên không tính là đi
+const HI = 0.5, LO = 0.3, LEAP = 2.5, DEAF = 1500;
+function mover() {
+  let t0 = 0, b = [], w = [], still = null, since = 0, last = -1e9;
+  return {
+    add(a, t) {
+      if (typeof a !== 'number' || !(a >= 0 && a < 1e4)) return; if (t - last > DEAF || t < last) { b = []; w = []; still = null; t0 = t; } last = t; if (b.length < 500) b.push(a); if (t - t0 < 1000) return; const n = b.length;
+      if (n >= 8) { b.sort((x, y) => x - y); const c = Math.floor(n * 0.15); w.push({ v: (b[n - 1 - c] - b[c]) / 2, t: t0 }); if (w.length > 3) w.shift(); const l = w.length, hi = w.filter(o => o.v >= HI).length;
+        if (hi > 1 || w[l - 1].v >= LEAP) still = false; else if (l > 1 && w[l - 1].v < LO && w[l - 2].v < LO) { if (still !== true) since = w[l - 2].t; still = true; } }
+      b = []; t0 = t;
+    },
+    // Đứng yên từ lúc nào (ms), null là đang đi hoặc không biết
+    calm: now => now - last <= DEAF && still === true ? since : null,
+    state: now => now - last <= DEAF ? still : null
+  };
+}
+
+// ---------- Trung bình các lần đo tại một chỗ ----------
+// Chỉ lấy các lần có sai số không quá 1,5 lần lần tốt nhất, nặng nhẹ theo 1/sai số²
+function mean(l) {
+  if (!l.length) return null; const ef = f => Math.max(f.acc || 0, 0.5), best = Math.min.apply(null, l.map(ef)), use = l.filter(f => ef(f) <= best * 1.5); let sw = 0, la = 0, lo = 0;
+  for (const f of use) { const k = 1 / (ef(f) * ef(f)); sw += k; la += k * f.lat; lo += k * f.lon; } const o = { lat: la / sw, lon: lo / sw, n: use.length, acc: Math.min.apply(null, l.map(f => f.acc || 0)), spread: 0 };
+  for (const f of use) o.spread = Math.max(o.spread, gap(o, f)); return o;
+}
+
+function create() {
+  const mo = mover(); let e = null, alt = null, off = null, raws = [], hold = 0, seen = false, told = '';
+  // e: vị trí đang có. r: sai số lúc f; g: quãng có thể đã đi thêm từ f tới t; n, W, best, v: số lần đo, tổng trọng số, sai số nhỏ nhất, các lần đo tản ra gấp mấy (bình phương) sai số máy báo; s, k: trung bình ngắn hạn và số lần liền nó rời xa; odd: có lần đo nói khác hẳn; pin: người dùng chỉ đúng chỗ đứng
+  const wt = a => 1 / Math.max(a, 1) ** 2, round1 = v => Math.round(v * 10) / 10, toward = (p, q, k) => { p.lat += k * (q.lat - p.lat); p.lon += k * (q.lon - p.lon); };
+  const start = (p, a, now, o) => { alt = null; e = Object.assign({ lat: p.lat, lon: p.lon, r: a, g: 0, f: now, t: now, n: 1, W: wt(a), best: a, v: 0, s: { lat: p.lat, lon: p.lon }, k: 0, odd: 0, pin: false, sp: 0 }, o); };
+  // Đứng yên từ lúc nào. Mở màn chỉnh thì người dùng được dặn đứng yên: máy không có cảm biến cũng coi là đứng yên
+  const quiet = now => { const c = mo.calm(now); return c !== null ? c : hold && mo.state(now) === null ? hold : null; };
+  // Cộng quãng có thể đã đi từ lần tính trước; đoạn biết chắc là đứng yên thì không cộng
+  const pass = now => { if (!e || now <= e.t) return; const c = quiet(now), to = c === null ? now : Math.min(now, Math.max(e.t, c)); e.g += Math.max(WALK, 1.3 * e.sp) * (to - e.t) / 1000; e.t = now; };
+  // Sai số lúc này. Quãng có thể đã đi chỉ tính vào khi quá 4 giây chưa có lần đo mới; all: tính ngay
+  const err = (now, all) => { if (!e) return 0; pass(now); return Math.max(e.odd, e.g < 0.05 || (!all && now - e.f <= 4000) ? e.r : Math.round(e.r + e.g)); };
+  const shift = p => off ? { lat: p.lat + off.dy / KY, lon: p.lon + off.dx / kx(p.lat) } : { lat: p.lat, lon: p.lon };
+  // Lần đo rơi hẳn ra ngoài sai số của cả hai bên: chờ nó lặp lại đủ need lần mới tin
+  const other = (p, a, need, now) => { if (alt && gap(alt, p) <= 2 * Math.hypot(a, alt.a)) { toward(alt, p, 1 / (alt.n + 1)); alt.n++; alt.a = Math.min(alt.a, a); } else alt = { lat: p.lat, lon: p.lon, a, n: 1 }; if (alt.n < need) return false; start(alt, alt.a, now); return true; };
+  /* Nhận một lần đo của máy: p = { lat, lon, acc, speed, age }, age (ms) là lần đo ấy đã cũ bao lâu. old: vị trí máy nhớ từ trước, chỉ dùng tạm tới khi có lần đo mới. Trả về vị trí đưa lên bản đồ:
+     { lat, lon, acc, still, n, off, pin, rlat, rlon, racc }; rlat, rlon, racc là riêng lần đo này, đã cộng phần chỉnh, chưa lấy trung bình */
+  function push(p, now, old) {
+    told = ''; if (off && (now - off.t > RUNS || now < off.t - 60000 || gap(off, p) > REACH)) { told = gap(off, p) > REACH ? 'xa' : 'lau'; off = null; }
+    const age = Math.max(0, p.age || 0), a = age > 4000 ? Math.round(p.acc + WALK * age / 1000) : p.acc, q = shift(p), sp = typeof p.speed === 'number' && p.speed > 0 ? p.speed : 0, still = quiet(now) !== null && sp < 0.8 && !old;
+    if (!still || !seen) raws = []; seen = still; raws.push({ lat: p.lat, lon: p.lon, acc: a, speed: p.speed }); if (raws.length > 120) raws.shift();
+    pass(now); let exact = false;
+    if (!e || old || e.old || gap(e, q) > 20000) { start(q, a, now, { old: !!old }); exact = true; }
+    else {
+      const d = gap(e, q), pred = e.r + e.g, big = d > 2 * Math.hypot(Math.max(a, 1), pred);
+      if (still && e.g < 1) {
+        if (e.pin) e.f = now;
+        else if (big) { if (a < 0.7 * e.r) { start(q, a, now); exact = true; } else if (!other(q, a, 3, now)) { e.f = now; e.odd = Math.round(d / 2); } }
+        else {
+          const w = wt(a), k = w / (e.W + w); alt = null; e.odd = 0; e.best = Math.min(e.best, a); e.v += (d * d / (Math.max(a, 1) ** 2 + e.r * e.r) - e.v) * k; toward(e, q, k); e.W = Math.min(e.W + w, 40 * wt(e.best)); e.n++; e.r = e.v > 1.25 ? round1(e.best * 0.9 * Math.sqrt(e.v)) : e.best; e.g = 0; e.f = now;
+          // đi rất chậm, êm tay thì cảm biến có thể tưởng là đứng yên: trung bình của mấy lần đo gần đây rời hẳn chỗ cũ thì theo nó
+          toward(e.s, q, 0.35); e.k = gap(e.s, e) > Math.max(3, 0.8 * a) ? e.k + 1 : 0; if (e.k > 3) start(e.s, a, now);
+        }
+      } else if (a <= 2 * pred) { start(q, a, now); exact = true; }
+      else if (big) { if (!other(q, a, 2, now)) Object.assign(e, { r: Math.round(Math.max(pred, Math.min(d / 2, a))), g: 0, f: now, pin: false, odd: 0 }); }
+      else { const m = { lat: e.lat, lon: e.lon }; toward(m, q, pred * pred / (pred * pred + a * a)); start(m, round1(pred), now); }          // sai số không nhỏ đi: các lần đo kém liền nhau thường cùng lệch về một phía, gom lại không đúng hơn
+    }
+    e.sp = sp; if (exact && age) { e.f = now - age; e.r = p.acc; e.g = still ? 0 : WALK * age / 1000; }
+    return out(q, a, now, still);
+  }
+  const out = (q, a, now, still) => ({ lat: e.lat, lon: e.lon, acc: err(now), still, n: e.n, pin: e.pin, off: off ? { d: Math.hypot(off.dx, off.dy), dx: off.dx, dy: off.dy, t: off.t, acc: off.acc } : null, rlat: e.pin ? e.lat : q.lat, rlon: e.pin ? e.lon : q.lon, racc: e.pin ? e.r : a });
+  // Người dùng chỉ ra đang đứng đúng ở q. keep: dời cả các lần đo sau theo chỗ này; không thì chỉ ghim tại chỗ, đi tiếp là thôi
+  function at(q, now, keep) {
+    const m = mean(raws); if (keep && m) off = { dx: (q.lon - m.lon) * kx(m.lat), dy: (q.lat - m.lat) * KY, t: now, acc: m.acc, lat: q.lat, lon: q.lon }; start(q, 2, now, { pin: true }); return out(q, 2, now, quiet(now) !== null);
+  }
+  // Bỏ phần chỉnh và chỗ đang ghim: về trung bình các lần máy báo tại chỗ
+  function drop(now) { off = null; const m = mean(raws), still = quiet(now) !== null; if (!m) { e = alt = null; return null; } start(m, m.acc, now, { n: m.n, W: Math.min(m.n, 40) * wt(m.acc) }); return out(m, m.acc, now, still); }
+  return {
+    push, at, drop, err, shift, quiet, motion: mo.add, state: mo.state,
+    // Trung bình các lần máy báo tại chỗ đang đứng, chưa cộng phần chỉnh
+    get here() { return mean(raws); },
+    // Từng lần đo tại chỗ đang đứng, đã cộng phần chỉnh; đang ghim thì không có gì để lấy trung bình
+    get fixes() { return e && !e.pin ? raws.map(r => Object.assign(shift(r), { acc: r.acc, speed: r.speed })) : []; },
+    // Mở màn chỉnh (now) hay đóng (0). Chưa biết chắc trước đó đứng yên thì chỉ giữ lần đo cuối, dùng tạm tới khi có lần đo mới
+    hold(now) { if (now && !hold) { hold = now; if (mo.state(now) !== true) { raws = raws.slice(-1); seen = false; } } else if (!now) hold = 0; },
+    get off() { return off; }, set off(o) { off = o && isFinite(o.dx) && isFinite(o.dy) && isFinite(o.t) && isFinite(o.lat) && isFinite(o.lon) ? o : null; }, get told() { return told; },
+    reset() { e = alt = null; raws = []; seen = false; }
+  };
+}
+return { create, mover, mean, gap, KY, kx, WALK, RUNS, REACH };
+})();
+if (typeof module !== 'undefined') module.exports = Dinhvi;
+</script>
+<script>
+'use strict';
 // Lõi ứng dụng Mốc Ranh: trạng thái, mở tệp, hệ tọa độ, vẽ, chọn, đo, tìm, GPS.
 // survey.js (dữ liệu khảo sát) và output.js (xuất tệp, sơ đồ thửa PDF) gắn thêm qua App.acts và App.hooks.
 const App = (() => {
@@ -8034,13 +8153,16 @@ function gpsKv(g) {
   l.push(['Vĩ độ', g.lat.toFixed(7) + '°'], ['Kinh độ', g.lon.toFixed(7) + '°'], ['Độ cao', g.alt === null ? '—' : fx(g.alt, 1) + ' m' + (g.altAcc === null ? '' : ' ±' + fx(g.altAcc, 0))], ['Tốc độ', g.speed === null ? '—' : kmh(g.speed)], ['Sai số', '±' + fx(g.acc, 1) + ' m'], ['Đo lúc', clock(g.time)]);
   return l;
 }
+// Vị trí đang hiện do đâu mà có: trung bình lúc đứng yên, đã chỉnh theo điểm rõ, đang ghim
+const gpsHow = g => [g.pin && !g.off ? 'Đang giữ ở chỗ bạn chỉ, đi tiếp thì theo lại GPS.' : g.still && g.n > 1 && !g.pin ? 'Đang đứng yên: lấy trung bình ' + g.n + ' lần đo.' : '', g.off ? 'Đã chỉnh ' + fx(g.off.d, 1) + ' m theo điểm bạn chỉ lúc ' + clock(g.off.t).slice(0, 5) + '.' : ''].filter(Boolean).join(' ');
 function more() {
   const mm = (D.mp || 1) / (view.s * D.kf) / PX, k = Math.pow(10, Math.max(0, Math.floor(Math.log10(mm)) - 1)), t = 'Tỷ lệ xem khoảng 1:' + (mm < 10 ? fx(mm, 1) : (Math.round(mm / k) * k).toLocaleString('vi-VN')); if ($('roScale').textContent !== t) $('roScale').textContent = t;
-  const h = gps ? '<b class="lb">GPS' + (gps.lost ? (gps.lost === 2 ? ' · đang lấy lại, số đo cuối' : ' · mất tín hiệu, số đo cuối') : '') + '</b><div class="ro-kv">' + gpsKv(gps).map(x => '<div><span class="lb">' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div><small>Độ cao GPS, chỉ tham khảo.</small>'
+  const h = gps ? '<b class="lb">GPS' + (gps.lost ? (gps.lost === 2 ? ' · đang lấy lại, số đo cuối' : ' · mất tín hiệu, số đo cuối') : '') + '</b><div class="ro-kv">' + gpsKv(gps).map(x => '<div><span class="lb">' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div><small>' + (gpsHow(gps) ? gpsHow(gps) + ' ' : '') + 'Độ cao GPS, chỉ tham khảo.</small>'
     : '<b class="lb">GPS</b><small>' + (gpsWatch !== null ? 'Đang chờ vị trí.' : 'Đang tắt. Bấm nút GPS trên bản đồ để bật.') + '</small>';
   if (more.h !== h) { more.h = h; $('roGps').innerHTML = h; $('roCopyGps').disabled = !gps; }
 }
 function readoutUi() { $('roMore').hidden = !S.ro; $('roHead').setAttribute('aria-expanded', !!S.ro); $('readout').classList.toggle('open', !!S.ro); dirty = true; }
+$('roFix').onclick = () => { if (acts['gps-c']) acts['gps-c'](); };
 $('roHead').onclick = () => { S.ro = S.ro ? 0 : 1; saveS(); readoutUi(); };
 const sysText = () => D.geo ? gridName() + ', KTT ' + merLabel(S.lon0) + ', múi ' + S.zone + '°' : 'tọa độ cục bộ của bản vẽ', two = (E, N) => xy(E, N).map((v, i) => AX()[i].replace(' (m)', '') + ' ' + fx(v, 3)).join('  ');
 $('roCopy').onclick = () => { const q = aims() && dotWay() ? aimPt() : freePt(view.cx, view.cy), p = q.s, w = D.geo ? Geo.fromMerc(q.v[0], q.v[1]) : null; copy(two(p[0], p[1]) + '\n' + sysText() + (w ? '\nWGS-84 ' + w[0].toFixed(7) + ', ' + w[1].toFixed(7) : ''), 'Đã sao chép tọa độ tâm ngắm.'); };
@@ -8961,6 +9083,8 @@ const useTheme = () => { const r = document.documentElement; if (S.theme) r.data
 changes.sTheme = t => { S.theme = t.value === 'dark' || t.value === 'light' ? t.value : ''; saveS(); useTheme(); readTheme(); snap.ok = false; };
 changes.sUnit = t => { setUnit(t.value); again(showSettings); };
 changes.sBase = t => setBase(t.value);
+// Bám theo chỗ đang đứng hay không, cho mô-đun khác gọi
+function track(v) { if (!v) { unfollow(); return; } if (gpsWatch === null || !gps || !gps.v) return; follow = true; gpsUi(gps.lost ? 'wait' : 'on'); centerOn(gps.v[0], gps.v[1]); }
 function unfollow() { follow = headUp = false; if (spin) { spin = false; moving = false; } if (gpsWatch !== null) $('btnGps').setAttribute('aria-pressed', 'false'); }
 // ll: điểm biết chắc kinh, vĩ độ (lấy từ KML, nhập theo kinh vĩ độ), đổi kinh tuyến trục thì giữ chỗ trên mặt đất
 // xy: gõ bằng hai số X, Y
@@ -9466,8 +9590,9 @@ const dirOf = () => { const h = heading !== null ? heading : gps ? gps.course : 
 function gpsUi(st) { const b = $('btnGps'); b.classList.toggle('head', headUp && st !== 'off'); b.setAttribute('aria-label', 'GPS' + (headUp && st !== 'off' ? ', bản đồ xoay theo hướng đi' : '')); b.classList.toggle('on', st === 'on'); b.classList.toggle('wait', st === 'wait'); b.setAttribute('aria-pressed', follow && st === 'on'); }
 let wl = null, compassOn = false, lostT = null, gpsWarned = false;
 // Máy khóa màn hình, chuyển sang ứng dụng khác hoặc trình duyệt treo thì vị trí ngừng gửi mà không có lời báo lỗi nào. Tự canh: im quá QUIET thì đăng ký nhận vị trí lại;
-// quá STALE vẫn chưa có vị trí mới thì thôi coi chỗ cũ là chỗ đang đứng. Trong lúc chờ, sai số lớn dần theo quãng có thể đã đi bộ (WALK, m mỗi giây).
-const QUIET = 8000, STALE = 15000, WALK = 1.3; let fixAt = 0, heardAt = 0, asks = 0, lag0 = null, oldT = null, dogT = null, sadAt = 0, wokeAt = 0, heard = false;          // heard: trình duyệt đã trả lời ít nhất một lần, tức là hộp hỏi quyền đã được bấm
+// quá STALE vẫn chưa có vị trí mới thì thôi coi chỗ cũ là chỗ đang đứng. Trong lúc chờ, sai số lớn dần theo quãng có thể đã đi bộ (dinhvi.js).
+// Cảm biến cho biết máy vẫn đứng yên thì chỗ cũ vẫn đúng, giữ tới CALM: iPhone đứng yên thường không gửi thêm vị trí. calmAt: lần gần nhất còn biết chắc như vậy
+const QUIET = 8000, STALE = 15000, CALM = 180000, Dv = Dinhvi.create(); let calmAt = 0, askNo = 0, moveOn = false, fixAt = 0, heardAt = 0, asks = 0, lag0 = null, oldT = null, dogT = null, sadAt = 0, wokeAt = 0, heard = false;          // heard: trình duyệt đã trả lời ít nhất một lần, tức là hộp hỏi quyền đã được bấm
 async function wakeOn() { try { if ('wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (e) {} }
 function wakeOff() { if (wl) { try { wl.release(); } catch (e) {} wl = null; } }
 document.addEventListener('visibilitychange', () => {
@@ -9491,47 +9616,55 @@ function onOri(ev) {
   h = (h + so + 360) % 360;
   if (heading === null || Math.abs(((h - heading + 540) % 360) - 180) > 2) { heading = h; if (gps) dirty = true; }
 }
+const onMove = ev => { const a = gpsWatch !== null && ev.accelerationIncludingGravity; if (a && typeof a.x === 'number' && typeof a.y === 'number' && typeof a.z === 'number') Dv.motion(Math.hypot(a.x, a.y, a.z), Date.now()); };
+// La bàn và cảm biến chuyển động. iPhone hỏi một lần cho cả hai, và chỉ hỏi ngay trong lần chạm
 function startCompass() {
-  const DOE = window.DeviceOrientationEvent; if (!DOE || compassOn) return;
-  const add = () => { compassOn = true; window.addEventListener('deviceorientationabsolute', onOri); window.addEventListener('deviceorientation', onOri); };
+  const DOE = window.DeviceOrientationEvent, DME = window.DeviceMotionEvent;
+  const move = () => { if (!DME || moveOn) return; moveOn = true; window.addEventListener('devicemotion', onMove); if (typeof DME.requestPermission === 'function') try { DME.requestPermission().catch(() => {}); } catch (e) { /* máy chỉ cho hỏi trong lần chạm */ } };
+  if (!DOE) { move(); return; } if (compassOn) return;
+  const add = () => { compassOn = true; window.addEventListener('deviceorientationabsolute', onOri); window.addEventListener('deviceorientation', onOri); move(); };
   if (typeof DOE.requestPermission === 'function') DOE.requestPermission().then(r => { if (r === 'granted') add(); }).catch(() => {});
   else add();
 }
 function gpsStop() {
   if (gpsWatch !== null) navigator.geolocation.clearWatch(gpsWatch);
   clearTimeout(lostT); lostT = null; clearInterval(dogT); dogT = null; lag0 = oldT = null; sadAt = 0;
-  gpsWatch = null; gps = null; follow = false; if (headUp) { headUp = spin = false; turnTo(0); } gpsUi('off'); wakeOff(); dirty = true;
+  gpsWatch = null; gps = null; follow = false; Dv.reset(); if (headUp) { headUp = spin = false; turnTo(0); } gpsUi('off'); wakeOff(); dirty = true;
   for (const f of hooks.gps) f(null);
 }
 function gpsStart() {
   if (!navigator.geolocation) { toast('Trình duyệt này không có chức năng định vị.'); return false; }
   follow = true; gpsUi('wait'); startCompass(); wakeOn();
-  gpsWarned = heard = false; asks = 0; fixAt = 0; wokeAt = Date.now(); gpsAsk(); clearInterval(dogT);
+  gpsWarned = heard = false; asks = 0; fixAt = calmAt = 0; Dv.reset(); wokeAt = Date.now(); gpsAsk(); clearInterval(dogT);
   dogT = setInterval(() => {
     if (gpsWatch === null || document.visibilityState === 'hidden') return; const now = Date.now();
     // chưa có vị trí nào thì để yên cho máy dò: đăng ký lại giữa chừng là bắt máy dò vệ tinh lại từ đầu
-    if (fixAt && now - heardAt > (asks ? 25000 : QUIET)) { asks++; gpsAsk(); if (gpsWatch === null) return; }          // lần sau chờ lâu hơn hạn 20 giây của trình duyệt: còn báo quá giờ là còn chạy, đừng đăng ký lại
-    if (gps && (!gps.lost || gps.lost === 2) && now - Math.max(fixAt, wokeAt) > STALE) gpsLost(3);
-    if (gps && now - fixAt > 4000) { if (!gps.lost) { gps.acc = drift(gps.acc0, now - fixAt); dirty = true; } if (typeof Stand !== 'undefined') Stand.refresh(); }
+    const calm = Dv.quiet(now) !== null; if (calm && gps && !gps.lost && now - fixAt < CALM && Dv.err(now, true) <= 30) calmAt = now;
+    if (fixAt && now - heardAt > (asks ? 25000 : QUIET)) { asks++; gpsAsk(asks === 1 || calm); if (gpsWatch === null) return; }          // lần sau chờ lâu hơn hạn 20 giây của trình duyệt: còn báo quá giờ là còn chạy, đừng đăng ký lại
+    if (gps && (!gps.lost || gps.lost === 2) && now - Math.max(fixAt, wokeAt, calmAt) > STALE) gpsLost(3);
+    if (gps && now - fixAt > 4000) { if (!gps.lost) { const a = Dv.err(now); if (a !== gps.acc) { gps.acc = a; dirty = true; } } if (typeof Stand !== 'undefined') Stand.refresh(); }
   }, 1000);
   return true;
 }
-const drift = (acc, ms) => ms > 4000 ? Math.round(acc + WALK * ms / 1000) : acc;
-// Đăng ký nhận vị trí; gọi lại khi đang bật là bỏ lượt cũ, xin lượt mới
-function gpsAsk() {
-  if (gpsWatch !== null) navigator.geolocation.clearWatch(gpsWatch);
+// Vị trí bộ lọc trả về, ghép vào số đo của máy. raw: riêng lần đo này, đã cộng phần chỉnh, chưa lấy trung bình
+const seat = r => ({ lat: r.lat, lon: r.lon, acc: r.acc, still: r.still, n: r.n, pin: r.pin, off: r.off, raw: { lat: r.rlat, lon: r.rlon, acc: r.racc } });
+// Người dùng vừa chỉnh hoặc bỏ chỉnh (chinhgps.js): đổi ngay chấm xanh, không đợi lần đo kế tiếp
+function reseat(r) { if (!gps || !r) return; gps = Object.assign({}, gps, seat(r)); placeGps(); if (follow && gps.v) centerOn(gps.v[0], gps.v[1]); dirty = true; for (const f of hooks.gps) f(gps); }
+// Đăng ký nhận vị trí; gọi lại khi đang bật là bỏ lượt cũ, xin lượt mới. soft: xin lượt mới trước rồi mới bỏ lượt cũ để máy không ngừng dò giữa chừng
+function gpsAsk(soft) {
+  const was = gpsWatch, no = ++askNo; if (was !== null && !soft) navigator.geolocation.clearWatch(was);
   heardAt = Date.now();
   gpsWatch = navigator.geolocation.watchPosition(p => {
-    if (gpsWatch === null) return; heard = true; heardAt = Date.now();
+    if (gpsWatch === null || no !== askNo) return; heard = true; heardAt = Date.now();
     // Vừa bật hoặc vừa mở lại, máy hay trả ngay vị trí nhớ từ trước. Đồng hồ máy có thể lệch giờ GPS nên so với lần trễ ít nhất; hai lần liền đều trễ mà giờ vẫn tiến thì là đồng hồ lệch
     const lag = heardAt - p.timestamp; let old = lag > (lag0 === null ? 0 : lag0) + 10000; if (old && oldT !== null && p.timestamp > oldT) { old = false; lag0 = lag; }
     const age = old ? 0 : Math.max(0, lag - (lag0 || 0));          // vị trí này đo cách đây bao lâu: sai số phải cộng quãng có thể đã đi từ lúc ấy
     oldT = old ? p.timestamp : null; if (!old && (lag0 === null || lag < lag0)) lag0 = lag; if (old && gps) return;
     if (!old) { fixAt = heardAt - age; asks = 0; }
     const c = p.coords, m = $('toast'); clearTimeout(lostT); lostT = null; if (!m.hidden && /^(Đang tìm vị trí của bạn|Chưa bắt được tín hiệu GPS|Mất tín hiệu GPS)/.test(m.textContent)) m.hidden = true;          // đã có vị trí: bỏ lời báo đang tìm
-    gps = { lat: c.latitude, lon: c.longitude, acc: drift(c.accuracy || 0, age), acc0: c.accuracy || 0, at: old ? 0 : fixAt, time: p.timestamp, far: gps && gps.far,
+    gps = Object.assign(seat(Dv.push({ lat: c.latitude, lon: c.longitude, acc: c.accuracy || 0, speed: num(c.speed), age }, heardAt, old)), { at: old ? 0 : fixAt, time: p.timestamp, far: gps && gps.far,
             alt: num(c.altitude), altAcc: num(c.altitudeAccuracy), speed: num(c.speed),
-            course: typeof c.heading === 'number' && isFinite(c.heading) && c.speed > 0.8 ? c.heading : (gps ? gps.course : null) };
+            course: typeof c.heading === 'number' && isFinite(c.heading) && c.speed > 0.8 ? c.heading : (gps ? gps.course : null) });
     placeGps(); checkMer(true);
     if (follow && gps.v) {
       centerOn(gps.v[0], gps.v[1]);
@@ -9541,6 +9674,7 @@ function gpsAsk() {
     gpsUi(old ? 'wait' : 'on'); dirty = true;
     for (const f of hooks.gps) f(gps);
   }, err => {
+    if (no !== askNo) return;
     if (err.code === 1) {            // bị từ chối quyền: dừng hẳn
       gpsStop();
       toast(window.self !== window.top ? 'Nơi đang mở ứng dụng không cấp quyền vị trí cho trang này. GPS chỉ chạy khi ứng dụng được mở trực tiếp bằng Safari hoặc Chrome.' : 'Bạn chưa cho phép dùng vị trí. Vào Cài đặt của trình duyệt, cấp quyền Vị trí cho trang này rồi bấm GPS lại.', 8000);
@@ -9549,8 +9683,9 @@ function gpsAsk() {
     heard = true; heardAt = Date.now();
     // mất tín hiệu hoặc quá giờ chờ: trình duyệt vẫn dò tiếp nên giữ nguyên, không tắt GPS và không ngắt vết đang ghi
     if (!gps) { if (!gpsWarned) { gpsWarned = true; toast('Chưa bắt được tín hiệu GPS. Ra chỗ thoáng và chờ thêm; ứng dụng vẫn đang dò vị trí. Bấm GPS lần nữa nếu muốn tắt.', 7000); } return; }
-    if (lostT === null && !gps.lost) lostT = setTimeout(() => gpsLost(1), 6000);      // chỉ báo khi mất quá 6 giây, bỏ qua các lần chập chờn ngắn
+    if (lostT === null && !gps.lost) lostT = setTimeout(() => { lostT = null; if (Date.now() - calmAt > 3000) gpsLost(1); }, 6000);      // chỉ báo khi mất quá 6 giây, bỏ qua các lần chập chờn ngắn; máy vẫn đứng yên thì chỗ cũ vẫn đúng
   }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  if (soft && was !== null) navigator.geolocation.clearWatch(was);
 }
 $('btnGps').onclick = () => {
   if (!D.geo) { toast('Bản vẽ này không ở hệ VN-2000 nên không đặt được vị trí GPS lên bản vẽ. Vào Cài đặt, chọn “Mở bản đồ trống” nếu chỉ cần thu thập dữ liệu.', 6000); return; }
@@ -9905,7 +10040,7 @@ const api = {
   gridName, toView, fromView, toLL, fromLL, geomStats, ringArea, fromNorth, unitName, oddNote, centroid, inside, textsIn, entsInBox, selGroup, innerOf, innerEnt, docUnder, layName, col, pick, areaAt, traceAt,
   entsInBox, openSheet, closeSheet, tall, toast, busy, copy, vertTsv, save, idb, tx, isFull, freeFiles, setTarget, selectEnt, centerOn, legible, cover, follows, axes: AX, xy, fit, showSel, showMeasure, mapsLink, snapPt, aimPt,
   toScreen: toScr, at: ev => { const q = inV(ev.offsetX, ev.offsetY); return [ux(q[0]), uy(q[1])]; }, level, setBase, showFiles, openKept, turnTo: a => turnTo(a, true),
-  loadBytes, openBlank, gpsStart, start, sx, sy, ux, uy,
+  loadBytes, openBlank, gpsStart, gpsHow, reseat, track, aimTo: q => tugTo(q), dinhvi: Dv, start, sx, sy, ux, uy,
   redraw() { snap.ok = false; dirty = true; }, docOf, setVisible, removeDoc,
   get D() { return D; }, get docs() { return real(); }, get sel() { return sel; }, set sel(v) { sel = v; dirty = true; },
   get gps() { return gps; }, get gpsOn() { return gpsWatch !== null; }, get measure() { return measure; }, get target() { return target; },
@@ -10675,6 +10810,8 @@ A_['sv-del'] = el => {
   if (avg && avg.it === cur) { clearTimeout(avg.timer); avg = null; }
   items = items.filter(x => x !== cur); del(cur.id); said('Đã xóa.'); cur = null; showList(); A.redraw();
 };
+// Riêng lần đo mới nhất của máy (đã cộng phần chỉnh). Vị trí trên bản đồ lúc đứng yên đã là trung bình rồi, lấy trung bình lần nữa thì không thấy được các lần đo tản ra bao nhiêu
+const rawOf = g => Object.assign({ time: g.time, speed: g.speed }, g.raw || { lat: g.lat, lon: g.lon, acc: g.acc });
 A_['sv-gps'] = () => {
   const g = A.gps;
   if (!g) { if (!A.gpsOn) A.gpsStart(); A.toast('Đang chờ vị trí GPS. Khi chấm xanh hiện trên bản đồ, bấm lại nút này để ghi điểm.', 5000); return; }
@@ -10682,7 +10819,8 @@ A_['sv-gps'] = () => {
   avgEnd(false);
   // Điểm được lưu ngay bằng lần đo đầu, rồi tinh chỉnh dần theo trung bình có trọng số
   const it = add('P', [g.lon, g.lat], { acc: g.acc, src: 'gps', n: 1, spread: 0 });
-  avg = { it, fx: [{ lat: g.lat, lon: g.lon, acc: g.acc, time: g.time, speed: g.speed }], last: g.time, timer: setTimeout(() => avgEnd(true), AVG_MS) };
+  const seen = g.still && g.raw && !g.pin ? A.dinhvi.fixes.slice(-AVG_N) : [];          // đang đứng yên thì các lần đo tại chỗ từ trước cũng tính vào
+  avg = { it, fx: seen.length > 1 ? seen : [rawOf(g)], last: g.time, timer: setTimeout(() => avgEnd(true), AVG_MS) }; if (seen.length > 1 && avgApply().n >= AVG_N) { avgEnd(true); showItem(it); return; }
   said('Đã ghi ' + it.name + ' tại vị trí GPS (sai số ±' + fx(g.acc, 1) + ' m). Đang đo trung bình, đứng yên vài giây.', 4500); showItem(it);
 };
 // Trung bình có trọng số 1/sai số²; chỉ dùng các lần đo có sai số không quá 1,5 lần lần tốt nhất
@@ -10803,9 +10941,10 @@ const onGps = g => {
   if (avg) {
     if (!g) avgEnd(true);
     else if (g.time !== avg.last) {
-      avg.last = g.time; const f0 = avg.fx.reduce((a, b) => (b.acc || 0) < (a.acc || 0) ? b : a);   // so với lần đo tốt nhất: lần đầu thường còn lệch xa
+      const g0 = g; g = rawOf(g0); avg.last = g.time; const f0 = avg.fx.reduce((a, b) => (b.acc || 0) < (a.acc || 0) ? b : a);   // so với lần đo tốt nhất: lần đầu thường còn lệch xa
       if (metres(f0.lon, f0.lat, g.lon, g.lat) > Math.max(15, 3 * (f0.acc || 0), 1.5 * (g.acc || 0)) || walked(avg, g)) avgMoved();        // người dùng đã di chuyển: dừng đo trung bình
-      else { avg.fx.push({ lat: g.lat, lon: g.lon, acc: g.acc, time: g.time, speed: g.speed }); if (avgApply().n >= AVG_N) avgEnd(true); }
+      else { avg.fx.push(g); if (avgApply().n >= AVG_N) avgEnd(true); }
+      g = g0;
     }
   }
   if (!rec) return;
@@ -10886,14 +11025,14 @@ function leap(o, g) {
 }
 // Lần định vị còn mới. Khi mở máy ảnh trình duyệt thường ngừng định vị, nên chụp xong phải chờ lần định vị kế tiếp (tối đa ms), không dùng vị trí cũ.
 // Hết giờ chờ mà có lần định vị trong vòng 1 phút trước: vẫn dùng, nhưng cộng vào sai số quãng có thể đã đi bộ từ lúc ấy (1,3 m mỗi giây)
-const late = () => { const g = A.gps, s = (Date.now() - fixAt) / 1000; return g && g.lost !== 1 && s < 60 ? Object.assign({}, g, { lost: 0, acc: Math.round((g.acc0 !== undefined ? g.acc0 : g.acc || 0) + 1.3 * s) }) : null; };          // lost 1: chính trình duyệt báo mất tín hiệu
+const late = () => { const g = A.gps, s = (Date.now() - fixAt) / 1000; return g && g.lost !== 1 && s < 60 ? Object.assign({}, g, { lost: 0, acc: Math.round(A.dinhvi.err(Date.now(), true)) }) : null; };          // lost 1: chính trình duyệt báo mất tín hiệu
 const fine = g => g.acc <= 30;          // còn sai nhiều (vừa bật, vừa đóng máy ảnh) thì chờ thêm tới hết giờ rồi mới dùng
 function freshGps(ms) {
   if (!A.gpsOn) return Promise.resolve(null);
-  if (A.gps && !A.gps.lost && Date.now() - fixAt < 5000 && fine(A.gps)) return Promise.resolve(A.gps);
+  if (A.gps && !A.gps.lost && (Date.now() - fixAt < 5000 || (A.gps.still && A.dinhvi.quiet(Date.now()) !== null)) && fine(A.gps)) return Promise.resolve(A.gps);          // cảm biến cho biết từ lần đo ấy máy vẫn đứng yên thì vị trí vẫn đúng
   return new Promise(res => { const done = g => { clearTimeout(t); waitFix = null; res(g); }, t = setTimeout(() => done(late()), ms); waitFix = done;
     // đứng yên thì trình duyệt có thể không báo thêm vị trí nào: hỏi thẳng một lần
-    try { navigator.geolocation.getCurrentPosition(p => { const c = p.coords; if (waitFix === done && Date.now() - p.timestamp < 15000 && c.accuracy <= 30) done({ lat: c.latitude, lon: c.longitude, acc: c.accuracy || 0, time: p.timestamp }); }, () => { /* chờ tiếp tới hết giờ */ }, { enableHighAccuracy: true, maximumAge: 5000, timeout: ms }); } catch (e) { /* như trên */ }
+    try { navigator.geolocation.getCurrentPosition(p => { const c = p.coords; if (waitFix === done && Date.now() - p.timestamp < 15000 && c.accuracy <= 30) done(Object.assign(A.dinhvi.shift({ lat: c.latitude, lon: c.longitude }), { acc: c.accuracy || 0, time: p.timestamp })); }, () => { /* chờ tiếp tới hết giờ */ }, { enableHighAccuracy: true, maximumAge: 5000, timeout: ms }); } catch (e) { /* như trên */ }
   });
 }
 // Một ảnh -> một điểm khảo sát. fresh: ảnh vừa chụp. Vị trí lấy theo thứ tự: GPS của ứng dụng (chỉ khi ảnh vừa chụp), tọa độ ghi trong tệp ảnh, tâm ngắm trên bản đồ.
@@ -17495,7 +17634,7 @@ function here() {
   const g = A.gps; if (!g || !g.v || g.lost) return; if (wait && g.acc > 30 && performance.now() - wait < 12000) return; wait = 0;          // vừa bật GPS, vị trí đầu thường còn sai xa: chờ thêm
   if (g.acc > 200) { A.toast('GPS còn sai tới ±' + (g.acc < 1000 ? A.fx(g.acc, 0) + ' m' : A.fx(g.acc / 1000, 1) + ' km') + ' nên chưa biết bạn đang đứng ở thửa nào. Ra chỗ thoáng, chờ vài giây rồi bấm lại.', 6000); return; }
   const e = Stand.on(g.v) || A.areaAt(g.v[0], g.v[1]) || A.traceAt(g.v[0], g.v[1]);          // dải báo đã tìm ra thửa thì chọn đúng thửa ấy
-  if (e) A.selectEnt(e, [g.v[0], g.v[1]]); else A.toast('Tại vị trí của bạn không có thửa khép kín nào trên bản vẽ (sai số GPS ±' + A.fx(g.acc, 0) + ' m).', 5000);
+  if (e) { A.selectEnt(e, [g.v[0], g.v[1]]); if (g.acc > 30) A.toast('GPS còn sai tới ±' + A.fx(g.acc, 0) + ' m: bạn có thể đang đứng ở thửa bên cạnh.', 5000); } else A.toast('Tại vị trí của bạn không có thửa khép kín nào trên bản vẽ (sai số GPS ±' + A.fx(g.acc, 0) + ' m).', 5000);
 }
 A.acts['x-here'] = () => {
   if (!A.D.geo) { A.toast('Bản vẽ này không ở hệ VN-2000 nên không đặt được vị trí GPS lên bản vẽ.', 5000); return; }
@@ -17586,8 +17725,10 @@ const inIt = (o, v) => { if (o.row && pool && pool.live()) return pool.inRow(o.r
   let c = false; for (const g of A.selGroup(o.e)) if (g.closed && A.inside(v[0], v[1], g.m)) c = !c; return c; };
 
 // ---------- Theo GPS ----------
-const box = () => { let b = A.$('stand'); if (!b) { b = document.createElement('div'); b.id = 'stand'; b.hidden = true; A.$('cv').parentNode.appendChild(b); } if (!b.dataset.on) { b.dataset.on = 1; b.setAttribute('role', 'status'); b.addEventListener('click', ev => { const t = ev.target.closest('[data-act]'); if (t && A.acts[t.dataset.act]) { ev.stopPropagation(); A.acts[t.dataset.act](t, ev); } }); } return b; };
-function put(h) { const b = box(); if (h === html && b.hidden === !h) return; html = h; b.innerHTML = h; b.hidden = !h; document.body.classList.toggle('standing', !!h); }
+let press = false, late = null;          // đang chạm trên dải báo: chờ nhấc tay rồi mới đổi chữ, đổi giữa chừng thì nút dưới ngón tay mất và lần bấm không ăn
+const lift = () => { if (!press) return; press = false; setTimeout(() => { if (late !== null && !press) { const h = late; late = null; put(h); } }, 60); };
+const box = () => { let b = A.$('stand'); if (!b) { b = document.createElement('div'); b.id = 'stand'; b.hidden = true; A.$('cv').parentNode.appendChild(b); } if (!b.dataset.on) { b.dataset.on = 1; b.setAttribute('role', 'status'); b.addEventListener('click', ev => { const t = ev.target.closest('[data-act]'); if (t && A.acts[t.dataset.act]) { ev.stopPropagation(); A.acts[t.dataset.act](t, ev); } }); b.addEventListener('pointerdown', () => { press = true; }); for (const k of ['pointerup', 'pointercancel']) window.addEventListener(k, lift, true); } return b; };
+function put(h) { const b = box(); if (press && h && html) { late = h; return; } late = null; if (h === html && b.hidden === !h) return; html = h; b.innerHTML = h; b.hidden = !h; document.body.classList.toggle('standing', !!h); }
 const safe = (f, d) => { try { return f(); } catch (e) { console.error(e); return d; } };          // một lời nhắc hỏng không được làm mất cả dải báo
 // Tìm thửa tại một điểm: trước hết theo cách của bảng thống kê (ranh dự án, đường điện cắt ngang thì vẫn ra đúng thửa), quanh đó không có số nào thì lấy vùng khép kín. Làm từng lát ngắn để màn hình không khựng
 function seek(v, done) {
@@ -17634,11 +17775,11 @@ function around(g, r) {
   return out;
 }
 function show(g, acc) {
-  const x = '<button type="button" class="x" data-act="st-off" aria-label="Ẩn dải báo thửa">×</button>', err = '±' + (acc < 1000 ? A.fx(acc, 0) + ' m' : A.fx(acc / 1000, 1) + ' km'), sai = '<span>GPS ' + err + '</span>';
+  const x = '<button type="button" class="x" data-act="st-off" aria-label="Ẩn dải báo thửa">×</button>', err = '±' + (acc < 1000 ? A.fx(acc, 0) + ' m' : A.fx(acc / 1000, 1) + ' km'), sai = '<span>GPS ' + err + (g.off ? ', đã chỉnh' : '') + '</span>';
   if (acc < 1000) gross = 0; else if (!gross) gross = performance.now();
   if (gross && performance.now() - gross > 6000) return x + '<b>Điện thoại chỉ cho vị trí gần đúng</b><small>GPS ' + err + ' nên chưa biết đang đứng ở thửa nào. ' + (ios() ? 'Vào Cài đặt, Quyền riêng tư &amp; Bảo mật, Dịch vụ định vị, Trang web Safari, bật Vị trí chính xác.' : 'Vào Cài đặt của máy, cho trình duyệt dùng vị trí chính xác.') + ' Đã bật rồi thì ra chỗ thoáng và chờ thêm.</small>';
   if (g.lost) return x + '<b>' + (g.lost === 2 ? 'Đang lấy lại vị trí GPS' : 'Mất tín hiệu GPS') + '</b><small>' + (cur ? 'Vị trí cuối: thửa ' + esc(cur.no || cur.one || 'chưa rõ số') : 'Ra chỗ thoáng, giữ yên máy vài giây.') + '</small>';
-  if (vague(acc) && (cur || !sheetFor(g))) return x + '<b>GPS còn sai tới ' + err + '</b><small>' + (cur && (cur.no || cur.one) && acc < 200 ? 'Đang ở quanh thửa ' + esc(cur.no || cur.one) + ', chưa biết chắc thửa nào. Ra chỗ thoáng chờ vài giây, hoặc chạm đúng thửa trên bản đồ.' : 'Chưa biết chắc đang đứng ở thửa nào. Ra chỗ thoáng, chờ vài giây.') + '</small>';
+  if (vague(acc) && (cur || !sheetFor(g))) return x + '<b>GPS còn sai tới ' + err + '</b><small>' + (cur && (cur.no || cur.one) && acc < 200 ? 'Đang ở quanh thửa ' + esc(cur.no || cur.one) + ', chưa biết chắc thửa nào. Ra chỗ thoáng, đứng yên vài giây<span class="lg">, hoặc chạm đúng thửa trên bản đồ</span>.' : 'Chưa biết chắc đang đứng ở thửa nào. Ra chỗ thoáng, đứng yên vài giây.') + '</small><div class="act"><button type="button" class="btn sm" data-act="gps-c">Tự chỉ chỗ đang đứng</button><button type="button" class="btn sm lg" data-act="gps-h">Cách lấy GPS chuẩn</button></div>';
   if (!cur) { const s = sheetFor(g), l = !s && pool && pool.live() ? safe(() => pool.near(g.v[0], g.v[1], Math.min(Math.max(acc, 5), 12)), []) : []; return x +          // đứng trên đường, bờ: nêu các thửa ngay cạnh
     '<b>Chỗ này không nằm trong thửa nào</b><small>' + (s ? 'Bạn đang ở trong “' + esc(s.name) + '”.' : sai + (l.length ? (acc > 12 ? ', sai số lớn, có thể là thửa ' : ', ngay cạnh thửa ') + l.slice(0, 4).map(esc).join(', ') + (acc > 12 ? ' hoặc thửa khác gần đó' : l.length > 4 ? ' và thửa khác' : '') + '.' : '. Có thể là đường, mương hoặc ngoài bản đồ.')) + '</small>' + (s ? '<div class="act"><button type="button" class="btn sm" data-act="st-open" data-k="' + esc(s.k) + '">Mở bản đồ này</button></div>' : ''); }
   if (cur.no && cur.altOf !== cur.e) { cur.altOf = cur.e; const t = A.textsIn(cur.e, 60).find(t => t.alt && String(t.txt).trim() === String(cur.no)); cur.alt = t ? t.alt : ''; }          // số đọc từ nét chữ mà lật ngược cũng thành số khác (66, 99)
@@ -17674,6 +17815,100 @@ function now() {
 return { at, again, seek, now, get busy() { return busy; }, get cur() { return cur; }, on: v => cur && cur.D === D() && inIt(cur, v) ? cur.e : null, refresh };          // on: thửa dải báo đã tìm ra, nếu điểm v còn nằm trong thửa ấy
 })();
 if (typeof module !== 'undefined') module.exports = Stand;
+</script>
+<script>
+'use strict';
+// Chỉnh GPS theo một điểm rõ: người dùng đứng đúng vào một điểm nhìn thấy cả ngoài thực địa lẫn trên bản đồ (góc nhà, mốc ranh, ngã ba bờ), đưa tâm ngắm vào điểm ấy rồi báo “tôi đang đứng ở tâm ngắm”.
+// Độ lệch giữa điểm ấy và vị trí máy báo được cộng vào các lần đo sau (phần tính ở dinhvi.js). GPS đang kém thì chỉ ghim tạm tại chỗ, không lấy làm độ lệch cho cả khu.
+// Kèm trang “Cách lấy GPS chuẩn” và mục GPS trong Cài đặt. Nửa đầu xét số liệu, đặt câu, chạy được trong Node (test/chinhgps.test.js).
+const Chinh = (() => {
+const NODE = typeof App === 'undefined', GOOD = 12, NEAR = 1.5, WIDE = 300;          // GOOD: sai số tối đa (m) để phần chỉnh dùng được cho cả khu; NEAR: lệch chừng này là GPS đang đúng; WIDE: lệch hơn thì không phải do GPS sai số
+const DIR = ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc'], dir = (dx, dy) => DIR[(Math.round(Math.atan2(dx, dy) * 4 / Math.PI) + 8) % 8];
+const len = d => d >= 1000 ? (d / 1000).toFixed(1) + ' km' : d >= 100 ? Math.round(d) + ' m' : d.toFixed(1) + ' m', pm = a => '±' + (a >= 1000 ? (a / 1000).toFixed(1) + ' km' : Math.round(a) + ' m');
+// o: { d: vị trí máy báo cách tâm ngắm bao xa (m), acc: sai số máy báo }. xa: không thể do sai số; ngo: nhiều hơn mức máy báo, phải hỏi lại; ghim: GPS kém quá, chỉ giữ tạm; dung: gần như không lệch; chinh: chỉnh được
+const judge = o => { const a = Math.max(1, o.acc), r = Math.max(30, 3 * a); return o.d > Math.max(WIDE, 3 * a) ? 'xa' : o.d > r ? 'ngo' : a > GOOD ? 'ghim' : o.d < NEAR ? 'dung' : 'chinh'; };
+// dx, dy: từ vị trí máy báo tới tâm ngắm
+const done = (o, k) => k === 'ghim' ? 'Đã ghim chấm xanh vào chỗ bạn chỉ. GPS lúc này sai tới ' + pm(o.acc) + ' nên chưa chỉnh cho cả khu được: đi tiếp thì theo lại GPS. Ra chỗ thoáng, đứng yên rồi chỉnh lại thì dùng được lâu hơn.'
+  : k === 'dung' ? 'GPS đang đúng, chỉ lệch ' + len(o.d) + '.' : 'Đã chỉnh ' + len(o.d) + ' về phía ' + dir(o.dx, o.dy) + '. Đi quanh đây, các lần đo sau đều được cộng phần chỉnh này trong một giờ.';
+const doubt = (o, k) => k === 'xa' ? 'GPS báo chỗ cách tâm ngắm ' + len(o.d) + '. GPS không sai nhiều như vậy: hoặc tâm ngắm chưa ở chỗ bạn đứng, hoặc bản đồ đặt sai kinh tuyến trục.' : 'GPS báo chỗ cách tâm ngắm ' + len(o.d) + ', nhiều hơn mức sai số máy nói (' + pm(o.acc) + '). Nhìn lại xem tâm ngắm đã ở đúng điểm bạn đang đứng chưa.';
+const HELP = ios => ['Ra chỗ thoáng, cách nhà cao và tán cây rậm vài mét. Trong nhà, dưới mái tôn GPS có khi sai 30–60 m.', '<b>Đứng yên 10–30 giây.</b> Ứng dụng lấy trung bình các lần đo, vòng xanh nhạt nhỏ dần. Đang đi thì theo ngay vị trí mới nhất.',
+  ios ? 'Kiểm tra quyền: <b>Cài đặt</b> của iPhone, <b>Quyền riêng tư &amp; Bảo mật</b>, <b>Dịch vụ định vị</b>, <b>Trang web Safari</b>, chọn <b>Trong khi dùng ứng dụng</b> và bật <b>Vị trí chính xác</b>.' : 'Kiểm tra quyền: <b>Cài đặt</b> của máy, mục <b>Vị trí</b>, bật lên và cho trình duyệt dùng vị trí chính xác.',
+  'Bật Wi-Fi của điện thoại, không cần vào mạng nào: máy dò thêm theo các điểm phát Wi-Fi quanh đó nên ra vị trí nhanh và gần đúng hơn.', 'Vẫn lệch vài mét: đứng vào một điểm rõ có trên bản đồ rồi bấm <b>Chỉnh GPS</b>.'];
+const Core = { judge, done, doubt, dir, len, pm, HELP, GOOD, NEAR, WIDE };
+if (NODE) return Core;
+
+const A = App, $ = A.$, esc = A.esc, Dv = A.dinhvi, KEY = 'mocranh.chinh', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const hm = t => { const d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+// Phần chỉnh chỉ nằm trong máy; đóng rồi mở lại ứng dụng trong vòng một giờ thì dùng tiếp
+const keep = () => { try { const o = Dv.off; if (o) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); } catch (e) { /* nơi không cho lưu */ } };
+try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'), t = o ? Date.now() - o.t : 0; if (o && t < Dinhvi.RUNS && t > -60000) Dv.off = o; if (!Dv.off) localStorage.removeItem(KEY); } catch (e) { /* như trên */ }
+let was = false, warn = '', told = '';          // was: bản đồ đang đi theo người dùng lúc mở màn chỉnh, đóng thì đi theo tiếp
+
+// Vị trí máy báo (trung bình các lần đo tại chỗ, chưa cộng phần chỉnh) so với tâm ngắm; null khi chưa có vị trí dùng được
+function look() {
+  const g = A.gps, m = Dv.here; if (!A.D || !A.D.geo || !g || !g.v || g.lost || !m) return null; const q = A.aimPt(), w = Geo.fromMerc(q.v[0], q.v[1]), dx = (w[1] - m.lon) * Dinhvi.kx(m.lat), dy = (w[0] - m.lat) * Dinhvi.KY;
+  return { p: { lat: w[0], lon: w[1] }, dx, dy, d: Math.hypot(dx, dy), acc: m.acc, n: m.n, q };
+}
+// Dòng số liệu: chấm xanh đang hiện cách tâm ngắm bao xa
+function now() {
+  const g = A.gps; if (!A.gpsOn) return 'GPS đang tắt. Bấm nút GPS trên bản đồ để bật.'; if (!g || !g.v) return 'Đang chờ vị trí GPS…'; if (g.lost) return 'Đang mất tín hiệu GPS, chờ có lại rồi hãy chỉnh.'; const o = look(); if (!o) return 'Đang chờ lần đo mới…';
+  const w = Geo.fromMerc(o.q.v[0], o.q.v[1]), x = (g.lon - w[1]) * Dinhvi.kx(w[0]), y = (g.lat - w[0]) * Dinhvi.KY, d = Math.hypot(x, y);
+  return (d < 0.3 ? 'Chấm xanh đang ở tâm ngắm' : 'Chấm xanh cách tâm ngắm <b>' + len(d) + '</b> về phía ' + dir(x, y)) + ' · sai số <b>' + pm(o.acc) + '</b> · ' + (o.n < 3 ? 'mới đo ' + o.n + ' lần, đứng yên chờ thêm' : 'đã đo ' + o.n + ' lần');
+}
+function live() {
+  if (A.sheetKind !== 'gps-c') return; const e = $('gpNow'), t = now(); if (e && t !== told) { told = t; e.innerHTML = t; } const b = $('gpOk'), off = !look(); if (b && b.disabled !== off) b.disabled = off;
+}
+function open() {
+  if (!A.D || !A.D.geo) { A.toast('Bản vẽ này không ở hệ VN-2000 nên không đặt được vị trí GPS lên bản vẽ.', 5000); return; } if (!A.gpsOn && !A.gpsStart()) return;
+  if (A.sheetKind !== 'gps-c') { was = A.follow; A.track(false); } warn = told = ''; Dv.hold(Date.now()); draw(); if (was) toDot();
+}
+// Đưa tâm ngắm về đúng chấm xanh. centerOn đặt điểm vào giữa phần bản đồ còn thấy, không phải dưới tâm ngắm
+const toDot = () => { const g = A.gps; if (g && g.v) A.aimTo({ v: g.v.slice(), s: g.s.slice(), snapped: false }); };
+function draw() {
+  A.openSheet('gps-c', 'Chỉnh GPS', '<div id="gpBad">' + warn + '</div><p class="gp-how">Đứng vào một điểm rõ có trên bản đồ (góc nhà, mốc ranh, ngã ba bờ). Đưa tâm ngắm vào đúng điểm ấy, đứng yên vài giây rồi bấm.</p><p class="gp-now" id="gpNow" role="status"></p>' +
+    '<div class="mgo"><button type="button" class="btn pri" id="gpOk" data-act="gps-ok" disabled>Tôi đang đứng ở tâm ngắm</button><button type="button" class="btn" data-act="gps-me">Về chấm xanh</button></div>' +
+    (Dv.off ? '<div class="row"><button type="button" class="btn" data-act="gps-x">Bỏ phần đang chỉnh ' + len(Math.hypot(Dv.off.dx, Dv.off.dy)) + '</button></div>' : '') +
+    '<p class="note">Kéo gần góc thửa thì tâm ngắm tự bắt vào đúng góc; chạm vào điểm trên bản đồ cũng được. Phần chỉnh dùng trong một giờ, quanh đây 2 km. Chỗ khác nhiều nhà, nhiều cây thì nên chỉnh lại ở điểm rõ gần nhất.</p><div class="row"><button type="button" class="btn" data-act="gps-h">Cách lấy GPS chuẩn</button></div>'); told = ''; live(); A.redraw();
+}
+A.acts['gps-c'] = open;
+A.acts['gps-me'] = () => { toDot(); warn = ''; if ($('gpBad')) $('gpBad').innerHTML = ''; };
+A.acts['gps-ok'] = el => {
+  const o = look(); if (!o) { live(); return; } const k = judge(o), sure = el && el.dataset && el.dataset.f;
+  if (k === 'xa' || (k === 'ngo' && !sure)) {
+    warn = '<p class="warn">' + esc(doubt(o, k)) + '</p>' + (k === 'ngo' ? '<div class="row"><button type="button" class="btn" data-act="gps-ok" data-f="1">Đúng rồi, vẫn chỉnh theo tâm ngắm</button></div>' : '<div class="row"><button type="button" class="btn" data-act="gps-kt">Xem kinh tuyến trục</button></div>');
+    $('gpBad').innerHTML = warn; $('sheetBody').scrollTop = 0; return;
+  }
+  const kd = k === 'ngo' ? (o.acc > GOOD ? 'ghim' : 'chinh') : k, r = Dv.at(o.p, Date.now(), kd !== 'ghim'); keep(); was = true; A.reseat(r); A.closeSheet(); A.toast(done(o, kd), kd === 'dung' ? 3500 : 8000);
+};
+A.acts['gps-x'] = () => { const r = Dv.drop(Date.now()); keep(); A.reseat(r); A.toast('Đã bỏ phần chỉnh. Chấm xanh theo đúng vị trí máy báo.', 4000); if (A.sheetKind === 'gps-c') { warn = ''; draw(); } const s = $('gpSet'); if (s) s.innerHTML = section(); };
+A.acts['gps-kt'] = () => { $('btnSettings').click(); };
+// Chạm vào bản đồ: đưa tâm ngắm tới đúng điểm vừa chạm, có bắt điểm
+A.hooks.tap.unshift((vx, vy) => { if (A.sheetKind !== 'gps-c') return false; A.aimTo(A.snapPt(vx, vy)); return true; });
+A.hooks.aim.push(() => A.sheetKind === 'gps-c' ? { from: null } : null);
+A.hooks.close.push(k => { if (k !== 'gps-c') return; Dv.hold(0); warn = ''; if (was) A.track(true); was = false; });
+A.hooks.gps.push(g => {
+  if (g && Dv.told) { keep(); A.toast(Dv.told === 'xa' ? 'Đã đi xa chỗ chỉnh GPS hơn 2 km nên thôi dùng phần chỉnh cũ. Cần chính xác hơn thì chỉnh lại ở một điểm rõ quanh đây.' : 'Phần chỉnh GPS đã quá một giờ nên thôi dùng. Cần chính xác hơn thì chỉnh lại ở một điểm rõ.', 7000); }
+  live(); tip();
+});
+A.hooks.zone.push(() => { if (!Dv.off) return; const r = Dv.drop(Date.now()); keep(); A.reseat(r); });          // đổi kinh tuyến trục thì bản đồ dời chỗ, phần chỉnh theo bản đồ cũ không còn đúng
+// Nét đứt từ chấm xanh tới tâm ngắm: thấy ngay sẽ dời về đâu
+A.hooks.draw.push(ctx => {
+  if (A.sheetKind !== 'gps-c') return; live(); const g = A.gps; if (!g || !g.v || g.lost) return; const q = A.aimPt(), x = A.sx(g.v[0]), y = A.sy(g.v[1]), a = A.sx(q.v[0]), b = A.sy(q.v[1]); if (Math.hypot(a - x, b - y) < 12) return;
+  ctx.save(); ctx.beginPath(); ctx.setLineDash([7, 6]); ctx.moveTo(x, y); ctx.lineTo(a, b); ctx.strokeStyle = A.pal.panel; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = A.pal.fix; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+});
+
+// ---------- Cách lấy GPS chuẩn ----------
+const lucNay = () => { const g = A.gps; return !A.gpsOn ? 'GPS đang tắt.' : !g ? 'Đang chờ vị trí GPS…' : g.lost ? 'Đang mất tín hiệu GPS.' : 'Lúc này sai số <b>' + pm(g.acc) + '</b>. ' + esc(A.gpsHow(g)); };
+function tip() { const e = A.sheetKind === 'gps-h' && $('gpTip'), t = e && lucNay(); if (e && e.innerHTML !== t) e.innerHTML = t; }
+A.acts['gps-h'] = () => {
+  A.openSheet('gps-h', 'Cách lấy GPS chuẩn', '<p class="gp-now" id="gpTip" role="status">' + lucNay() + '</p><ol class="gp-l"><li>' + HELP(IOS).join('</li><li>') + '</li></ol><div class="row"><button type="button" class="btn pri" data-act="gps-c">Chỉnh GPS</button>' + (A.acts.may ? '<button type="button" class="btn" data-act="may">Kiểm tra máy</button>' : '') + '</div>' +
+    '<p class="note">Ngoài trời, GPS điện thoại thường sai 3–10 m. Ảnh vệ tinh làm nền cũng có thể lệch vài mét so với bản đồ địa chính. Dùng để tìm đúng thửa, không thay được máy đo khi cắm mốc.</p>');
+};
+const section = () => '<p class="note">' + (Dv.off ? 'Đang chỉnh ' + len(Math.hypot(Dv.off.dx, Dv.off.dy)) + ' theo điểm bạn chỉ lúc ' + hm(Dv.off.t) + '.' : 'Chấm xanh lệch chỗ đứng thật: đứng vào một điểm rõ rồi chỉnh, các chỗ quanh đó cũng đúng theo.') + '</p><div class="row"><button type="button" class="btn" data-act="gps-c">Chỉnh GPS</button>' + (Dv.off ? '<button type="button" class="btn" data-act="gps-x">Bỏ chỉnh</button>' : '') + '<button type="button" class="btn" data-act="gps-h">Cách lấy GPS chuẩn</button></div>';
+A.hooks.set.push(() => '<h3 class="sec">GPS</h3><div id="gpSet">' + section() + '</div>');
+return Object.assign(Core, { look, get off() { return Dv.off; } });
+})();
+if (typeof module !== 'undefined') module.exports = Chinh;
 </script>
 <script>
 'use strict';
@@ -17764,7 +17999,9 @@ function browser(ua) {
 }
 const HUONG = { co: [TOT, 'Có hướng. Bản đồ xoay theo hướng đi được.'], run: [DANG, 'Đang thử…'], khong: [XEM, 'Trình duyệt này không có la bàn. Vẫn xác định được thửa.'], im: [XEM, 'Máy không báo hướng. Vẫn xác định được thửa, chỉ không xoay được bản đồ theo hướng máy khi đứng yên.'],
   lech: [XEM, 'Có la bàn nhưng đang lệch nhiều. Cầm máy vẽ hình số 8 trong không khí vài lần, đứng xa ô tô, cột điện, tháo ốp lưng có nam châm, rồi thử lại.'],
-  'tu-choi': [XEM, 'Chưa được phép dùng cảm biến hướng. Muốn dùng: đóng hẳn ứng dụng, mở lại, thử lần nữa và chọn cho phép. Không có hướng thì vẫn xác định được thửa.'] };
+  'tu-choi': [XEM, 'Chưa được phép dùng cảm biến hướng và chuyển động. Muốn dùng: đóng hẳn ứng dụng, mở lại, thử lần nữa và chọn cho phép. Không có thì vẫn xác định được thửa, nhưng bản đồ không xoay theo hướng máy và ứng dụng không tự lấy trung bình GPS khi bạn đứng yên.'] };
+// Nhờ cảm biến chuyển động mà biết đang đứng yên để lấy trung bình các lần đo GPS. Bị từ chối quyền thì mục La bàn đã nói
+const DONG = { co: [TOT, 'Được. Đứng yên thì ứng dụng lấy trung bình các lần đo nên GPS đúng hơn.'], im: [XEM, 'Máy không báo chuyển động nên ứng dụng không tự lấy trung bình GPS khi bạn đứng yên. Vẫn xác định được thửa; cần đúng hơn thì dùng Chỉnh GPS trong Cài đặt.'] };
 // f: các điều đo được, chưa có thì undefined. Trả về [{ k, v: mức, t: tên, s: lời, act: nút kèm }]
 function judge(f) {
   const out = [], add = (k, t, v, s, act) => out.push({ k, t, v, s, act: act || '' }), own = f.ios ? 'Safari' : 'Chrome';
@@ -17780,7 +18017,7 @@ function judge(f) {
   else if (g && g.err) add('gps', 'GPS', XEM, 'Chờ 30 giây chưa có vị trí. Trong nhà thường như vậy: ra chỗ thoáng rồi thử lại. Vẫn không có thì xem mục Vị trí của máy đã bật chưa.');
   else if (g) add('gps', 'GPS', g.acc <= 15 ? TOT : XEM, 'Có vị trí sau ' + Math.max(1, Math.round(g.first)) + ' giây, sai số ±' + metre(g.acc) + '.' + (g.acc >= 1000 ? ' Điện thoại đang chỉ cho vị trí gần đúng: ' + (f.ios ? 'vào Cài đặt, Quyền riêng tư & Bảo mật, Dịch vụ định vị, Trang web Safari, bật Vị trí chính xác.' : 'vào Cài đặt của máy, cho trình duyệt dùng vị trí chính xác.') : g.acc > 15 ? ' Trong nhà hoặc dưới mái che thì sai nhiều hơn; ra chỗ thoáng thử lại, thường còn 3–10 m.' : ''));
   else add('gps', 'GPS', CHUA, f.perm === 'granted' ? 'Đã được phép dùng vị trí. Bấm nút thử ở trên để đo sai số.' : 'Bấm nút thử ở trên; máy hỏi quyền vị trí thì chọn cho phép.');
-  if (!f.framed && f.secure) { const h = HUONG[f.huong] || [CHUA, 'Thử cùng lúc với GPS.']; add('huong', 'La bàn', h[0], h[1]); }
+  if (!f.framed && f.secure) { const h = HUONG[f.huong] || [CHUA, 'Thử cùng lúc với GPS.']; add('huong', 'La bàn', h[0], h[1]); if (DONG[f.dong]) add('dong', 'Nhận ra lúc đứng yên', DONG[f.dong][0], DONG[f.dong][1]); }
   if (f.map) { const m = f.map; add('bando', 'Bản đồ', m.n && m.geo && m.kept === m.n ? TOT : XEM, !m.n ? 'Chưa mở bản đồ nào. Thêm bản đồ khi còn mạng, chỗ sóng yếu khó tải tệp.' : !m.geo ? 'Bản vẽ đang mở không ở hệ VN-2000 nên không đặt được vị trí GPS lên bản vẽ.' : (m.n === 1 ? 'Đang mở 1 bản vẽ' : 'Đang mở ' + m.n + ' bản vẽ') + (m.kept === m.n ? ', đã lưu trên máy, mất sóng vẫn mở được.' : ', có ' + (m.n - m.kept) + ' tệp máy không lưu được (tệp quá lớn hoặc máy hết chỗ): lần sau phải mở lại từ tệp gốc, nên để sẵn tệp trong máy.')); }
   if (f.db !== undefined) add('luu', 'Lưu dữ liệu', f.db ? f.room !== undefined && f.room < 3e8 ? XEM : TOT : HONG, f.db ? 'Ghi rồi đọc lại đúng.' + (f.room !== undefined ? ' Máy còn cho dùng khoảng ' + size(f.room) + (f.room < 3e8 ? ', dễ thiếu chỗ khi chụp nhiều ảnh: dọn bớt máy trước khi đi.' : '.') : '') + (f.keep ? ' Máy đã nhận giữ dữ liệu, không tự xóa.' : '') : 'Máy không cho ứng dụng ghi dữ liệu. Tắt chế độ duyệt riêng tư (ẩn danh), xem máy còn chỗ trống không, rồi thử lại.');
   if (f.sw !== undefined && !f.framed && f.secure) add('song', 'Dùng khi mất sóng', f.sw ? TOT : XEM, f.sw ? 'Đã lưu trọn ứng dụng trên máy.' : f.sw === null ? 'Trình duyệt này không lưu được ứng dụng để dùng khi mất sóng. Mở bằng ' + own + '.' : 'Chưa lưu xong ứng dụng. Mở khi có mạng, chờ nửa phút, đóng rồi mở lại và kiểm tra lần nữa.');
@@ -17850,9 +18087,10 @@ function huong() {
   const nghe = () => new Promise(r => { let lech = false; const F = ['deviceorientationabsolute', 'deviceorientation'], end = v => { for (const k of F) removeEventListener(k, on); r(v); }, on = ev => { const c = ev.webkitCompassHeading, a = ev.webkitCompassAccuracy; if (typeof c === 'number' ? !isFinite(c) : !(ev.absolute && typeof ev.alpha === 'number')) return; if (typeof c === 'number' && typeof a === 'number' && (a < 0 || a > 45)) lech = true; else end('co'); }; for (const k of F) addEventListener(k, on); setTimeout(() => end(lech ? 'lech' : 'im'), 3000); });
   return typeof W.requestPermission === 'function' ? W.requestPermission().then(s => s === 'granted' ? nghe() : 'tu-choi', () => 'tu-choi') : nghe();
 }
+const dong = h => h === 'tu-choi' ? '' : new Promise(r => { const end = v => { removeEventListener('devicemotion', on); r(v); }, on = ev => { const a = ev.accelerationIncludingGravity; if (a && typeof a.x === 'number') end('co'); }; addEventListener('devicemotion', on); setTimeout(() => end('im'), 3000); });
 A.hooks.close.push(k => { if (k === 'may' && halt) halt(); });          // đóng bảng là thôi dò ngay, đỡ tốn pin và không chồng lên GPS của bản đồ
 A.acts.may = () => { open().catch(e => console.error(e)); };
-A.acts['may-gps'] = async () => { const o = f, my = run; if (!o || !nav.geolocation) return; const h = huong(), g = gps(o); o.huong = 'run'; o.gps = { run: 1 }; show(); h.then(v => { if (my === run) { o.huong = v; show(); } }); const r = await g; if (my !== run) return; o.gps = r || undefined; show(); };
+A.acts['may-gps'] = async () => { const o = f, my = run; if (!o || !nav.geolocation) return; const h = huong(), g = gps(o); o.huong = 'run'; o.gps = { run: 1 }; show(); const c = h.then(v => { if (my === run) { o.huong = v; show(); } return dong(v); }).then(v => { if (my === run) { o.dong = v; show(); } }); const r = await g; await c; if (my !== run) return; o.gps = r || undefined; show(); };
 A.acts['may-chep'] = () => { if (f) A.copy(plain(f, judge(f), new Date().toLocaleString('vi-VN')), 'Đã chép kết quả. Dán vào Zalo hoặc thư để gửi.'); };
 A.hooks.set.push(() => '<div class="row"><button type="button" class="btn" data-act="may">Kiểm tra máy trước khi đi</button></div>');
 return Object.defineProperty(Core, 'facts', { get: () => f });
@@ -17920,7 +18158,7 @@ function html() {
       '<p>Khi bản vẽ không đủ rõ, dải báo nói ra để bạn nhìn lại bản đồ trước khi ghi:</p>' + ul(['<b>Có điều cần kiểm tra</b>: chạm vào dải để đọc lời nhắc của thửa ấy.', '<b>3 hoặc 2</b>: trong thửa ghi cả hai số, một số có thể là số tầng nhà. Diện tích là của cả thửa; mở <b>Kiểm kê</b> rồi chọn đúng số.', '<b>Chỗ này ghi số 2, được coi là số tầng nhà</b>: nếu 2 đúng là số thửa thì diện tích đang báo gồm cả thửa bên cạnh.', '<b>Có thể cùng thửa 145</b>: chỗ đang đứng không có số thửa, có khi chỉ là phần nhà của thửa 145.']) +
       '<p>Màn hình tắt hoặc chuyển sang ứng dụng khác thì điện thoại ngừng gửi vị trí. Mở lại, dải báo ghi <b>Đang lấy lại vị trí GPS</b> cho tới khi có vị trí mới, thường vài giây; lúc ấy đừng vội ghi phiếu. Màn hình hay tự tắt giữa chừng thì ' + (ios ? 'vào <b>Cài đặt</b> của iPhone, mục <b>Màn hình &amp; Độ sáng</b>, <b>Tự động khóa</b>, chọn thời gian dài hơn' : 'vào <b>Cài đặt</b> của máy, tăng thời gian tự tắt màn hình') + '.</p>' +
       '<p>Vừa bật GPS, vài giây đầu sai số còn lớn: dải báo ghi <b>GPS còn sai tới</b> bao nhiêu mét và chưa nói đang đứng ở thửa nào. Để lâu vẫn báo sai số tính bằng km thì điện thoại đang chỉ cho vị trí gần đúng: ' + (ios ? 'vào <b>Cài đặt</b>, <b>Quyền riêng tư &amp; Bảo mật</b>, <b>Dịch vụ định vị</b>, <b>Trang web Safari</b>, bật <b>Vị trí chính xác</b>' : 'vào <b>Cài đặt</b> của máy, cho trình duyệt dùng vị trí chính xác') + '.</p>' +
-      '<p>GPS của điện thoại thường sai vài mét, có khi hơn 10 m dưới tán cây hoặc cạnh nhà cao. Dùng để tìm đúng thửa và đúng khu vực, không dùng để cắm mốc.</p>' +
+      '<p>GPS của điện thoại ngoài trời thường sai 3–10 m; dưới tán cây, cạnh nhà cao hoặc trong nhà thì hơn nữa. Muốn gần đúng nhất:</p>' + ul(['<b>Đứng yên 10–30 giây</b>: ứng dụng nhận ra bạn đang đứng, lấy trung bình các lần đo và bỏ lần đo sai hẳn. Bước đi thì chấm xanh theo ngay vị trí mới.', '<b>Chỉnh GPS</b>: đứng vào một điểm rõ có trên bản đồ (góc nhà, mốc ranh, ngã ba bờ), đưa tâm ngắm vào đúng điểm ấy, bấm <b>Tôi đang đứng ở tâm ngắm</b>. Các lần đo sau quanh đó được cộng phần chỉnh này trong một giờ; dải báo ghi <b>đã chỉnh</b>. Nút Chỉnh GPS có trong <b>Cài đặt</b> và khi chạm dải tọa độ dưới bản đồ.', 'GPS đang sai hơn 12 m thì nút ấy chỉ ghim chấm xanh vào chỗ bạn chỉ khi còn đứng yên, đi tiếp thì theo lại GPS.']) + '<p>Dùng để tìm đúng thửa và đúng khu vực, không dùng để cắm mốc.</p>' +
       '<p>Bản đồ tự đi theo bạn. Chụm hai ngón để phóng to, thu nhỏ thì bản đồ vẫn đi theo; kéo sang chỗ khác thì bản đồ dừng ở đó, chạm <b>GPS</b> để quay về chỗ đang đứng.</p>' +
       '<p>Chạm <b>GPS</b> thêm một lần để bản đồ xoay theo hướng đi, thêm lần nữa để tắt. Dùng hai ngón tay cũng xoay được bản đồ; chạm <b>Bắc</b> để về hướng Bắc.</p>') +
     sec('net', 'Bản đồ có số thửa vẽ bằng nét', '<p>Nhiều tệp KMZ xuất từ bản đồ địa chính không còn chữ thật, số thửa chỉ là các nét vẽ. Ứng dụng đọc lại số thửa, loại đất, diện tích và mũi tên chỉ thửa từ hình nét, rồi đối chiếu với diện tích đo trên hình. Mở tệp xong có dòng báo đọc được bao nhiêu số.</p>' +

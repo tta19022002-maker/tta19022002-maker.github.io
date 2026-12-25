@@ -1,7 +1,7 @@
 // Lưu sẵn ứng dụng để mở được ngay khi mất sóng hoặc sóng chập chờn.
 // Khi mở, luôn dùng bản đã lưu trên máy trước (không chờ mạng). Khi V đổi, trình duyệt tải ngầm trọn bộ bản mới
 // và dùng từ lần mở kế tiếp. tools/build.js tự đặt V theo nội dung; chạy bản nhiều tệp thì tự tăng số này.
-const V = 'mocranh-86c1a5aafd', TILES = 'mocranh-nen-v1', SHARED = 'mocranh-nhan', MAX_TILES = 4000;
+const V = 'mocranh-a6d7a0b33f', TILES = 'mocranh-nen-v1', SHARED = 'mocranh-nhan', MAX_TILES = 4000;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'];
 const TILE_HOSTS = ['tile.openstreetmap.org', 'server.arcgisonline.com'];
 // Máy chủ trang tĩnh có bộ nhớ đệm riêng: ít phút sau khi đưa bản mới lên, có nơi còn trả index.html của bản cũ. tools/build.js ghi số V vào index.html;
