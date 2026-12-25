@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-064cdb1e6a">
+<meta name="ban" content="mocranh-197f4d7ad3">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -53,6 +53,11 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 :focus-visible { outline: 2px solid var(--stake); outline-offset: 2px; }
 svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
+/* iPhone chạy iOS 26 trở lên phủ một lớp mờ lên mép trên của trang, làm nhòe tên bản đồ. Safari bỏ lớp mờ ấy khi mép trên có một khối cố định rộng hết màn hình, cao hơn 10 điểm và có màu nền.
+   Khối này chỉ để khai màu cho Safari: nền chỉ tô vào chữ mà bên trong không có chữ nên không vẽ gì, và không nhận chạm */
+#mep { position: fixed; top: 0; left: 0; right: 0; height: max(11px, env(safe-area-inset-top, 0px)); z-index: 2147483647; pointer-events: none; background-color: var(--panel); -webkit-background-clip: text; background-clip: text; }
+body.quay #mep { background-color: #000; }
+
 #bar { display: flex; align-items: stretch; gap: 8px; min-height: 48px; flex: none; padding: 0 6px 0 0; border-bottom: 1px solid var(--line); background: var(--panel); --claude-background: var(--panel); --claude-color: var(--ink); }
 .file { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 3px 8px 3px 14px; text-align: left; }
 .mark { flex: none; width: 14px; height: 30px; background: linear-gradient(var(--stake) 0 38%, var(--ink) 38% 44%, var(--panel) 44% 100%); border: 1.5px solid var(--ink); border-radius: 2px 2px 0 0; }
@@ -63,6 +68,13 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .acts button, .tools button, .tools2 button, #tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 46px; color: var(--ink); }
 .acts button { padding: 0 2px; min-width: 50px; min-height: 46px; }
 .acts span, .tools span, .tools2 span, #tabs span { font: 600 10.5px/1 var(--f-label); letter-spacing: .03em; text-transform: uppercase; color: var(--mute); white-space: nowrap; }
+
+/* Dòng báo có bản mới, đã lên bản mới: nằm giữa tên bản đồ và bản đồ, không che gì */
+#moi { flex: none; display: flex; align-items: center; gap: 6px; padding: 2px 6px 2px 14px; border-bottom: 1px solid var(--line); border-left: 4px solid var(--ok); background: var(--panel); font-size: 14px; line-height: 1.25; }
+#moi span { flex: 1; min-width: 0; }
+#moi .btn { flex: none; min-height: 44px; }
+#moi .x { min-width: 44px; padding: 0; border-color: transparent; font: 400 26px/1 var(--f-body); }
+body.full #moi { display: none; }
 
 #stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--paper); }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
@@ -801,6 +813,7 @@ body #toast.hi { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 3px)
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 <input id="imp" type="file" accept=".zip,.json,application/zip,application/json" hidden>
 <div id="busy" hidden><div><i></i><span id="busyText">Đang đọc tệp…</span></div></div>
+<div id="mep" aria-hidden="true"></div>
 
 <script>
 // Giải nén DEFLATE (RFC 1951) và zlib (RFC 1950). Chạy đồng bộ, không dùng thư viện ngoài.
@@ -7430,6 +7443,95 @@ if (typeof module !== 'undefined') module.exports = Dinhvi;
 </script>
 <script>
 'use strict';
+// Ảnh nền ghép từ các ô của máy chủ bản đồ: chọn ô cần vẽ, tải và giữ ô trong bộ nhớ. Vẽ lên màn hình ở js/app.js.
+// Chỗ nào máy chủ không có ảnh ở mức đang xem, hoặc ô chưa về kịp, thì lấy ô thô hơn phóng lên: ảnh mờ hơn nhưng vẫn đúng chỗ.
+const Nen = (() => {
+const CO = 1, CHO = 0, KHONG = -1, HONG = -2;          // có ảnh, đang tải, máy chủ không có ảnh ở mức này, tải hỏng
+const UP = 7, UNDER = 2;                               // UP: lùi nhiều nhất bấy nhiêu mức. UNDER: tải sẵn ô thô hơn hai mức (mỗi ô phủ 16 ô) để có ảnh ngay trong lúc chờ ô rõ
+
+// Esri không báo lỗi khi thiếu ảnh mà trả một ô xám phẳng có dòng chữ trắng “Map data not yet available”. d: điểm ảnh RGBA của ô đã thu nhỏ.
+// Nhận theo màu: gần như cả ô một màu xám trung tính, sáng vừa. Lỡ nhận nhầm một ô toàn mây thì cũng chỉ là dùng ảnh thô hơn một mức.
+function blank(d) {
+  const n = d.length >> 2; if (!n) return false;
+  const mid = k => { const a = []; for (let i = k; i < d.length; i += 4) a.push(d[i]); a.sort((x, y) => x - y); return a[a.length >> 1]; }, r = mid(0), g = mid(1), b = mid(2);
+  if (Math.min(r, g, b) < 150 || Math.max(r, g, b) > 246 || Math.max(r, g, b) - Math.min(r, g, b) > 12) return false;
+  let same = 0;
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 250) return false; if (Math.abs(d[i] - r) < 11 && Math.abs(d[i + 1] - g) < 11 && Math.abs(d[i + 2] - b) < 11) same++; }
+  return same >= n * 0.75;
+}
+
+// Chọn ô cần vẽ cho các ô mức z đang thấy (cells: [x, y, x, y…]). at(z, x, y, ask): tình trạng một ô; ask là chưa có thì tải, không ask thì chỉ xem ô đã có trong bộ nhớ (chưa có: undefined).
+// o.under: tải sẵn ô thô hơn làm nền; o.part: lớp trong suốt (đường, tên) nên ô thô chỉ được vẽ đúng phần còn thiếu, không vẽ chồng lên ô rõ.
+// Trả về { list, lack, n }: list theo thứ tự vẽ, ô thô trước; mỗi mục { z, x, y, d: thô hơn mấy mức, x0, y0, x1, y1: phần cần vẽ tính theo ô mức z }. lack: số ô mà máy chủ không có ảnh ở mức này
+function choose(z, cells, at, o) {
+  const use = new Map(), under = o && o.under && z - UNDER >= 12, part = o && o.part, up = part ? 3 : UP; let lack = 0;
+  const put = (k, X, Y, d, x, y) => {
+    const key = part && d > 0 ? d + ':' + x + '/' + y : k + '/' + X + '/' + Y, h = use.get(key);
+    if (!h) use.set(key, { z: k, x: X, y: Y, d, x0: x, y0: y, x1: x, y1: y }); else { h.x0 = Math.min(h.x0, x); h.y0 = Math.min(h.y0, y); h.x1 = Math.max(h.x1, x); h.y1 = Math.max(h.y1, y); }
+  };
+  const none = (k, X, Y) => { for (let e = 1; e <= UP && k - e > 0; e++) if (at(k - e, X >> e, Y >> e, false) === KHONG) return true; return false; };          // mức thô hơn còn không có ảnh thì khỏi hỏi mức này
+  const ask1 = (k, X, Y) => { const s = at(k, X, Y, false); return s !== undefined ? s : none(k, X, Y) ? KHONG : at(k, X, Y, true); };
+  if (under) for (let i = 0; i < cells.length; i += 2) ask1(z - UNDER, cells[i] >> UNDER, cells[i + 1] >> UNDER);
+  for (let i = 0; i < cells.length; i += 2) {
+    const x = cells[i], y = cells[i + 1], st = ask1(z, x, y);
+    if (st === CO) { put(z, x, y, 0, x, y); continue; } if (st === KHONG) lack++;
+    let ask = st !== CHO;
+    for (let d = 1; d <= up && z - d >= 1; d++) {
+      const X = x >> d, Y = y >> d, s = ask ? ask1(z - d, X, Y) : at(z - d, X, Y, false); if (s === CO) { put(z - d, X, Y, d, x, y); break; } if (s === CHO) ask = false;
+    }
+    if (st === CHO && !part) for (let k = 0; k < 4; k++) { const X = x * 2 + (k & 1), Y = y * 2 + (k >> 1); if (at(z + 1, X, Y, false) === CO) put(z + 1, X, Y, -1, X, Y); }          // vừa thu nhỏ: các ô rõ hơn còn trong bộ nhớ thì dùng tạm
+  }
+  return { list: Array.from(use.values()).sort((a, b) => a.z - b.z), lack, n: cells.length >> 1 };
+}
+
+// Kho ô trong bộ nhớ. o: { url(nguồn, z, x, y), img(): ô ảnh mới, see(ảnh): đây có phải ô báo thiếu ảnh không, max(): giữ mấy ảnh, done(): có ô vừa đổi, online(), drop(địa chỉ): bỏ khỏi bộ nhớ dùng lúc mất sóng }
+// Tải kiểu CORS thì mới xem được điểm ảnh và mới lưu lại được cho lúc mất sóng. Nguồn chưa lần nào tải được kiểu ấy thì hỏng hai lần liền mới thử kiểu thường, kiểu thường được ba ô thì các ô sau tải thẳng:
+// sóng chập chờn lúc mới mở không được làm mất hai việc trên.
+const SLOW = 20000, HANG = 90000, AGAIN = 15000;          // quá SLOW chưa về thì tạm coi là hỏng để lấy ô thô hơn, nhưng vẫn chờ; quá HANG thì bỏ, tải lại; hỏng thì chờ AGAIN rồi thử lại, lần sau chờ lâu gấp đôi
+function store(o) {
+  const all = new Map(), cors = {}, tries = new Map();
+  function load(key, base, url, step) {          // step: 0, 1 kiểu CORS; 2 kiểu thường
+    const plain = step > 1, im = o.img(), t = { st: CHO, im }, c = cors[base] || (cors[base] = { ok: false, bad: 0 }), live = () => all.get(key) === t; let end = false;
+    const lost = () => {
+      if (end) return; end = true; clearTimeout(slow); clearTimeout(hang); if (!live()) return; const n = tries.get(key) || 0; if (tries.size > 5000) tries.clear(); tries.set(key, n + 1); t.st = HONG; t.im = null; o.done();
+      setTimeout(() => { if (live()) { all.delete(key); if (o.online()) o.done(); } }, AGAIN * Math.pow(2, Math.min(n, 4)));
+    };
+    const slow = setTimeout(() => { if (t.st === CHO) { t.st = HONG; o.done(); } }, SLOW), hang = setTimeout(lost, HANG);
+    if (!plain) im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      if (end) return; end = true; clearTimeout(slow); clearTimeout(hang); if (plain) c.bad++; else c.ok = true; tries.delete(key);
+      t.st = !plain && o.see(im) ? KHONG : CO; if (t.st === KHONG) { t.im = null; o.drop(url); } if (live()) o.done();
+    };
+    im.onerror = () => {
+      if (!end && !plain && !c.ok && o.online()) { end = true; clearTimeout(slow); clearTimeout(hang); if (live()) all.set(key, load(key, base, url, step + 1)); return; }
+      lost();
+    };
+    im.src = url; return t;
+  }
+  const get = (base, z, x, y) => all.get(base + '/' + z + '/' + x + '/' + y);
+  // Đầy thì bỏ ảnh lâu không dùng nhất. Ô không có ảnh gần như không tốn bộ nhớ mà nhớ được thì đỡ hỏi lại, nên cho giữ nhiều hơn
+  function trim() {
+    const m = o.max(); let n = 0; all.forEach(t => { if (t.im) n++; });
+    if (n > m) for (const [k, t] of Array.from(all)) { if (n <= m) break; if (t.im) { all.delete(k); n--; } }
+    while (all.size > m * 5) all.delete(all.keys().next().value);
+  }
+  // Ô vừa dùng được xếp xuống cuối
+  function at(base, z, x, y, ask) {
+    const key = base + '/' + z + '/' + x + '/' + y; let t = all.get(key);
+    if (t) { all.delete(key); all.set(key, t); }
+    else if (ask) { const c = cors[base]; t = load(key, base, o.url(base, z, x, y), c && !c.ok && c.bad > 2 ? 2 : 0); all.set(key, t); trim(); }
+    return t ? t.st : undefined;
+  }
+  // Vừa có mạng lại: thử ngay các ô đã hỏng, không đợi hết giờ
+  function retry() { let n = 0; tries.clear(); for (const [k, t] of Array.from(all)) if (t.st === HONG) { all.delete(k); n++; } if (n) o.done(); return n; }
+  return { at, img: (base, z, x, y) => { const t = get(base, z, x, y); return t && t.st === CO ? t.im : null; }, retry, get size() { return all.size; }, cors };
+}
+return { blank, choose, store, CO, CHO, KHONG, HONG, UP, UNDER };
+})();
+if (typeof module !== 'undefined') module.exports = Nen;
+</script>
+<script>
+'use strict';
 // Lõi ứng dụng Mốc Ranh: trạng thái, mở tệp, hệ tọa độ, vẽ, chọn, đo, tìm, GPS.
 // survey.js (dữ liệu khảo sát) và output.js (xuất tệp, sơ đồ thửa PDF) gắn thêm qua App.acts và App.hooks.
 const App = (() => {
@@ -7975,7 +8077,6 @@ function place(vx, vy, hv) { const q = unturn(0, (RH - hv) / 2); view.cx = vx + 
 const sx = vx => (vx - view.cx) * view.s + W / 2, sy = vy => (view.cy - vy) * view.s + H / 2;
 const ux = px => (px - W / 2) / view.s + view.cx, uy = py => view.cy - (py - H / 2) / view.s;
 
-const tiles = new Map();
 const TILE = { osm: { url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, max: 19, at: '© OpenStreetMap' },
                sat: { url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, max: 19, at: 'Ảnh: Esri, Maxar, Earthstar Geographics' },
                hyb: { max: 19, at: 'Ảnh, địa danh: Esri, Maxar, HERE, Garmin', use: ['sat', 'road', 'name'] },          // ảnh vệ tinh, chồng thêm lớp đường và lớp tên của cùng nhà cung cấp
@@ -7983,37 +8084,34 @@ const TILE = { osm: { url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x
                name: { url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/${z}/${y}/${x}` } };
 const BASES = [['none', 'Không nền', 'Không nền'], ['sat', 'Vệ tinh', 'Ảnh vệ tinh'], ['hyb', 'Vệ tinh, tên đường', 'Vệ tinh có tên đường, địa danh'], ['osm', 'Đường phố', 'Bản đồ đường phố']];      // [mã, chữ trên nút, tên đầy đủ]
 function setBase(b) { if (!BASES.some(x => x[0] === b)) return; S.base = b; saveS(); colCache.clear(); snap.ok = false; dirty = true; }
-// Ô nền tải kiểu CORS để trình giữ chỗ (service worker) lưu lại được cho lúc mất sóng; nguồn nào không cho thì tải kiểu thường.
-const corsBad = {};
-function loadTile(key, url, base, cors) {
-  const m = new Image(); if (cors) m.crossOrigin = 'anonymous';
-  m.onload = () => { m.ok = true; if (!cors) corsBad[base] = true; dirty = true; };
-  m.onerror = () => {
-    if (cors && navigator.onLine !== false) { if (tiles.get(key) === m) tiles.set(key, loadTile(key, url, base, false)); return; }
-    setTimeout(() => { if (tiles.get(key) === m) tiles.delete(key); }, 15000);      // hỏng hẳn: để lần sau thử tải lại
-  };
-  m.src = url; return m;
-}
+// Ô báo thiếu ảnh nhận ra bằng cách thu nhỏ rồi xem màu (nen.js). Nó không đáng giữ cho lúc mất sóng nên bỏ khỏi chỗ lưu của sw.js, nhường chỗ cho ô có ảnh
+const KEEP = 'mocranh-nen-v1', eye = document.createElement('canvas'), junk = new Set(); let eyeC = null, junkT = null, tileT = null, lack = false; eye.width = eye.height = 16;
+const noPhoto = im => { try { if (!eyeC) eyeC = eye.getContext('2d', { willReadFrequently: true }); eyeC.clearRect(0, 0, 16, 16); eyeC.drawImage(im, 0, 0, 16, 16); return Nen.blank(eyeC.getImageData(0, 0, 16, 16).data); } catch (e) { return false; } };
+function dropTile(url) { junk.add(url); if (!junkT) junkT = setTimeout(() => { const l = Array.from(junk); junkT = null; junk.clear(); try { caches.open(KEEP).then(c => Promise.all(l.map(u => c.delete(u)))).catch(() => {}); } catch (e) { /* nơi không cho lưu */ } }, 4000); }
+// Bản vẽ lớn vẽ lại mất công: ô về dồn dập thì gộp lại mà vẽ
+const tileDone = () => { if (!D || D.ents.length <= 25000) { dirty = true; return; } if (!tileT) tileT = setTimeout(() => { tileT = null; dirty = true; }, 150); };
+const tiles = Nen.store({ url: (b, z, x, y) => TILE[b].url(z, x, y), img: () => new Image(), see: noPhoto, max: () => S.base === 'hyb' ? 460 : 300, done: tileDone, online: () => navigator.onLine !== false, drop: dropTile });
 function drawTiles() {
-  const src = TILE[S.base]; if (!src) return;
+  const src = TILE[S.base]; lack = false; if (!src) return;
   const C = 2 * Math.PI * Geo.R, half = C / 2;
   let z = Math.round(Math.log2(view.s * C / 256)); z = Math.max(1, Math.min(src.max, z));
   const tm = C / Math.pow(2, z), ts = tm * view.s, nmax = Math.pow(2, z) - 1;
   const tx0 = Math.max(0, Math.floor((ux(0) + half) / tm)), tx1 = Math.min(nmax, Math.floor((ux(W) + half) / tm));
   const ty0 = Math.max(0, Math.floor((half - uy(0)) / tm)), ty1 = Math.min(nmax, Math.floor((half - uy(H)) / tm));
   if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > (view.a ? 170 : 80)) return;
-  for (const b of src.use || [S.base]) tileRow(b, z, tm, ts, half, tx0, tx1, ty0, ty1);
-}
-function tileRow(base, z, tm, ts, half, tx0, tx1, ty0, ty1) {
-  const src = TILE[base], far = ts * 0.71;
+  const cells = [], far = ts * 0.71;
   for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
     if (view.a) { const q = toScr((tx + 0.5) * tm - half, half - (ty + 0.5) * tm); if (q[0] < -far || q[0] > RW + far || q[1] < -far || q[1] > RH + far) continue; }          // ô nằm ở góc khung ảo, ngoài màn hình
-    const key = base + '/' + z + '/' + tx + '/' + ty; let im = tiles.get(key);
-    if (!im) {
-      im = loadTile(key, src.url(z, tx, ty), base, !corsBad[base]); tiles.set(key, im);
-      if (tiles.size > (S.base === 'hyb' ? 420 : 260)) tiles.delete(tiles.keys().next().value);
+    cells.push(tx, ty);
+  }
+  for (const b of src.use || [S.base]) {
+    const r = Nen.choose(z, cells, (k, x, y, ask) => tiles.at(b, k, x, y, ask), { under: b === 'sat', part: b === 'road' || b === 'name' }); if (b === 'sat') lack = r.lack * 2 > r.n;
+    for (const g of r.list) {
+      const im = tiles.img(b, g.z, g.x, g.y); if (!im) continue;
+      if (g.d < 1) { const m = g.d ? tm / 2 : tm, w = m * view.s + 0.5; ctx.drawImage(im, sx(g.x * m - half), sy(half - g.y * m), w, w); continue; }
+      const u = (im.naturalWidth || 256) / Math.pow(2, g.d), n = Math.pow(2, g.d);          // u: bề rộng một ô mức đang xem, tính trên ảnh của ô thô
+      ctx.drawImage(im, (g.x0 - g.x * n) * u, (g.y0 - g.y * n) * u, (g.x1 - g.x0 + 1) * u, (g.y1 - g.y0 + 1) * u, sx(g.x0 * tm - half), sy(half - g.y0 * tm), (g.x1 - g.x0 + 1) * ts + 0.5, (g.y1 - g.y0 + 1) * ts + 0.5);
     }
-    if (im.ok) ctx.drawImage(im, sx(tx * tm - half), sy(half - ty * tm), ts + 0.5, ts + 0.5);
   }
 }
 function pathPoly(m, closed) {
@@ -8040,7 +8138,7 @@ function drawBase() {
   ctx.fillStyle = pal.paper; ctx.fillRect(0, 0, W, H);
   const base = D.geo && tilesOK && S.base !== 'none';
   if (base) drawTiles();
-  $('attrib').hidden = !base; if (base) $('attrib').textContent = TILE[S.base].at;
+  const at = base ? lack ? TILE[S.base].at.replace('Ảnh', 'Ảnh hết mức rõ') : TILE[S.base].at : ''; $('attrib').hidden = !base; if (base && $('attrib').textContent !== at) $('attrib').textContent = at;
   const vx0 = ux(0), vx1 = ux(W), vy0 = uy(H), vy1 = uy(0), L = D.layers, s = view.s;
   const fade = docs.some(d => d.op < 1), lw0 = base && photo() ? 1.6 : 1.1; ctx.lineJoin = 'round';
   let cur = -1, open = false, nseg = 0, al = 1;
@@ -9954,9 +10052,18 @@ async function restore() {
   setTimeout(() => mem('mocranh.moLai', null), 1500);
 }
 // Nhớ chỗ đang xem để mở lại đúng chỗ đó (điện thoại hay tự tắt ứng dụng nằm nền)
-const viewKey = () => zoneKey() + ' ' + real().map(d => d.key).join('|');
-function backView() { try { const v = JSON.parse(mem('mocranh.view') || 'null'); if (v && v.k === viewKey() && [v.x, v.y, v.s].every(isFinite) && v.s > 0) { view.cx = v.x; view.cy = v.y; view.s = v.s; dirty = true; } } catch (e) {} }
-const keepView = () => { if (D && real().length) mem('mocranh.view', JSON.stringify({ k: viewKey(), x: view.cx, y: view.cy, s: view.s })); };
+// Tải lại trang để lên bản mới thì nhớ thêm góc xoay (a) và các lớp đang tắt (ly: khóa tệp -> mỗi lớp một chữ số, 0 là tắt); mở ứng dụng bình thường thì bắt đầu ở hướng Bắc, đủ lớp
+const viewKey = () => zoneKey() + ' ' + real().map(d => d.key).join('|'); let carry = false;
+const bits = d => d.r.layers.map(l => l.visible === false ? '0' : '1').join('');
+function backView() {
+  try {
+    const v = JSON.parse(mem('mocranh.view') || 'null'); if (!v || v.k !== viewKey() || ![v.x, v.y, v.s].every(isFinite) || !(v.s > 0)) return;
+    if (typeof v.a === 'number' && isFinite(v.a)) setTurn(v.a); view.cx = v.x; view.cy = v.y; view.s = v.s;
+    if (v.ly) for (const d of real()) { const b = v.ly[d.key]; if (typeof b === 'string' && b.length === d.r.layers.length) d.r.layers.forEach((l, i) => { l.visible = b[i] === '1'; }); }
+    snap.ok = false; dirty = true;
+  } catch (e) {}
+}
+const keepView = () => { if (!opening && D && real().length) mem('mocranh.view', JSON.stringify(Object.assign({ k: viewKey(), x: view.cx, y: view.cy, s: view.s }, carry ? { a: headUp ? 0 : view.a, ly: real().reduce((o, d) => { const b = bits(d); if (b.includes('0')) o[d.key] = b; return o; }, {}) } : null))); };
 const leave = () => { keepView(); mem('mocranh.moLai', null); };           // rời ứng dụng bình thường thì không tính là bị tắt giữa chừng
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); });
 window.addEventListener('pagehide', leave);
@@ -9971,6 +10078,8 @@ function keyOf(name, bytes) {
 }
 
 // ---------- Lưu tệp ra máy ----------
+// Đang đưa tệp ra khỏi ứng dụng: bảng chia sẻ còn mở, hoặc trình duyệt còn đang chép tệp vừa tải về. Trong lúc ấy không được tự tải lại trang
+let handing = 0; const share = async o => { handing = Infinity; try { return await navigator.share(o); } finally { handing = Date.now() + 3000; } };
 const inClaude = !!(window.claude && typeof window.claude.use === 'function');
 const dlP = inClaude ? window.claude.use('downloads').catch(() => null) : null;
 const DL_OK = /\.(gif|png|jpe?g|webp|txt|json|md|csv|html|svg|pdf|xlsx|zip)$/i;
@@ -9978,7 +10087,7 @@ function askSave(file, done) {
   const t = $('toast'); toast('', 60000);
   t.innerHTML = 'Tệp ' + esc(file.name) + ' đã sẵn sàng. <button type="button" class="btn pri sm">Lưu hoặc gửi</button>';
   t.querySelector('button').onclick = async () => {
-    try { await navigator.share({ files: [file], title: file.name }); if (done) done(); } catch (e) { if (!e || e.name !== 'AbortError') { const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); if (done) done(); } }
+    try { await share({ files: [file], title: file.name }); if (done) done(); } catch (e) { if (!e || e.name !== 'AbortError') { handing = Date.now() + 90000; const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); if (done) done(); } }
     t.hidden = true;
   };
 }
@@ -10002,21 +10111,24 @@ async function save(name, data, mime, done) {
   }
   const file = typeof File === 'function' ? new File([blob], name, { type: blob.type }) : null;
   if (file && blob.size < SHARE && matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: name }); if (done) done(); return true; }
+    try { await share({ files: [file], title: name }); if (done) done(); return true; }
     catch (e) { if (e && e.name === 'AbortError') return false; if (e && e.name === 'NotAllowedError') { askSave(file, done); return true; } }
   }
-  const a = document.createElement('a'), url = URL.createObjectURL(blob);
+  const a = document.createElement('a'), url = URL.createObjectURL(blob); handing = Date.now() + 90000;
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   toast('Đã tạo tệp ' + name + '. ' + (window.top !== window ? 'Không thấy trong mục Tải về thì mở ứng dụng trực tiếp bằng trình duyệt rồi xuất lại.' : 'Xem trong mục Tải về của máy.'), 4500);
   if (done) done(); return true;
 }
 
-// Thử tải một ô nền để biết nơi đang mở ứng dụng có cho tải ảnh nền không (trang nhúng có thể chặn)
-function probeTiles(cors) {
-  const im = new Image(); if (cors) im.crossOrigin = 'anonymous';
-  im.onload = () => { tilesOK = true; if (!cors) corsBad.osm = true; colCache.clear(); snap.ok = false; dirty = true; };
-  im.onerror = () => { if (cors) probeTiles(false); };
-  im.src = TILE.osm.url(5, 25, 14);
+// Thử tải một ô nền để biết nơi đang mở ứng dụng có cho tải ảnh nền không (trang nhúng có thể chặn): thử nguồn đang dùng trước, không được thì nguồn kia.
+// Mất sóng mà cả hai ô thử đều không còn thì xem máy có giữ ô nào đã xem không
+function probeTiles() {
+  const l = S.base === 'osm' ? ['osm', 'sat'] : ['sat', 'osm'], ok = () => { if (tilesOK) return; tilesOK = true; colCache.clear(); snap.ok = false; dirty = true; };
+  const go = i => {
+    if (i > 3) { try { caches.open(KEEP).then(c => c.keys()).then(k => { if (k.length) ok(); }).catch(() => {}); } catch (e) { /* nơi không cho lưu */ } return; }
+    const im = new Image(); if (!(i & 1)) im.crossOrigin = 'anonymous'; im.onload = ok; im.onerror = () => go(i + 1); im.src = TILE[l[i >> 1]].url(5, 25, 14);
+  };
+  go(0);
 }
 
 // ---------- Thẻ bắt đầu, chỉ hiện khi chưa từng mở tệp nào ----------
@@ -10044,6 +10156,7 @@ function keysGuard() {
 }
 
 // ---------- Khởi động ----------
+let opening = true;          // đang mở lại bộ bản vẽ của lần trước
 function start() {
   keysGuard();
   useTheme(); readTheme();
@@ -10054,13 +10167,13 @@ function start() {
   $('btnKiemke').hidden = typeof Kiemke === 'undefined'; $('btnGhichu').hidden = typeof Ghichu === 'undefined'; readoutUi();
   resize(); arrange();
   show([mkDoc(sample())]);
-  restore();
+  restore().catch(e => console.error(e)).then(() => { opening = false; });
   if (document.fonts && document.fonts.ready) {
     const redo = () => { snap.ok = false; dirty = true; }; document.fonts.ready.then(redo);
     // chữ viết trên bản vẽ không tự làm trình duyệt vẽ lại khi phông về: tải sẵn các kiểu chữ dùng ở đó
     if (document.fonts.load) Promise.all(['400 11px "JetBrains Mono"', '600 12px "JetBrains Mono"', '400 12px "Be Vietnam Pro"', '600 12px "Be Vietnam Pro"'].map(f => document.fonts.load(f, 'Thửa 0').catch(() => {}))).then(redo);
   }
-  probeTiles(true); window.addEventListener('online', () => { if (!tilesOK) probeTiles(true); });
+  probeTiles(); window.addEventListener('online', () => { if (!tilesOK) probeTiles(); else tiles.retry(); });
   if ('serviceWorker' in navigator && window.self === window.top && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   loop();
 }
@@ -10069,8 +10182,11 @@ const api = {
   gridName, toView, fromView, toLL, fromLL, geomStats, ringArea, fromNorth, unitName, oddNote, centroid, inside, textsIn, entsInBox, selGroup, innerOf, innerEnt, docUnder, layName, col, pick, areaAt, traceAt,
   entsInBox, openSheet, closeSheet, tall, toast, busy, copy, vertTsv, save, idb, tx, isFull, freeFiles, setTarget, selectEnt, centerOn, legible, cover, follows, axes: AX, xy, fit, showSel, showMeasure, mapsLink, snapPt, aimPt,
   toScreen: toScr, at: ev => { const q = inV(ev.offsetX, ev.offsetY); return [ux(q[0]), uy(q[1])]; }, level, setBase, showFiles, openKept, turnTo: a => turnTo(a, true),
-  loadBytes, openBlank, gpsStart, gpsHow, reseat, track, aimTo: q => tugTo(q), dinhvi: Dv, start, sx, sy, ux, uy,
+  loadBytes, openBlank, gpsStart, startCompass, gpsHow, reseat, track, aimTo: q => tugTo(q), dinhvi: Dv, start, sx, sy, ux, uy,
   redraw() { snap.ok = false; dirty = true; }, docOf, setVisible, removeDoc,
+  // cho phần tự lên bản mới (capnhat.js): đợi ghi xong các bản vẽ vừa mở; nhớ chỗ đang xem trước khi tải lại trang; xoay lại theo hướng đi
+  settled: () => keepP.then(() => {}, () => {}), carry() { carry = true; keepView(); }, turnHead() { if (gpsWatch === null) return; headUp = true; gpsUi('wait'); },
+  get opening() { return opening; }, get handing() { return handing > Date.now(); }, get shared() { return SHARED; },
   get D() { return D; }, get docs() { return real(); }, get sel() { return sel; }, set sel(v) { sel = v; dirty = true; },
   get gps() { return gps; }, get gpsOn() { return gpsWatch !== null; }, get measure() { return measure; }, get target() { return target; },
   get pal() { return pal; }, get sheetKind() { return sheetKind; }, get W() { return W; }, get H() { return H; }, get screenW() { return RW; }, get screenH() { return RH; }, get dpr() { return dpr; }, get kept() { return kept.slice(); }, get follow() { return follow; }, get headUp() { return headUp; }, get heading() { return heading; },
@@ -11169,7 +11285,7 @@ async function restore(f) {
 
 $('btnSurvey').onclick = () => A.sheetKind === 'survey' || A.sheetKind === 'sv-item' ? A.closeSheet() : showList();
 loadAll();
-return { get items() { return items; }, get cur() { return cur; }, enOf, holesOf, origin, add, said, showList, showItem, TYPE, describe, when, photoOf, uid, shrink, freshGps, leap, restore, backup: () => A_['sv-backup']() };
+return { get items() { return items; }, get cur() { return cur; }, enOf, holesOf, origin, add, said, showList, showItem, TYPE, describe, when, photoOf, uid, shrink, freshGps, leap, restore, backup: () => A_['sv-backup'](), flush: () => { typedNow(); return flush(); }, get fail() { return fail; }, get recording() { return !!rec; }, get averaging() { return !!avg; } };
 })();
 </script>
 <script>
@@ -15322,7 +15438,7 @@ function spot(v, w, h, s) {
   for (const q of [[0, 1], [-1, 0], [1, 0], [0, -1], [-1, 1], [1, 1], [-1, -1], [1, -1]]) { const x = v.c[0] + q[0] * dx, y = v.c[1] + q[1] * dy; if (ok(x, y)) return [x, y]; }
   return ok(v.c[0], v.c[1]) ? v.c : null;
 }
-const bright = () => A.pal.dark || (A.S.base === 'sat' && !$('attrib').hidden);
+const bright = () => A.pal.dark || ((A.S.base === 'sat' || A.S.base === 'hyb') && !$('attrib').hidden);
 const trace = (ctx, m) => { for (const q of m) { ctx.moveTo(A.sx(q[0]), A.sy(q[1])); for (let i = 2; i < q.length; i += 2) ctx.lineTo(A.sx(q[i]), A.sy(q[i + 1])); ctx.closePath(); } };
 A.hooks.draw.unshift(ctx => {
   marks = []; const on = set.paint && recs.length, hot = cur && onRec() ? viewOf(cur._link || cur) : null; if (!on && !hot) return;
@@ -15680,7 +15796,7 @@ const keepLater = r => { forget(r); wait.set('kk:' + r.id, { s: 'kk', id: r.id, 
   el.onclick = () => { if (/^kk/.test(A.sheetKind || '')) A.closeSheet(); else { if (A.sheetKind === 'measure') A.setMode('pick'); showList(); } };
 })();
 setTimeout(loadAll, 0);
-Object.assign(Core, { ui: { F, badge, stHtml, hoName, failHtml, ambHtml, mayHtml, areaSay, photosHtml, thumbs, saidSave, telHtml, face, flip, newHo, closeEd }, mediaOf, videoBlob, addItem, swapItem, again, planOf, locate, openEnt, fillCur, unfill, splitHo, seekNo, numbers, enter, blankRec, landQ, live, said, take: setPages, showList, showX, scoped, scopeText, houses, insideOf, viewOf, enOf, openRec, photoOf, factsOf, lookup, flush, hurry, make, set }); Object.defineProperties(Core, { recs: { get: () => recs }, cur: { get: () => cur }, group: { get: () => grpSel }, edit: { get: () => cur && ed >= 0 ? cur.items[ed] || null : null }, ready: { get: () => loaded }, marks: { get: () => marks }, making: { get: () => making }, seeking: { get: () => seeking }, info: { get: () => info }, importing: { get: () => imp }, made: { get: () => made } });
+Object.assign(Core, { ui: { F, badge, stHtml, hoName, failHtml, ambHtml, mayHtml, areaSay, photosHtml, thumbs, saidSave, telHtml, face, flip, newHo, closeEd }, mediaOf, videoBlob, addItem, swapItem, again, planOf, locate, openEnt, fillCur, unfill, splitHo, seekNo, numbers, enter, blankRec, landQ, live, said, take: setPages, showList, showX, scoped, scopeText, houses, insideOf, viewOf, enOf, openRec, photoOf, factsOf, lookup, flush, hurry, make, set }); Object.defineProperties(Core, { recs: { get: () => recs }, cur: { get: () => cur }, group: { get: () => grpSel }, edit: { get: () => cur && ed >= 0 ? cur.items[ed] || null : null }, ready: { get: () => loaded }, marks: { get: () => marks }, making: { get: () => making }, fail: { get: () => fail }, seeking: { get: () => seeking }, info: { get: () => info }, importing: { get: () => imp }, made: { get: () => made } });
 return Core;
 })();
 if (typeof module !== 'undefined') module.exports = Kiemke;
@@ -18412,7 +18528,7 @@ A_['gc-tools'] = tools; A_['gc-tm'] = () => A.setMode('measure');
   b.onclick = () => { if (A.sheetKind === 'ghichu' || A.sheetKind === 'gc-item') A.closeSheet(); else showList(); };
 })();
 load().then(() => { const o = kept(); if (o && !walk && !A.measure.length) A.toast('Còn đường đo GPS ghi dở (' + o.ll.length / 2 + ' điểm). Mở Đo để lấy lại.', 7000); });
-return Object.defineProperties(Object.assign(Core, { showList, showItem, tools, start, put, flush }), { notes: { get: () => items }, draft: { get: () => draft }, walking: { get: () => !!walk }, fail: { get: () => fail } });
+return Object.defineProperties(Object.assign(Core, { showList, showItem, tools, start, put, flush: () => { typed(); return flush(); } }), { notes: { get: () => items }, draft: { get: () => draft }, walking: { get: () => !!walk }, editing: { get: () => !!ed }, fail: { get: () => fail } });
 })();
 if (typeof module !== 'undefined') module.exports = Ghichu;
 </script>
@@ -18531,8 +18647,14 @@ async function received() {
   if (files.length) give(files); else A.toast('Không nhận được tệp nào từ ứng dụng vừa chia sẻ. Hãy lưu tệp về máy rồi chọn Mở bản vẽ.', 5000);
 }
 received().catch(() => {});
+// Trang tải lại (như lúc tự lên bản mới) thì trình duyệt trên máy tính đưa lại đúng tệp đã mở lúc đầu: tệp máy còn nhớ thì bỏ qua, không thì nó thế chỗ cả bộ bản vẽ vừa mở lại
+let anew = false; try { anew = performance.getEntriesByType('navigation')[0].type === 'reload'; } catch (e) { /* trình duyệt cũ */ } const born = Date.now();
 if ('launchQueue' in window && window.launchQueue && window.launchQueue.setConsumer) {
-  window.launchQueue.setConsumer(async q => { if (!q || !q.files || !q.files.length) return; const fs = []; for (const h of q.files) try { fs.push(await h.getFile()); } catch (e) { /* không đọc được */ } if (fs.length) give(fs); });
+  window.launchQueue.setConsumer(async q => {
+    if (!q || !q.files || !q.files.length) return; const again = anew && Date.now() - born < 5000; anew = false; let fs = []; for (const h of q.files) try { fs.push(await h.getFile()); } catch (e) { /* không đọc được */ }
+    if (again) { while (A.opening) await new Promise(r => setTimeout(r, 150)); fs = fs.filter(f => !A.docs.concat(A.kept).some(d => d.name === f.name)); }
+    if (fs.length) give(fs);
+  });
 }
 return { corners, give, where, whereText };
 })();
@@ -18897,7 +19019,7 @@ function judge(f) {
   if (f.film !== undefined) add('quay', 'Quay video trong phiếu kiểm kê', f.film ? TOT : XEM, f.film === 'mp4' ? 'Được, ra tệp MP4.' : f.film ? 'Được, ra tệp WebM. Máy tính mở bằng trình duyệt hoặc phần mềm VLC.' : 'Trình duyệt này không quay được ngay trong ứng dụng. Quay bằng ứng dụng máy ảnh rồi thêm vào phiếu.');
   if (f.share !== undefined && !f.framed) add('gui', 'Gửi tệp', TOT, f.share ? 'Gửi thẳng tệp qua Zalo, thư điện tử được.' : 'Tệp xuất ra nằm trong mục Tải về của máy, từ đó gửi đi.');
   if (f.zone !== undefined) { const far = f.skew !== undefined && Math.abs(f.skew) > 120; add('gio', 'Giờ của máy', f.zone !== -420 || far ? XEM : TOT, (f.zone !== -420 ? 'Máy không đặt múi giờ Việt Nam (GMT+7). ' : '') + (far ? 'Đồng hồ của máy ' + (f.skew > 0 ? 'nhanh' : 'chậm') + ' khoảng ' + (Math.abs(f.skew) < 5400 ? Math.round(Math.abs(f.skew) / 60) + ' phút' : vn(Math.abs(f.skew) / 3600, 1) + ' giờ') + '. ' : '') + (f.zone !== -420 || far ? 'Ngày giờ ghi trên ảnh và trong phiếu lấy theo đồng hồ của máy: bật đặt giờ tự động rồi kiểm tra lại.' : f.skew !== undefined ? 'Đúng giờ, múi giờ Việt Nam.' : 'Múi giờ Việt Nam.')); }
-  if (f.ban) add('ban', 'Bản ứng dụng', f.newer ? XEM : TOT, 'Đang dùng bản ' + f.ban + (f.newer ? '. Đã có bản mới ' + f.newer + ': đóng hẳn rồi mở lại ứng dụng khi có mạng, máy tải ngầm và dùng bản mới từ lần mở sau đó.' : f.newer === '' ? ', là bản mới nhất.' : '.'));
+  if (f.ban) add('ban', 'Bản ứng dụng', f.newer ? XEM : TOT, 'Đang dùng bản ' + (f.so ? f.so + ' ngày ' + f.ngay + ' (' + f.ban + ')' : f.ban) + (f.newer ? '. Đã có bản mới, bấm nút dưới đây để dùng.' : f.newer === '' ? ', là bản mới nhất.' : '.'), f.newer ? 'len' : '');
   return out;
 }
 function total(l, f) {          // f: để nói đúng khi vướng ở chỗ mở chứ không phải ở máy
@@ -18923,14 +19045,14 @@ const share = () => { try { return !!(nav.canShare && nav.canShare({ files: [new
 const map = () => { const l = A.docs.filter(d => !d.r.sample && !d.r.blank), k = new Set((A.kept || []).map(x => x.k)); return { n: l.length, geo: !!(A.D && A.D.geo), kept: l.filter(d => k.has(d.key)).length }; };
 async function mayChu(o) {          // giờ và số bản hỏi ở chính nơi đã tải ứng dụng; mất sóng thì thôi
   if (framed || !nav.onLine) return; const u = location.href.replace(/[?#].*$/, ''), t0 = Date.now(), r = await fetch(u, { method: 'HEAD', cache: 'no-store' }), d = Date.parse(r.headers.get('date') || ''), t1 = Date.now(); if (isFinite(d) && t1 - t0 < 5000) o.skew = Math.round(((t0 + t1) / 2 - d - 500) / 1000);
-  if (!o.ban) return; const s = await (await fetch(new URL('sw.js', u).href, { cache: 'no-store' })).text(), v = (/const V = 'mocranh-([^']+)'/.exec(s) || [])[1]; if (v) o.newer = v === o.ban ? '' : v;
+  if (!o.ban) return; const s = await (await fetch(new URL('sw.js', u).href, { cache: 'no-store' })).text(), v = (/const V = 'mocranh-([^']+)'/.exec(s) || [])[1], so = +(/const V = '[^']+', SO = (\d+)/.exec(s) || [])[1] || 0; if (v) o.newer = v === o.ban || so < (o.so || 0) ? '' : v;          // vài phút đầu sau khi ra bản mới, có nơi còn trả tệp của bản cũ
 }
 function show() {
   if (A.sheetKind !== 'may' || !f) return; const l = judge(f), t = total(l, f), body = $('mayList'); if (!body) return; $('mayTom').textContent = t.s; $('mayTom').className = 'may-t v' + t.v; $('mayGo').disabled = l.some(x => x.v === DANG) || framed || !f.secure; $('mayGo').textContent = f.gps ? 'Thử lại GPS và la bàn' : 'Thử GPS và la bàn';
-  body.innerHTML = sort(l).map(x => '<li class="v' + x.v + '"><i aria-label="' + WORD[x.v] + '">' + MARK[x.v] + '</i><div><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small>' + (x.act === 'cai' ? '<button type="button" class="btn sm" data-act="help" data-h="cai">Cách cài</button>' : '') + '</div></li>').join('');
+  body.innerHTML = sort(l).map(x => '<li class="v' + x.v + '"><i aria-label="' + WORD[x.v] + '">' + MARK[x.v] + '</i><div><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small>' + (x.act === 'cai' ? '<button type="button" class="btn sm" data-act="help" data-h="cai">Cách cài</button>' : x.act === 'len' ? '<button type="button" class="btn sm" data-act="cn-xem">Lên bản mới</button>' : '') + '</div></li>').join('');
 }
 async function open() {
-  if (halt) halt(); const b = browser(nav.userAgent), meta = document.querySelector('meta[name="ban"]'), o = f = { ios: b.ios || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1), android: /Android/.test(nav.userAgent), os: b.os, name: b.name, host: b.host, framed, secure: window.isSecureContext !== false, installed: installed(), noGeo: !nav.geolocation, film: typeof Quay === 'undefined' ? undefined : !Quay.can ? '' : /mp4/.test(Quay.kindOf(t => MediaRecorder.isTypeSupported(t), true)) ? 'mp4' : 'webm', ban: meta ? meta.content.replace(/^mocranh-/, '') : '', zone: new Date().getTimezoneOffset(), share: share(), map: map() };
+  if (halt) halt(); const b = browser(nav.userAgent), meta = document.querySelector('meta[name="ban"]'), o = f = { ios: b.ios || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1), android: /Android/.test(nav.userAgent), os: b.os, name: b.name, host: b.host, framed, secure: window.isSecureContext !== false, installed: installed(), noGeo: !nav.geolocation, film: typeof Quay === 'undefined' ? undefined : !Quay.can ? '' : /mp4/.test(Quay.kindOf(t => MediaRecorder.isTypeSupported(t), true)) ? 'mp4' : 'webm', ban: meta ? meta.content.replace(/^mocranh-/, '') : '', so: typeof Capnhat === 'undefined' ? 0 : Capnhat.SO, ngay: typeof Capnhat === 'undefined' ? '' : Capnhat.NGAY, zone: new Date().getTimezoneOffset(), share: share(), map: map() };
   A.openSheet('may', 'Kiểm tra máy', '<p class="may-t" id="mayTom" role="status">Đang kiểm tra…</p><div class="row"><button type="button" class="btn pri" id="mayGo" data-act="may-gps">Thử GPS và la bàn</button><button type="button" class="btn" data-act="may-chep">Chép kết quả</button></div><ul class="may" id="mayList"></ul><p class="note">Nên thử ở ngoài trời trước ngày đi. Máy ảnh thì chụp thử một ảnh trong phiếu kiểm kê. Kết quả chỉ hiện ở đây, không gửi đi đâu và không ghi vị trí của bạn; cần hỏi người khác thì bấm “Chép kết quả” rồi dán vào tin nhắn.</p>'); show(); ++run; await quick(o);
 }
 // Các mục không cần người dùng bấm hay cho phép gì. Chạy lại khi quay về từ Cài đặt của máy để thấy ngay chỗ vừa sửa
@@ -18968,7 +19090,194 @@ return Object.defineProperty(Core, 'facts', { get: () => f });
 if (typeof module !== 'undefined') module.exports = May;
 </script>
 <script>
-// Hướng dẫn ngay trong ứng dụng; cài lên màn hình chính; báo có bản mới; xin máy giữ dữ liệu lâu dài; nạp sẵn phông cho sơ đồ PDF.
+'use strict';
+// Máy đã cài ứng dụng tự lên bản mới, không phải đóng rồi mở lại: hỏi máy chủ có bản mới không, để sw.js tải ngầm, chờ lúc không ai làm dở việc gì rồi tải lại trang và trả lại đúng chỗ đang xem.
+// Bản đồ, phiếu, ảnh, cài đặt nằm trong bộ nhớ của trình duyệt, không thuộc các tệp được thay, nên còn nguyên.
+// Nửa đầu là phần quyết định, chạy được trong Node (test/capnhat.test.js). Nửa sau nối vào trang.
+const Capnhat = (() => {
+const NODE = typeof App === 'undefined';
+// Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
+const NEWS = [
+  { so: 39, ngay: '25/12/2026', ds: [
+    'Phóng to sâu không còn ô xám “Map data not yet available”: chỗ nguồn ảnh vệ tinh không có ảnh rõ hơn thì dùng ảnh gần nhất phóng to lên, vẫn đúng vị trí.',
+    'Chỉnh lại phần đầu trang bị mờ trên iPhone đời mới.',
+    'Từ bản sau, ứng dụng tự lên bản mới, không phải đóng rồi mở lại hai lần.'] },
+  { so: 38, ngay: '25/12/2026', ds: [
+    'Có sẵn hai phụ lục đơn giá, VBHN 2935 và VBHN 01, để tra cứu và ghi vào phiếu.',
+    'Nạp phương án đất: tự nhận cột, tra tên chủ theo tờ, thửa ngay trên bản đồ.',
+    'GPS lấy trung bình khi đứng yên; có nút Chỉnh GPS theo điểm rõ trên bản đồ.',
+    'Chụp ảnh, quay video trong phiếu kiểm kê, xuất sang máy tính theo từng thửa.',
+    'Mở nhanh số liệu của thửa để chép vào biên bản giấy.',
+    'Đo và vẽ có bắt điểm: góc thửa, giao cạnh, vuông góc, trên cạnh, giữa cạnh.'] },
+  { so: 37, ngay: '25/12/2026', ds: [
+    'Biên bản kiểm kê Word cho từng hộ hoặc cả danh sách.',
+    'Đọc to số thửa khi bước sang thửa khác.',
+    'Trang Kiểm tra máy trước khi đi thực địa.'] }
+];
+const SO = NEWS[0].so, NGAY = NEWS[0].ngay, NAME = 'bản ' + SO + ' ngày ' + NGAY;
+// Đơn vị mili giây. yen: không chạm gì lâu chừng này thì coi là đang rảnh; lan: hai lần tự chuyển cách nhau ít nhất; ve, mang, nen: khi quay lại ứng dụng, khi có mạng lại, khi để mở lâu thì cách lần hỏi trước ít nhất bấy nhiêu mới hỏi máy chủ
+const HOW = { yen: 60000, lan: 600000, ve: 600000, mang: 120000, nen: 1800000 };
+// Việc phải làm xong mới chuyển được, kể cả khi người dùng bấm nút: tải lại trang lúc ấy là mất hoặc đứt việc
+const STOP = [
+  ['quay', 'Đang mở máy quay. Đóng máy quay rồi bấm lại.'],
+  ['phim', 'Đang ghi video vừa quay vào phiếu. Chờ ghi xong rồi bấm lại.'],
+  ['vet', 'Đang ghi vết đi. Dừng ghi trong mục Khảo sát rồi bấm lại.'],
+  ['tb', 'Đang đo trung bình một điểm. Chờ đo xong rồi bấm lại.'],
+  ['di', 'Đang tự ghi theo GPS. Dừng ghi rồi bấm lại.'],
+  ['net', 'Đang vẽ dở một ghi chú. Bấm Xong hoặc Hủy rồi bấm lại.'],
+  ['hong', 'Có số liệu chưa lưu được vào máy. Mở mục có dòng báo “Chưa lưu được”, bấm Sao lưu để giữ số liệu trước đã.'],
+  ['ban', 'Ứng dụng đang xử lý. Chờ xong rồi bấm lại.']
+];
+// Đang có các thứ này thì không tự chuyển, chỉ hiện dòng báo để người dùng tự chọn lúc. bang: đang mở một bảng; go: đang gõ; nut: câu báo có nút bấm; rong: bản đồ mở rộng hết màn hình; dua: đang gửi hoặc tải tệp ra;
+// tep: hộp chọn tệp, máy ảnh của máy đang mở; sua: đang sửa hình ghi chú; sau: người dùng vừa bấm Để sau; ket: vừa tải lại mà vẫn ra bản cũ; khong: trình duyệt không cho nhớ gì qua lần tải lại
+const HOLD = ['bang', 'gps', 'dich', 'chon', 'go', 'nut', 'rong', 'dua', 'tep', 'sua', 'sau', 'ket', 'khong', 'an'];
+// f: điều đang diễn ra trên màn hình, xem look() ở dưới. stop: câu nói việc phải làm xong trước; ask: câu nói việc dở sẽ mất, bấm lần nữa mới chuyển; auto: tự chuyển ngay được
+function judge(f) {
+  const s = STOP.find(x => f[x[0]]), lose = [], to = f.to || [];
+  if (f.diem > 0) lose.push('mất ' + f.diem + ' điểm đang đo');
+  if (to.length) lose.push('phải mở lại “' + to[0] + '”' + (to.length > 1 ? ' và ' + (to.length - 1) + ' tệp khác' : '') + ' từ tệp gốc, vì máy không lưu được');
+  if (f.nhap) lose.push('bảng đang nhập dở đóng lại');
+  const ask = lose.length ? 'Lên bản mới bây giờ thì ' + lose.join('; ') + '. Bấm lần nữa để lên.' : '';
+  return { stop: s ? s[1] : '', ask, auto: !s && !ask && !HOLD.some(k => f[k]) && (!!f.moi || f.yen >= HOW.yen) && !(f.lan < HOW.lan) };
+}
+// Bản v tìm thấy trong máy có mới hơn bản (ban, so) không
+const newer = (v, ban, so) => !!v && !!v.ban && v.ban !== ban && v.so >= so;
+// Có gì mới từ bản was tới nay (was 0: không biết, chỉ kể bản đang dùng)
+const since = was => NEWS.filter((x, i) => was ? x.so > was : !i);
+const HELP = ['Có mạng thì ứng dụng tự hỏi có bản mới không: lúc mở, lúc quay lại sau khi để nền, và nửa giờ một lần khi đang mở. Có thì tải ngầm, khoảng 1 MB.',
+  'Tải xong, nếu bạn không làm dở việc gì thì ứng dụng tự chuyển sang bản mới rồi mở lại đúng bản đồ, đúng chỗ đang xem.',
+  'Đang bật GPS, đo, gõ phiếu, quay video, ghi vết thì ứng dụng không tự chuyển. Dòng <b>Có bản mới</b> hiện dưới tên bản đồ: rảnh thì bấm <b>Dùng ngay</b>, hoặc <b>Để sau</b>; đóng hẳn rồi mở lại cũng là bản mới.',
+  'Bản đồ, phiếu kiểm kê, ảnh, video, cài đặt trên máy giữ nguyên khi lên bản mới.',
+  'Muốn xem ngay: vào <b>Cài đặt</b>, mục <b>Bản ứng dụng</b>, bấm <b>Kiểm tra bản mới</b>.'];
+const Core = { NEWS, SO, NGAY, NAME, HOW, STOP, HOLD, HELP, judge, newer, since };
+if (NODE) return Core;
+
+// ====================== Nối vào trang ======================
+const A = App, $ = A.$, nav = navigator, framed = window.self !== window.top;
+const BAN = ((document.querySelector('meta[name="ban"]') || {}).content || '').replace(/^mocranh-/, '');          // tools/build.js ghi; chạy bản nhiều tệp thì trống
+const sw = (() => { try { return !framed && BAN && location.protocol === 'https:' && 'serviceWorker' in nav && window.caches ? nav.serviceWorker : null; } catch (e) { return null; } })();
+const box = (k, v, st) => { try { const s = st || localStorage; if (v === undefined) return JSON.parse(s.getItem(k) || 'null'); if (v === null) s.removeItem(k); else s.setItem(k, JSON.stringify(v)); return true; } catch (e) { return v === undefined ? null : false; } };
+const LEN = 'mocranh.len', ses = (() => { try { return window.sessionStorage; } catch (e) { return null; } })(), sesOk = !!ses && box('mocranh.thuLen', 1, ses) === true && box('mocranh.thuLen', undefined, ses) === 1; if (ses) box('mocranh.thuLen', null, ses);
+const within = (p, ms, d) => Promise.race([Promise.resolve(p).catch(() => d), new Promise(r => setTimeout(() => r(d), ms))]);
+let next = null, going = false, later = 0, armed = 0, hid = 0, touched = A.shared, last = Date.now(), asked = Date.now(), typedIn = '', picking = false, timer = null, stuck = false;          // next: bản đã nằm trong máy, chờ chuyển
+const downs = new Set();
+// ----- biết người dùng có đang dùng không -----
+const touch = () => { touched = true; last = Date.now(); };
+for (const k of ['pointerdown', 'keydown', 'wheel', 'input', 'change', 'drop']) addEventListener(k, touch, { capture: true, passive: true });
+addEventListener('pointerdown', e => { downs.add(e.pointerId); picking = false; }, { capture: true, passive: true });
+addEventListener('pointermove', () => { if (downs.size) last = Date.now(); }, { capture: true, passive: true });
+for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => { downs.delete(e.pointerId); last = Date.now(); }, { capture: true, passive: true });
+// hộp chọn tệp, máy ảnh của điện thoại nằm đè lên trang mà trang không hay biết: tính từ lúc ô chọn tệp được bấm tới khi có tệp, bấm hủy hoặc chạm lại vào trang
+document.addEventListener('click', e => { if (e.target && e.target.type === 'file') picking = true; }, true);
+for (const k of ['change', 'cancel']) document.addEventListener(k, e => { if (e.target && e.target.type === 'file') picking = false; }, true);
+$('sheetBody').addEventListener('input', () => { typedIn = A.sheetKind || ''; }, true);
+A.hooks.close.push(() => { typedIn = ''; });
+function look() {
+  const K = typeof Kiemke === 'undefined' ? {} : Kiemke, V = typeof Survey === 'undefined' ? {} : Survey, G = typeof Ghichu === 'undefined' ? {} : Ghichu, t = $('toast'), el = document.activeElement, kept = new Set(A.kept.map(x => x.k)), l = box('mocranh.lenLuc');
+  return {
+    quay: typeof Quay !== 'undefined' && !!Quay.state, phim: !!(K.making && K.making.size), vet: !!V.recording, tb: !!V.averaging, di: !!G.walking, net: !!G.draft, hong: !!(K.fail || V.fail || G.fail),
+    ban: !$('busy').hidden && (touched || !A.opening),          // mới mở ứng dụng, đang mở lại bản đồ cũ mà chưa ai chạm gì: bỏ ngang cũng không mất gì
+    diem: A.measure.length, to: A.docs.filter(d => !kept.has(d.key)).map(d => d.name), nhap: !!A.sheetKind && typedIn === A.sheetKind,
+    bang: !!A.sheetKind, gps: A.gpsOn, dich: !!A.target, chon: !!A.sel, go: !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName), nut: !t.hidden && !!t.querySelector('button'), rong: document.body.classList.contains('full'), dua: A.handing, tep: picking, sua: !!G.editing,
+    sau: later > Date.now(), ket: stuck, khong: !sesOk, an: document.hidden || downs.size > 0, moi: !touched, yen: Date.now() - last, lan: l && l <= Date.now() ? Date.now() - l : Infinity
+  };
+}
+// ----- dòng báo dưới tên bản đồ -----
+// Hiện khi không mở bảng, không gõ, tay đã rời màn hình: dòng này chen vào làm bản đồ và bảng tụt xuống một đoạn, dễ chạm nhầm
+let bar = null, barT = null; const READY = 'Đã tải xong bản mới. Bấm Lên bản mới để dùng ngay.';
+function row(kind, html) {
+  if (!bar) { bar = document.createElement('div'); bar.id = 'moi'; bar.setAttribute('role', 'status'); bar.addEventListener('click', ev => { const b = ev.target.closest('[data-moi]'); if (b) DO[b.dataset.moi](); }); $('bar').insertAdjacentElement('afterend', bar); }
+  clearTimeout(barT); bar.dataset.kind = kind; bar.innerHTML = html;
+}
+function hide() { clearTimeout(barT); if (!bar) return; if (downs.size) { barT = setTimeout(hide, 1000); return; } bar.remove(); bar = null; }          // đang kéo bản đồ thì khoan: dòng báo mất đi làm bản đồ nhảy dưới ngón tay
+const DO = {
+  len: () => { press(); }, sau: () => { later = Date.now() + HOW.nen; hide(); A.toast('Để sau. Lần tới mở lại ứng dụng là bản mới.', 3500); },
+  xem: () => { hide(); news(); }, x: hide
+};
+// ----- chuyển sang bản mới -----
+// Bản mới nhất sw.js đã tải đủ tệp về máy: mỗi bản một kho, tải xong thì trong kho có mục 'so' ghi số bản
+async function stored() {
+  let v = null; try { for (const k of await caches.keys()) { const m = /^mocranh-([0-9a-f]{10})$/.exec(k), r = m && await (await caches.open(k)).match('so'), x = r && { ban: m[1], so: +(await r.text()) || 0 }; if (x && newer(x, v ? v.ban : BAN, v ? v.so : SO)) v = x; } } catch (e) { /* nơi không cho lưu */ } return v;
+}
+async function found() {
+  const v = await stored(); if (!v) return false;
+  if (!next || next.ban !== v.ban) { next = v; later = 0; } if (!timer) timer = setInterval(tick, 2500); if ($('cnMsg')) { $('cnMsg').textContent = READY; $('cnGo').textContent = 'Lên bản mới'; } tick(); return true;
+}
+function tick() {
+  if (!next || going || document.hidden) return; if (downs.size && Date.now() - last > 30000) downs.clear();          // có máy không báo lúc nhấc tay
+  const f = look(); if (judge(f).auto) { go(true); return; }
+  if (!f.sau && !f.bang && !f.go && !f.quay && !f.ban && !bar && !downs.size && f.yen > 1200) row('co', '<span>Có bản mới</span><button type="button" class="btn sm pri" data-moi="len">Dùng ngay</button><button type="button" class="btn sm" data-moi="sau">Để sau</button>');
+}
+async function press() {
+  if (going) return; let f = look(); if (f.to.length && !judge(f).stop) { A.busy(true, 'Đang lưu bản đồ vào máy…'); await within(A.settled(), 8000); A.busy(false); f = look(); }          // tệp vừa mở có thể còn đang ghi
+  const j = judge(f);
+  if (j.stop) { A.toast(j.stop, 6000); return; } if (j.ask && Date.now() > armed) { armed = Date.now() + 9000; A.toast(j.ask, 8500); return; }
+  go(false);
+}
+// Ghi hết những gì còn trong bộ nhớ xuống máy, nhớ chỗ đang xem rồi tải lại trang
+async function go(self) {
+  if (going) return; going = true; const back = why => { going = false; A.busy(false); if (why) A.toast(why, 6000); };
+  try {
+    if (A.sheetKind) A.closeSheet(); hide(); A.busy(true, 'Đang lên bản mới…');
+    await within(Promise.all([typeof Kiemke === 'undefined' ? 0 : Kiemke.hurry(), typeof Survey === 'undefined' ? 0 : Survey.flush(), typeof Ghichu === 'undefined' ? 0 : Ghichu.flush(), A.settled()]), 6000);
+    const f = look(); if (f.hong) { back(STOP.find(x => x[0] === 'hong')[1]); return; }
+    if (self && (touched && f.yen < 1500 || document.hidden)) { back(''); return; }          // vừa chạm vào màn hình trong lúc đang ghi: thôi, chờ dịp khác
+    const kept = sesOk && box(LEN, { from: BAN, t: Date.now(), self: self ? 1 : 0, gps: !A.gpsOn ? 0 : A.headUp ? 3 : A.follow ? 2 : 1, dich: A.target ? { s: A.target.s, name: A.target.name, ll: A.target.ll, xy: A.target.xy } : null }, ses); if (self && !kept) { back(''); return; }
+    if (self) box('mocranh.lenLuc', Date.now()); A.carry(); location.reload(); setTimeout(() => back('Chưa lên được bản mới. Đóng hẳn ứng dụng rồi mở lại.'), 9000);
+  } catch (e) { console.error(e); back('Chưa lên được bản mới. Đóng hẳn ứng dụng rồi mở lại.'); }
+}
+// Việc sau khi trang đã tải lại: bật lại GPS, đích đang dẫn tới. Đợi mở xong bản đồ
+const opened = f => { const t = setInterval(() => { if (A.opening) return; clearInterval(t); f(); }, 150); };
+function resume(b) {
+  opened(() => {
+    if (b.dich && A.D && A.D.geo && !A.target) { const v = [A.view.cx, A.view.cy]; A.setTarget(b.dich.s[0], b.dich.s[1], b.dich.name, b.dich.ll, b.dich.xy); $('toast').hidden = true; A.centerOn(v[0], v[1]); }
+    if (!b.gps || A.gpsOn || !A.D || !A.D.geo || !A.gpsStart()) return; if (b.gps === 1) A.track(false); if (b.gps === 3) A.turnHead();
+    // iPhone chỉ cho dùng lại la bàn ngay trong một lần chạm
+    const on = () => { for (const k of ['touchend', 'click']) removeEventListener(k, on, true); if (A.gpsOn) A.startCompass(); }; for (const k of ['touchend', 'click']) addEventListener(k, on, true);
+  });
+}
+// ----- hỏi máy chủ -----
+const ask = () => { asked = Date.now(); return sw.getRegistration().then(r => r ? r.update().then(() => r) : null); };
+const due = ms => { if (sw && !document.hidden && nav.onLine !== false && !(Date.now() - asked < ms)) ask().then(found).catch(() => { /* mất sóng: lần sau hỏi lại */ }); };
+const say = t => { const m = $('cnMsg'); if (m) m.textContent = t; else A.toast(t, 5000); };
+async function check() {
+  if (!sw) { say(framed ? 'Đây là bản xem thử trong Claude, mỗi lần mở là bản mới nhất.' : 'Nơi đang mở không lưu ứng dụng trong máy, mỗi lần mở là tải thẳng bản mới nhất.'); return; }
+  if (await found()) { press(); return; } if (nav.onLine === false) { say('Đang không có mạng. Có mạng lại thì ứng dụng tự kiểm tra.'); return; }
+  say('Đang hỏi máy chủ…'); const no = {}, r = await within(ask(), 20000, no); if (r === no || !r) { say('Chưa hỏi được máy chủ, mạng yếu hoặc mất sóng. Thử lại sau.'); return; }
+  const top = 'Đang dùng ' + NAME + ', là bản mới nhất.'; let w = r.installing; if (!w && !await found()) { await new Promise(ok => setTimeout(ok, 700)); w = r.installing; }          // có máy báo hỏi xong rồi mới bắt đầu tải
+  if (!w) { if (await found()) press(); else say(top); return; }
+  say('Có bản mới, đang tải…'); const st = await new Promise(ok => { const f = () => { if (!/^(installing|parsed)$/.test(w.state)) ok(w.state); }; w.addEventListener('statechange', f); f(); setTimeout(() => ok(''), 120000); });
+  if (st && st !== 'redundant' && await found()) press(); else say(st === '' ? 'Mạng yếu nên tải chưa xong. Ứng dụng tải tiếp, xong thì báo.' : st === 'redundant' ? 'Chưa tải được bản mới. Thử lại sau vài phút.' : top);
+}
+function news() {
+  A.openSheet('moi', 'Có gì mới', NEWS.map((x, i) => '<h3 class="sec">Bản ' + x.so + ', ngày ' + x.ngay + (i ? '' : ' · đang dùng') + '</h3><ul class="gp-l">' + x.ds.map(t => '<li>' + A.esc(t) + '</li>').join('') + '</ul>').join('') +
+    '<p class="note">Bản đồ, phiếu kiểm kê, ảnh và cài đặt trên máy giữ nguyên khi lên bản mới.</p>');
+}
+A.acts['cn-xem'] = () => { check().catch(e => { console.error(e); say('Chưa kiểm tra được. Thử lại sau.'); }); };
+A.acts['cn-moi'] = news;
+A.hooks.set.push(() => '<h3 class="sec">Bản ứng dụng</h3><p class="note" id="cnMsg" role="status">' + (next ? READY : 'Đang dùng ' + NAME + '. ' + (framed ? '' : 'Có mạng thì ứng dụng tự tải bản mới, rồi tự chuyển sang lúc bạn không làm dở việc gì. Dữ liệu trên máy giữ nguyên.')) + '</p><div class="row">' + (framed ? '' : '<button type="button" class="btn" id="cnGo" data-act="cn-xem">' + (next ? 'Lên bản mới' : 'Kiểm tra bản mới') + '</button>') + '<button type="button" class="btn" data-act="cn-moi">Có gì mới</button></div>');
+
+if (sw) {
+  // sw.js mới vừa tải đủ tệp (installed), hoặc vừa nhận việc. Lần cài đầu tiên cũng có hai sự kiện này nhưng kho là của chính bản đang chạy
+  const watch = w => { if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') found(); }); };
+  sw.ready.then(r => { watch(r.installing); r.addEventListener('updatefound', () => watch(r.installing)); }).catch(() => {}); sw.addEventListener('controllerchange', () => { found(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { hid = Date.now(); downs.clear(); return; } if (Date.now() - hid > HOW.yen) touched = false; last = Date.now(); if (next) tick(); else found(); due(HOW.ve); });          // rời đi hơn một phút rồi quay lại thì coi như vừa mở; ghé ứng dụng khác vài giây thì vẫn là đang dùng dở. Xem lại kho: có máy tải xong lúc trang nằm nền thì trang không được báo
+  addEventListener('online', () => due(HOW.mang)); setInterval(() => due(HOW.nen), 60000);
+  setTimeout(() => { found().then(y => { if (!y) { asked = 0; due(0); } }); }, 3000);          // vừa mở: bản mới có thể đã tải xong trước khi đoạn này chạy; chưa có thì hỏi hẳn một lần, không trông vào việc trình duyệt tự hỏi
+}
+// Trang vừa được tải lại để lên bản mới, hoặc mở lần đầu sau khi có bản mới
+if (BAN && !framed) {
+  const b = ses ? box(LEN, undefined, ses) : null, was = box('mocranh.ban'), used = () => { try { return ['mocranh.quen', 'mocranh.mo', 'mocranh.settings', 'mocranh.view'].some(k => localStorage.getItem(k) !== null); } catch (e) { return false; } }; if (b) box(LEN, null, ses);
+  if (b && Date.now() - b.t < 600000) { stuck = b.from === BAN; if (stuck && !b.self) setTimeout(() => A.toast('Chưa lên được bản mới. Đóng hẳn ứng dụng rồi mở lại.', 7000), 800); resume(b); }
+  if (was ? was.so < SO : used()) { row('len', '<span>Đã lên bản mới ngày ' + NGAY + '</span><button type="button" class="btn sm" data-moi="xem">Có gì mới</button><button type="button" class="btn sm x" data-moi="x" aria-label="Đóng dòng báo">×</button>'); opened(() => { barT = setTimeout(hide, 12000); }); }
+  if (!was || was.so !== SO || was.ban !== BAN) box('mocranh.ban', { so: SO, ban: BAN });
+}
+return Object.defineProperties(Object.assign(Core, { check, news, look, BAN }), { next: { get: () => next }, going: { get: () => going } });
+})();
+if (typeof module !== 'undefined') module.exports = Capnhat;
+</script>
+<script>
+// Hướng dẫn ngay trong ứng dụng; cài lên màn hình chính; xin máy giữ dữ liệu lâu dài; nạp sẵn phông cho sơ đồ PDF.
 const Help = (() => {
 const A = App, nav = navigator;
 const framed = window.self !== window.top;
@@ -18993,6 +19302,7 @@ function html() {
   return '<p class="note">Chạm một mục để xem cách làm.</p>' +
     sec('di', 'Một buổi đi kiểm kê', ol(['Còn ở nhà có mạng: vào <b>Dữ liệu</b>, chọn <b>Mở bản vẽ</b> để thêm bản đồ. Kiểm tra <b>Kinh tuyến trục</b> trong <b>Cài đặt</b>, và chạy <b>Kiểm tra máy trước khi đi</b> ở cùng chỗ đó.', 'Vào <b>Kiểm kê</b>, lập danh sách thửa từ bảng thu hồi, từ số thửa trên bản đồ hoặc từ tệp Excel. Có phương án đất thì nạp ở nút <b>Phương án đất</b> để tra tên chủ; phụ lục giá cây trồng, nhà, công trình, mồ mả (VBHN 2935, VBHN 01) đã có sẵn ở nút <b>Tra cứu cây, nhà, công trình</b>. Bước này có thể bỏ qua.', 'Ra thực địa, chạm <b>GPS</b>. Dải trên cùng báo bạn đang đứng trên thửa nào.', 'Chạm <b>Kiểm kê</b> ngay trên dải ấy, ghi chủ sử dụng, tài sản, chụp ảnh, quay video. Bấm tên cây rồi <b>Chọn cỡ</b>, gõ đường kính hoặc chu vi vừa đo là ra đúng cỡ trong phụ lục. Ghi tới đâu lưu tới đó.', 'Cần viết biên bản giấy: chạm <b>Chép biên bản</b>, các số liệu của thửa hiện chữ to theo đúng thứ tự trên biên bản. Cần đọc mô tả nhà, công trình, cỡ cây trong phụ lục thì chạm <b>Tra cứu mô tả</b>.', 'Làm xong thì đánh dấu <b>Đã xong</b>; thửa đổi màu trên bản đồ để biết còn sót chỗ nào.', 'Cuối ngày vào <b>Kiểm kê</b>, chọn xuất Excel, lập biên bản Word từng hộ nếu cần, lấy ảnh, video sang máy tính, và <b>Sao lưu</b>.'])) +
     sec('mo', 'Mở bản vẽ', ol(['Vào <b>Dữ liệu</b> ở hàng nút dưới cùng (hoặc chạm tên bản vẽ ở góc trên bên trái), chọn <b>Mở bản vẽ</b>.', 'Chọn tệp trong máy, Zalo, Google Drive… Dữ liệu chỉ đọc trên máy này, không gửi đi đâu.', 'Vuốt để di chuyển, chụm hai ngón để phóng to thu nhỏ. Lạc mất bản vẽ thì chạm <b>Toàn bộ</b>.']) +
+      '<p>Phóng to sâu, có nơi nguồn ảnh vệ tinh không có ảnh rõ hơn. Khi đó ứng dụng phóng to ảnh gần nhất đang có, góc dưới bản đồ ghi <b>Ảnh hết mức rõ</b>: ảnh nền mờ dần nhưng vẫn đúng vị trí, nét bản vẽ và số thửa vẫn rõ.</p>' +
       (ios ? '<p>Tệp nằm trong Zalo: mở tệp, chạm nút <b>Chia sẻ</b>, chọn <b>Lưu vào Tệp</b>; sau đó quay lại đây chọn <b>Mở bản vẽ</b> và tìm tệp trong mục Tệp.</p>'
         : '<p>Tệp nằm trong Zalo: lưu tệp về máy rồi chọn <b>Mở bản vẽ</b>. Nếu đã cài ứng dụng lên màn hình chính, có thể chạm <b>Chia sẻ</b> trên tệp và chọn thẳng Mốc Ranh.</p>') +
       '<p>Đọc được: DGN V7 và V8, DWG, DXF, Shapefile, KML, KMZ, GeoJSON, GPX, danh sách điểm CSV hoặc TXT, bảng tọa độ trong tệp Excel (.xlsx, .xls) và Word (.docx, .doc), kể cả chữ gõ bằng phông .VnTime, VNI. Với Shapefile, chọn cùng lúc các tệp .shp, .shx, .dbf, .prj, hoặc nén chung thành một tệp .zip. Gói .zip chứa nhiều bản vẽ cũng mở được.</p>' +
@@ -19040,8 +19350,9 @@ function html() {
       '<p>Nhiều máy tự bỏ vị trí khi chọn ảnh từ thư viện, hoặc GPS chưa bắt được lúc chụp: ảnh sẽ được đặt tại tâm ngắm và dải chữ ghi rõ là không phải GPS. Kéo bản đồ tới đúng chỗ rồi chọn <b>Đặt lại vị trí theo tâm ngắm</b>.</p>') +
     sec('song', 'Dùng khi mất sóng', '<p>Sau lần mở đầu tiên khi có mạng, ứng dụng mở được cả khi mất sóng, kèm bản vẽ mở gần nhất. Nền ảnh vệ tinh chỉ có ở những chỗ đã xem trước đó: khi còn mạng, hãy lướt qua khu vực sắp đi.</p><p class="note">Khi bật nền ảnh, máy tải ảnh của vùng đang xem từ máy chủ bản đồ trên mạng. Bản vẽ và dữ liệu khảo sát không được gửi đi.</p>') +
     sec('cai', 'Cài lên màn hình chính', installHtml()) +
+    (typeof Capnhat !== 'undefined' ? sec('moi', 'Ứng dụng tự lên bản mới', ul(Capnhat.HELP)) : '') +
     sec('dcx', 'Độ chính xác và giới hạn', ul(['Diện tích, tọa độ tính đúng theo nét vẽ trong tệp. Nét vẽ sai thì kết quả sai theo.', 'Chuyển đổi VN-2000 và WGS-84 dùng 7 tham số quốc gia, có thể lệch khoảng 1 m: đủ cho định vị bằng điện thoại, không thay cho phần mềm chuyên ngành.', 'Sơ đồ PDF là bản tham khảo, không phải trích lục hay trích đo địa chính.', 'Tệp mã hóa, đối tượng 3 chiều phức tạp và tệp tham chiếu gắn ngoài không hiển thị được.'])) +
-    (BAN ? '<p class="note">Mốc Ranh, bản ' + BAN + '.</p>' : '');
+    (BAN ? '<p class="note">Mốc Ranh, ' + (typeof Capnhat !== 'undefined' ? Capnhat.NAME + ' (' + BAN + ')' : 'bản ' + BAN) + '.</p>' : '');
 }
 
 // mở kèm một mục: Help.open('cai')
@@ -19054,16 +19365,6 @@ A.acts['h-install'] = () => { const e = askInstall; if (!e) return; askInstall =
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); askInstall = e; });
 
 function start() {
-  // Có bản mới tải ngầm xong: báo để người dùng mở lại, không tự tải lại khi đang làm việc
-  if ('serviceWorker' in nav) {
-    let had = false; try { had = !!nav.serviceWorker.controller; } catch (e) { /* khung cách ly */ }
-    if (had) {
-      nav.serviceWorker.addEventListener('controllerchange', () => A.toast('Đã tải xong bản mới. Đóng rồi mở lại ứng dụng để dùng.', 6000));
-      // Ứng dụng cài trên màn hình chính có khi nằm trong nền nhiều ngày, không tải lại trang: mỗi giờ nhiều nhất một lần hỏi có bản mới khi quay lại
-      let last = Date.now();
-      document.addEventListener('visibilitychange', () => { if (document.hidden || Date.now() - last < 36e5) return; last = Date.now(); nav.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
-    }
-  }
   // Đã cài lên màn hình chính: xin máy không tự xóa dữ liệu khảo sát khi thiếu bộ nhớ
   try { if (installed() && nav.storage && nav.storage.persist) nav.storage.persist().catch(() => {}); } catch (e) { /* không hỗ trợ */ }
   // Phông chân phương cho sơ đồ PDF (máy Android không có Times New Roman)
