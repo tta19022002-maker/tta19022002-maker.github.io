@@ -1,7 +1,7 @@
 // Lưu sẵn ứng dụng để mở được ngay khi mất sóng hoặc sóng chập chờn.
 // Khi mở, luôn dùng bản đã lưu trên máy trước (không chờ mạng). Khi tệp này đổi, trình duyệt tải ngầm trọn bộ bản mới; tải xong thì js/capnhat.js chọn lúc rảnh để tự chuyển, hoặc lần mở kế tiếp là bản mới.
 // V: tên bản, tools/build.js đặt theo nội dung; chạy bản nhiều tệp thì tự tăng số này. SO: số bản, tools/build.js lấy ở js/capnhat.js.
-const V = 'mocranh-197f4d7ad3', SO = 39, TILES = 'mocranh-nen-v1', SHARED = 'mocranh-nhan', MAX_TILES = 4000;
+const V = 'mocranh-5b0194d23e', SO = 40, TILES = 'mocranh-nen-v1', SHARED = 'mocranh-nhan', MAX_TILES = 4000;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'];
 const TILE_HOSTS = ['tile.openstreetmap.org', 'server.arcgisonline.com'];
 // Máy chủ trang tĩnh có bộ nhớ đệm riêng: ít phút sau khi đưa bản mới lên, có nơi còn trả tệp của bản cũ. Vì vậy:
@@ -29,13 +29,20 @@ self.addEventListener('install', e => e.waitUntil(load().then(() => self.skipWai
 async function tidy() { for (const k of await caches.keys()) if (k !== V && k !== TILES && k !== SHARED && !(BUILD.test(k) && BUILD.test(V) && await soIn(k, 'dang') > SO)) await caches.delete(k); }
 self.addEventListener('activate', e => e.waitUntil(tidy().then(() => self.clients.claim())));
 // Giữ lại các ô nền đã xem (tối đa MAX_TILES ô, bỏ ô cũ nhất) để mở lại được vùng đó khi mất sóng.
-let puts = 0;
-async function tile(req) {
+// Ô đã lưu quá OLD thì vẫn trả ngay, đồng thời hỏi máy chủ lấy ảnh mới cho lần xem sau, mỗi ô hỏi một lần trong một lượt chạy. Ngày lưu ghi ở X-Luc; ô tải kiểu thường (opaque) không ghi được ngày nên để nguyên
+const OLD = 14 * 864e5, asked = new Set(); let puts = 0;
+async function tile(req, e) {
   const c = await caches.open(TILES), hit = await c.match(req);
-  if (hit) return hit;
-  const r = await fetch(req);
+  if (hit) {
+    if (hit.type !== 'opaque' && Date.now() - (+hit.headers.get('X-Luc') || 0) > OLD && navigator.onLine !== false && !asked.has(req.url)) { if (asked.size > 5000) asked.clear(); asked.add(req.url); try { e.waitUntil(pull(c, req).catch(() => {})); } catch (err) { /* lần xem sau */ } }
+    return hit;
+  }
+  return pull(c, req);
+}
+async function pull(c, req) {
+  const r = await fetch(req, { cache: 'no-cache' });
   if (r.ok) {
-    c.put(req, r.clone()).catch(() => {});
+    const k = r.clone(); (k.type === 'opaque' ? Promise.resolve(k) : k.blob().then(b => new Response(b, { headers: { 'Content-Type': k.headers.get('Content-Type') || b.type || 'image/jpeg', 'X-Luc': String(Date.now()) } }))).then(x => c.put(req, x)).catch(() => {});
     if (++puts % 60 === 0) c.keys().then(ks => { for (let i = 0; i < ks.length - MAX_TILES; i++) c.delete(ks[i]); });
   }
   return r;
@@ -61,6 +68,6 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method === 'POST' && u.origin === location.origin && u.searchParams.has('nhan')) { e.respondWith(receive(e.request)); return; }
   if (e.request.method !== 'GET') return;
-  if (TILE_HOSTS.includes(u.hostname)) { e.respondWith(tile(e.request)); return; }
+  if (TILE_HOSTS.includes(u.hostname)) { e.respondWith(tile(e.request, e)); return; }
   if (u.origin === location.origin) e.respondWith(own(e.request, e));
 });
