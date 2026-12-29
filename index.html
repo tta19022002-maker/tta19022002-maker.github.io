@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-23a89971b1">
+<meta name="ban" content="mocranh-78eaf95782">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://nominatim.openstreetmap.org; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -10910,13 +10910,14 @@ function render(job, f) {
   }
   return pages;
 }
+async function jpg(c, q) {          // trang đã vẽ -> trang của Exp.pdf
+  const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', q));
+  if (!blob) throw new Error('Không dựng được trang sơ đồ.');
+  return { jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, wPt: PG.w / 25.4 * 72, hPt: PG.h / 25.4 * 72 };
+}
 async function makePdf(job, f) {
   const pages = [];
-  for (const c of render(job, f)) {
-    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
-    if (!blob) throw new Error('Không dựng được trang sơ đồ.');
-    pages.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, wPt: PG.w / 25.4 * 72, hPt: PG.h / 25.4 * 72 });
-  }
+  for (const c of render(job, f)) pages.push(await jpg(c, 0.92));
   return Exp.pdf(pages, { title: 'Sơ đồ thửa đất' + (f.so && f.so.trim() ? ' số ' + f.so.trim() : '') });
 }
 let job = null;
@@ -10955,7 +10956,7 @@ A.acts['pdf-make'] = async () => {
     await A.save('so-do-thua' + (safe(f.so) ? '-' + safe(f.so) : '') + '-' + stamp() + '.pdf', pdf, 'application/pdf');
   } catch (e) { A.busy(false); A.toast(e && e.message ? e.message : 'Không tạo được tệp PDF.', 6000); console.error(e); }
 };
-return { exportItems, fromSurvey, fromEnt, partsOf, render, makePdf, sketch, spots };
+return { exportItems, fromSurvey, fromEnt, partsOf, render, makePdf, sketch, spots, newPage, font, jpg, PG };
 })();
 </script>
 <script>
@@ -15206,7 +15207,8 @@ const HELP2 = [
   'Tra cứu: phụ lục của VBHN 2935/2026/VBHN-QĐ-UBND và VBHN 01/2026/VBHN-QĐ-UBND có sẵn, dùng được khi mất sóng. Gõ tên cây, nhà, công trình ở ô trên cùng hoặc chạm vào từng phần. Loại chia theo cỡ thì gõ đường kính hoặc chu vi gốc để ra đúng dòng, đúng đơn giá.',
   'Kiểm kê tài sản: chạm vào thửa, bấm “Gắn tài sản”, tìm loại cây, nhà, công trình, gõ số lượng hoặc diện tích ở ô bên phải dòng đúng cỡ rồi bấm “Gắn”. Gõ được nhiều dòng rồi gắn một lần. Dải xanh dưới ô tìm cho biết đang ghi vào thửa nào.',
   'Cây, khóm và các thứ đếm được mà gắn thêm đúng tên, đúng cỡ đã có thì cộng vào dòng cũ. Tài sản tính theo m², m³, m thì mỗi lần gắn là một dòng.',
-  'Xem lại danh sách: bấm “Xem … tài sản” ở dải xanh hoặc trên thẻ thửa. Ở đó sửa số, ghi thời điểm tạo lập, ghi chú, chủ tài sản, thêm hộ khác, ghi tài sản ngoài phụ lục, xuất biên bản Word, Excel. Xuất cả danh sách ở “Dữ liệu”, mục “Kiểm kê, ảnh, video theo thửa”.',
+  'Xem lại danh sách: bấm “Xem … tài sản” ở dải xanh hoặc trên thẻ thửa. Ở đó sửa số, ghi thời điểm tạo lập, ghi chú, chủ tài sản, thêm hộ khác, ghi tài sản ngoài phụ lục. Xuất cả danh sách ở “Dữ liệu”, mục “Kiểm kê, ảnh, video theo thửa”.',
+  'Chép vào biên bản giấy: bấm “Xuất PDF” trên thẻ thửa hoặc trong danh sách. Tệp là một tờ A4 trắng chỉ có tên tài sản, đơn vị tính, số lượng hoặc khối lượng. Quy cách, ghi chú có ghi thì nằm ngay dưới tên. Nhiều dòng thì chữ nhỏ dần cho vừa một trang.',
   'Cần màn hình rộng: gạt cột công cụ ra cạnh màn hình, hoặc chạm mũi tên ở cuối cột; chạm mũi tên ở cạnh để kéo ra. Bảng thông tin bên dưới kéo xuống để thu gọn, kéo lên để mở. Dải tọa độ cũng kéo xuống để ẩn.',
   'Phiếu kiểm kê đã lập ở bản trước vẫn còn: vào “Dữ liệu”, mục “Phiếu kiểm kê đã lập trước đây”.'
 ];
@@ -18351,7 +18353,7 @@ const kept = () => K.recs.filter(r => r.ph.length + r.vd.length > 0), all = () =
   nIt = l => l.reduce((n, r) => n + r.items.length, 0);
 A.hooks.files.push(() => {
   const c = count(kept()), n = P.size; return '<h3 class="sec">Phương án đất</h3><ul class="list"><li><button type="button" data-act="pa-open"><b>' + (n ? int(n) + ' thửa trong phương án' : 'Nạp phương án đất') + '</b><br><span class="sub2">' + (n ? 'Tra tên chủ, nạp thêm hoặc xóa phương án' : 'Excel, Word. Chạm vào thửa là ra tên chủ, diện tích thu hồi, còn lại') + '</span></button></li></ul>' +
-    '<h3 class="sec">Kiểm kê, ảnh, video theo thửa</h3><ul class="list"><li><button type="button" data-act="th-ds"><b>' + ([nIt(all()) && int(nIt(all())) + ' dòng tài sản', c.t].filter(Boolean).join(', ') || 'Chưa có tài sản, ảnh, video') + (all().length ? ' ở ' + int(new Set(all().map(r => K.keyOf(r))).size) + ' chỗ' : '') + '</b><br><span class="sub2">Xem theo thửa, xuất Excel, biên bản Word, gửi ảnh, video</span></button></li>' + (old() ? '<li><button type="button" data-act="kk-list"><b>Phiếu kiểm kê đã lập trước đây</b><br><span class="sub2">' + int(old()) + ' phiếu, mở để xem và xuất Excel</span></button></li>' : '') + '</ul>';
+    '<h3 class="sec">Kiểm kê, ảnh, video theo thửa</h3><ul class="list"><li><button type="button" data-act="th-ds"><b>' + ([nIt(all()) && int(nIt(all())) + ' dòng tài sản', c.t].filter(Boolean).join(', ') || 'Chưa có tài sản, ảnh, video') + (all().length ? ' ở ' + int(new Set(all().map(r => K.keyOf(r))).size) + ' chỗ' : '') + '</b><br><span class="sub2">Xem theo thửa, xuất PDF, Excel, gửi ảnh, video</span></button></li>' + (old() ? '<li><button type="button" data-act="kk-list"><b>Phiếu kiểm kê đã lập trước đây</b><br><span class="sub2">' + int(old()) + ' phiếu, mở để xem và xuất Excel</span></button></li>' : '') + '</ul>';
 });
 function rows() {
   const w = plain(q), seen = new Set(), l = all().sort((a, b) => b.t - a.t).filter(r => { const k = r.kt ? 'kt' : K.keyOf(r); if (seen.has(k)) return false; seen.add(k); return !w || K.hit(r, q) || plain(r.cts || '').includes(w); });
@@ -18359,7 +18361,7 @@ function rows() {
 }
 async function minis() { for (const b of Array.from($('sheetBody').querySelectorAll('.th-n[data-id]'))) { if (b.firstChild) continue; const r = K.recs.find(x => x.vd.indexOf(b.dataset.id) >= 0), u = await K.mini(b.dataset.id, !!r); if (!b.isConnected) return; if (u && !b.firstChild) b.innerHTML = '<img alt="" src="' + u + '">'; } }
 function list() {
-  const c = count(kept()); cur = null; const n = nIt(all()); A.openSheet('file-th', 'Kiểm kê, ảnh, video theo thửa', '<div class="row">' + btn('th-dl', '‹ Dữ liệu', 'sm') + '</div>' + (c.n || n ? '<div class="dm-top"><input id="thQ" type="search" autocomplete="off" placeholder="Số thửa, tờ/thửa hoặc tên chủ" value="' + esc(q) + '"></div>' : '') + '<div id="thR">' + rows() + '</div><div class="row th-k">' + (n ? btn('gs-xlsall', 'Kiểm kê ra Excel', 'pri') + btn('gs-wordall', 'Biên bản Word') : '') + (c.n ? btn('th-tat', n ? 'Ảnh, video về máy tính (.zip)' : 'Tải tất cả về máy tính (.zip)', n ? '' : 'pri') : '') + btn('th-loose', 'Chụp ảnh không theo thửa') + '</div>'); minis();
+  const c = count(kept()); cur = null; const n = nIt(all()); A.openSheet('file-th', 'Kiểm kê, ảnh, video theo thửa', '<div class="row">' + btn('th-dl', '‹ Dữ liệu', 'sm') + '</div>' + (c.n || n ? '<div class="dm-top"><input id="thQ" type="search" autocomplete="off" placeholder="Số thửa, tờ/thửa hoặc tên chủ" value="' + esc(q) + '"></div>' : '') + '<div id="thR">' + rows() + '</div><div class="row th-k">' + (n ? btn('gs-xlsall', 'Kiểm kê ra Excel', 'pri') + btn('gs-pdfall', 'Kiểm kê ra PDF') : '') + (c.n ? btn('th-tat', n ? 'Ảnh, video về máy tính (.zip)' : 'Tải tất cả về máy tính (.zip)', n ? '' : 'pri') : '') + btn('th-loose', 'Chụp ảnh không theo thửa') + '</div>'); minis();
 }
 X['th-ds'] = list; X['th-dl'] = () => A.showFiles(); X['th-tat'] = () => K.showXv(kept(), null);
 X['th-mo'] = el => { const r = K.recs.find(x => x.id === el.dataset.r); if (!r) return; cur = null; const hs = holders(r); if (!r.kt && nIt(hs)) Gan.list(hs.find(x => x.items.length)); else album(r, null); };
@@ -18412,8 +18414,62 @@ if (typeof module !== 'undefined') module.exports = Thua;
 </script>
 <script>
 'use strict';
+// Tờ danh mục tài sản của thửa để cầm chép vào biên bản giấy: giấy trắng khổ A4, chỉ có tên tài sản, đơn vị tính và số lượng, khối lượng. Mỗi thửa một trang.
+// Nửa đầu là phần xếp dòng, chạy được trong Node (test/toke.test.js). Nửa sau vẽ trang và lưu tệp PDF.
+const Toke = (() => {
+const NODE = typeof App === 'undefined', K = typeof Kiemke !== 'undefined' ? Kiemke : require('./kiemke.js'), one = K.one, BLANK = '......';
+const num = v => v === null || v === undefined ? BLANK : K.round(v, 2).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+// Các dòng của một danh sách, xếp theo nhóm như trên màn hình. { h } là tên nhóm (chỉ ghi khi có từ hai nhóm), { i, n, s, u, v } là một tài sản: s là quy cách, thời điểm tạo lập, ghi chú
+function rowsOf(items) {
+  const l = items.filter(x => x.n || x.q || x.v !== null || x.c), gs = K.GROUPS.map(g => g.g).concat(l.map(x => x.g)).filter((g, i, a) => a.indexOf(g) === i && l.some(x => x.g === g)), out = []; let i = 0;
+  for (const g of gs) { if (gs.length > 1) out.push({ h: g }); for (const x of l) if (x.g === g) out.push({ i: ++i, n: one(x.n) || BLANK, s: [one(x.q), x.tl && 'tạo lập ' + one(x.tl), one(x.c)].filter(Boolean).join('; '), u: one(x.u), v: num(x.v) }); } return out;
+}
+// Cắt chữ thành các dòng vừa bề rộng w; một từ dài hơn cả dòng thì cắt giữa từ. len: hàm đo bề rộng
+function fold(t, w, len) {
+  const out = []; let s = ''; for (let k of String(t).split(' ')) { const j = s ? s + ' ' + k : k; if (len(j) <= w) { s = j; continue; } if (s) out.push(s); while (len(k) > w && k.length > 1) { let n = k.length - 1; while (n > 1 && len(k.slice(0, n)) > w) n--; out.push(k.slice(0, n)); k = k.slice(n); } s = k; } if (s || !out.length) out.push(s); return out;
+}
+// Chia các khối có chiều cao h vào trang cao H. Tên nhóm, tên hộ (keep) không nằm trơ ở cuối trang
+function paginate(bl, H) {
+  const pages = [[]]; let y = 0; for (let i = 0; i < bl.length; i++) { let need = bl[i].h; for (let j = i; bl[j].keep && j + 1 < bl.length; j++) need += bl[j + 1].h; if (y && y + need > H) { pages.push([]); y = 0; } pages[pages.length - 1].push(bl[i]); y += bl[i].h; } return pages;
+}
+const Core = { rowsOf, fold, paginate, num };
+if (NODE) return Core;
+// ====================== Vẽ trang, lưu tệp ======================
+const A = App, O = Output, M = { l: 20, r: 15, t: 18, b: 15 }, W = O.PG.w - M.l - M.r, H = O.PG.h - M.t - M.b, C = [0, 11, W - 54, W - 32, W], PAD = 1.6;          // C: vạch cột TT, tên, đơn vị, số lượng
+const SIZES = [14, 13, 12, 11, 10, 9];          // cỡ chữ: nhiều dòng thì nhỏ dần cho gọn một trang; từ cỡ 12 trở xuống quy cách viết liền sau tên; tới cỡ 9 mà chưa đủ mới sang trang
+// job: { t: dòng đầu trang (tờ, thửa), l: [{ who, items }] mỗi hộ một danh sách }
+function blocks(g, job, z) {
+  const lh = z * 0.3528 * 1.22, len = st => t => { O.font(g, z, st); return g.measureText(t).width; }, bl = [], many = job.l.length > 1;
+  const text = (t, st, dy) => { const L = fold(t, W, len(st)); bl.push({ keep: true, h: L.length * lh + dy, d: y => L.forEach((s, i) => { O.font(g, z, st); g.textAlign = 'left'; g.fillText(s, M.l, y + (i + 0.8) * lh); }) }); };
+  const row = (cs, st, keep) => {          // cs: [chữ, kiểu, canh] của bốn ô; ô tên có thêm dòng quy cách chữ nhỏ
+    const L = cs.map((c, i) => fold(c.t, C[i + 1] - C[i] - 2 * PAD, len(c.st || st))), S = cs[1].s ? (O.font(g, z - 1.5), fold(cs[1].s, C[2] - C[1] - 2 * PAD, t => g.measureText(t).width)) : [], ls = lh * (z - 1.5) / z, h = Math.max(...L.map((l, i) => l.length * lh + (i === 1 ? S.length * ls : 0))) + 1.8;
+    bl.push({ keep, h, d: y => { C.slice(0, 4).forEach((x, i) => { g.lineWidth = 0.15; g.strokeRect(M.l + x, y, C[i + 1] - x, h); O.font(g, z, cs[i].st || st); const a = cs[i].a || 'center'; g.textAlign = a; const px = M.l + (a === 'left' ? x + PAD : a === 'right' ? C[i + 1] - PAD : (x + C[i + 1]) / 2); L[i].forEach((s, k) => g.fillText(s, px, y + 0.9 + (k + 0.8) * lh)); if (i === 1 && S.length) { O.font(g, z - 1.5); S.forEach((s, k) => g.fillText(s, px, y + 0.9 + L[1].length * lh + (k + 0.78) * ls)); } }); } });
+  };
+  text(job.t + (!many && job.l[0].who ? '. ' + job.l[0].who : ''), 'bold', 2.5);
+  job.l.forEach((o, k) => {
+    if (many) { if (k) bl.push({ h: 3, d: () => {} }); text(o.who.charAt(0).toUpperCase() + o.who.slice(1), 'bold', 1.5); } row([{ t: 'TT' }, { t: 'Danh mục tài sản' }, { t: 'ĐVT' }, { t: 'Số lượng, khối lượng' }], 'bold', true);
+    for (const r of rowsOf(o.items)) { if (r.h) { const h = lh + 1.8; bl.push({ keep: true, h, d: y => { g.lineWidth = 0.15; g.strokeRect(M.l, y, W, h); O.font(g, z, 'bold'); g.textAlign = 'left'; g.fillText(r.h, M.l + C[1] + PAD, y + 0.9 + 0.8 * lh); } }); } else row([{ t: String(r.i) }, z > 12 ? { t: r.n, s: r.s, a: 'left' } : { t: r.n + (r.s ? ' (' + r.s + ')' : ''), a: 'left' }, { t: r.u }, { t: r.v, a: 'right', st: 'bold' }], ''); }
+  }); return bl;
+}
+function draw(job) {          // các trang của một thửa
+  let c, g, P, k = 0; [c, g] = O.newPage(); do P = paginate(blocks(g, job, SIZES[k]), H); while (P.length > 1 && ++k < SIZES.length); const z = SIZES[Math.min(k, SIZES.length - 1)], n = P.length, out = [];
+  for (let i = 0; i < n; i++) { if (i) [c, g] = O.newPage(); const Q = i ? paginate(blocks(g, job, z), H)[i] : P[0]; let y = M.t; for (const b of Q) { b.d(y); y += b.h; } if (n > 1) { O.font(g, 10); g.textAlign = 'right'; g.fillText('Trang ' + (i + 1) + '/' + n, M.l + W, O.PG.h - 9); } out.push(c); } return out;
+}
+async function make(jobs, name) {
+  A.busy(true, 'Đang lập tệp PDF…'); try {
+    if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['400 16px Tinos', '700 16px Tinos'].map(f => document.fonts.load(f, 'Số lượng'))).catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
+    const pages = []; for (const j of jobs) { for (const c of draw(j)) { pages.push(await O.jpg(c, 0.85)); c.width = c.height = 0; } await new Promise(r => setTimeout(r, 0)); }          // xong trang nào trả bộ nhớ trang ấy
+    const u = Exp.pdf(pages, { title: 'Danh mục tài sản' + (jobs.length === 1 ? ' ' + jobs[0].t : '') }); A.busy(false); await A.save(name, u, 'application/pdf');
+  } catch (e) { A.busy(false); A.toast('Không tạo được tệp PDF. Thử lại, hoặc bấm “Chép chữ” để dán danh sách ra chỗ khác.', 6000); console.error(e); }
+}
+return Object.assign(Core, { draw, make });
+})();
+if (typeof module !== 'undefined') module.exports = Toke;
+</script>
+<script>
+'use strict';
 // Gắn tài sản vào thửa ngay ở trang Tra cứu: dòng nào của phụ lục cũng có ô nhập theo đơn vị tính (cây, khóm: số lượng; m²: diện tích), bấm một nút là vào danh sách kiểm kê của thửa đang chọn.
-// Danh sách ấy nằm trong kho của js/kiemke.js cùng chỗ với ảnh, video nên sao lưu, xuất Excel, biên bản Word dùng chung.
+// Danh sách ấy nằm trong kho của js/kiemke.js cùng chỗ với ảnh, video nên sao lưu, xuất Excel dùng chung; tờ PDF để chép vào biên bản giấy do js/toke.js lập.
 // Nửa đầu là phần tính, chạy được trong Node (test/gan.test.js). Nửa sau nối vào trang.
 const Gan = (() => {
 const NODE = typeof App === 'undefined', K = typeof Kiemke !== 'undefined' ? Kiemke : require('./kiemke.js'), { one, plain } = K;
@@ -18502,7 +18558,7 @@ const same1 = (d, r) => !!d && (d.r === r || houses(r).indexOf(d.r) >= 0);
 const rowText = it => '<span><b>' + esc(it.n || 'Chưa đặt tên') + '</b>' + (it.q ? '<br><span class="sub2">' + esc(it.q) + '</span>' : '') + ((it.tl || it.c) ? '<br><span class="sub2">' + esc([it.tl && 'tạo lập ' + it.tl, it.c].filter(Boolean).join(' · ')) + '</span>' : '') + '</span><small>' + (it.v === null ? 'chưa có số' : '<b>' + vn(it.v) + '</b> ' + esc(it.u)) + '</small>';
 const ask4 = () => !wait ? '' : '<div class="th-nap gs-w"><span>' + (wait.length === 1 ? '<b>' + esc(wait[0].n) + '</b>: ' + esc(amount(wait[0])) : '<b>' + int(wait.length) + ' dòng tài sản</b> vừa gõ ở Tra cứu') + '</span>' + btn('gs-cho', 'Gắn vào thửa này', 'sm pri') + btn('gs-bo', 'Bỏ', 'sm') + '</div>';
 function card(r0) {
-  const all = [].concat(...houses(r0).map(r => r.items)), n = all.length; return !n ? '' : '<div class="gs-c"><p class="tc-a">Tài sản kiểm kê (' + int(n) + ')</p><ul class="list gs-l">' + all.slice(0, 4).map(it => '<li><button type="button" data-act="gs-xem">' + rowText(it) + '</button></li>').join('') + '</ul><div class="row">' + btn('gs-xem', n > 4 ? 'Xem cả ' + int(n) + ' tài sản, xuất biên bản' : 'Sửa, xuất biên bản') + '</div></div>';
+  const all = [].concat(...houses(r0).map(r => r.items)), n = all.length; return !n ? '' : '<div class="gs-c"><p class="tc-a">Tài sản kiểm kê (' + int(n) + ')</p><ul class="list gs-l">' + all.slice(0, 4).map(it => '<li><button type="button" data-act="gs-xem">' + rowText(it) + '</button></li>').join('') + '</ul><div class="row">' + btn('gs-xem', n > 4 ? 'Xem cả ' + int(n) + ' tài sản' : 'Xem, sửa') + btn('gs-pdf', 'Xuất PDF') + '</div></div>';
 }
 const here = () => { const e = A.sheetKind === 'sel' ? A.sel : null; if (e && K.okEnt(e)) { const r = K.keepOf(K.inPlot(e)); if (!same1(to(), r)) aim(r, K.inPlot(e)); } return to(); };
 X['gs-tra'] = () => { if (here()) Tracuu.root(); }; X['gs-cho'] = () => { const l = wait; if (!l || !here()) return; wait = null; put(l); if (A.sheetKind === 'sel') A.showSel(); }; X['gs-bo'] = () => { wait = null; if (A.sheetKind === 'sel') A.showSel(); };
@@ -18523,7 +18579,7 @@ function list(r, keep) {
   A.openSheet('th-k', titleOf(r), '<div class="row">' + btn('gs-ve', d.e ? '‹ Thông tin thửa' : '‹ Danh sách', 'sm') + '</div>' + (many ? '<div class="chips" role="group" aria-label="Hộ trên thửa">' + g.map((x, i) => '<button type="button" class="chip" data-act="gs-ho" data-r="' + x.id + '" aria-pressed="' + (x === r) + '">' + esc(nameOf(x)) + ' (' + x.items.length + ')</button>').join('') + '</div>' : nameOf(r) ? '<p class="th-t">' + esc(nameOf(r)) + '</p>' : '') +
     '<div class="gs-b">' + btn('gs-tra', 'Thêm tài sản<small>Chọn ở Tra cứu</small>', 'pri') + btn('gs-tay', 'Ngoài phụ lục<small>Tự ghi tên, đơn vị</small>') + '</div>' + (back ? '<div class="kk-undo"><span>Đã xóa ' + esc(back.it.n || 'một dòng') + '</span>' + btn('gs-lai', 'Lấy lại', 'sm') + '</div>' : '') +
     (it.length ? gr.map(x => '<p class="tc-b">' + esc(x) + '</p><ul class="list gs-l">' + it.map((y, i) => y.g !== x ? '' : '<li' + (y === ed ? ' class="on"' : '') + '>' + (y === ed ? edHtml(y) : '<button type="button" data-act="gs-sua" data-i="' + i + '">' + rowText(y) + '</button>') + '</li>').join('') + '</ul>').join('') : '<p>Chưa có tài sản nào. Bấm <b>Thêm tài sản</b>, tìm loại cây, nhà, công trình rồi gõ số lượng hoặc diện tích.</p>') +
-    (it.length ? '<div class="row th-k">' + btn('gs-word', 'Biên bản Word') + btn('gs-xls', 'Tệp Excel') + btn('gs-chep', 'Chép chữ') + '</div>' : '') +
+    (it.length ? '<div class="row th-k">' + btn('gs-pdf', 'Xuất PDF', 'pri') + btn('gs-xls', 'Tệp Excel') + btn('gs-chep', 'Chép chữ') + '</div>' : '') +
     '<div class="gs-ho">' + field('gsCt', many ? 'Tên hộ' : 'Chủ tài sản', who, 120, ' autocapitalize="words" placeholder="' + (many ? 'Họ tên chủ hộ' : 'Ghi khi khác chủ sử dụng đất') + '"') + (names.length && !who ? '<div class="chips">' + names.map(s => '<button type="button" class="chip" data-act="gs-ten" data-n="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' : '') + '<div class="row">' + (K.live(r) && !empty(r) ? btn('gs-them', 'Thêm hộ khác trên thửa', 'sm') : '') + (many && empty(r) ? btn('gs-boho', 'Bỏ hộ này', 'sm danger') : '') + '</div></div><p class="note">Đã lưu trên máy, cùng chỗ với ảnh, video của thửa.</p>');
   $('sheetBody').scrollTop = top; if (ed) { sayEd(); const li = $('sheetBody').querySelector('.gs-l .on'); if (li && !keep) li.scrollIntoView({ block: 'center' }); }
 }
@@ -18550,10 +18606,11 @@ X['gs-boho'] = () => { const r = to().r, o = houses(r).find(x => x !== r); K.dro
 A.hooks.close.push(k => { if (k !== 'th-k') return; const y = ed; ed = null; undo = null; const d = dich; if (y && blank(y) && d && d.r.items.indexOf(y) >= 0) K.jot(d.r, r => { r.items = r.items.filter(x => x !== y); }); });
 
 // ---------- Xuất ----------
-const pair = r => ({ r, q: r._link || null });
-X['gs-word'] = () => { const r = to().r; BienBan.start([pair(r)], () => list(r)); }; X['gs-xls'] = () => { const r = to().r; K.saveBook([r], (r.to ? 'To' + K.fileSafe(r.to, 12) + '_' : '') + 'Thua' + (K.fileSafe(r.no, 16) || '-chua-so')); };
+const fileOf = r => (r.to ? 'To' + K.fileSafe(r.to, 12) + '_' : '') + 'Thua' + (K.fileSafe(r.no, 16) || '-chua-so'), day = () => { const d = new Date(), z = v => String(v).padStart(2, '0'); return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()); };
+const sheetOf = r => ({ t: [r.to && 'Tờ bản đồ số ' + r.to, (r.to ? 'thửa' : 'Thửa') + ' đất số ' + (r.no || '......')].filter(Boolean).join(', '), l: houses(r).filter(x => x.items.length).map(x => ({ who: nameOf(x), items: x.items })) });          // tờ PDF của một thửa, đủ các hộ
+X['gs-pdf'] = () => { if (!here() || !store()) return; const r = to().r, j = sheetOf(r); if (j.l.length) Toke.make([j], 'kiem-ke-' + fileOf(r) + '-' + day() + '.pdf'); }; X['gs-xls'] = () => { const r = to().r; K.saveBook([r], fileOf(r)); };
 X['gs-chep'] = () => { const r = to().r, g = houses(r); A.copy(K.shareText(r, K.set, g.filter(x => x !== r).map(nameOf), P.landOf(r)), 'Đã chép danh sách kiểm kê. Dán vào chỗ cần ghi.'); };
-const withItems = () => K.recs.filter(r => r.items.length); X['gs-xlsall'] = () => K.saveBook(withItems(), ''); X['gs-wordall'] = () => BienBan.start(K.sortNo(withItems()).map(pair), () => Thua.list());
+const withItems = () => K.recs.filter(r => r.items.length); X['gs-xlsall'] = () => K.saveBook(withItems(), ''); X['gs-pdfall'] = () => { const done = new Set(), l = K.sortNo(withItems()).filter(r => { const k = K.keyOf(r); return !done.has(k) && done.add(k); }); if (l.length) Toke.make(l.map(sheetOf), 'kiem-ke-' + int(l.length).replace(/\D/g, '') + '-thua-' + day() + '.pdf'); };
 
 // Số dòng tài sản của thửa, ghi trên bản đồ cạnh dấu máy ảnh
 A.hooks.draw.push(c => {
@@ -18562,7 +18619,7 @@ A.hooks.draw.push(c => {
     c.save(); c.font = '700 12px system-ui, sans-serif'; const t = String(count(r)), w = Math.max(19, c.measureText(t).width + 10); c.fillStyle = '#0b4f8a'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.rect(x - w / 2, y - 9.5, w, 19); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y + 0.5); c.restore();
   }
 });
-return Object.assign(Core, { to, aim, ask4, card, cell, under, bar, barHtml, leave, list, withItems, get dirty() { return !!wait || (typeof Tracuu !== 'undefined' && typed(page()).length > 0); } });
+return Object.assign(Core, { to, aim, ask4, card, cell, under, bar, barHtml, leave, list, withItems, sheetOf, get dirty() { return !!wait || (typeof Tracuu !== 'undefined' && typed(page()).length > 0); } });
 })();
 if (typeof module !== 'undefined') module.exports = Gan;
 </script>
@@ -19934,6 +19991,10 @@ const Capnhat = (() => {
 const NODE = typeof App === 'undefined';
 // Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
 const NEWS = [
+  { so: 43, ngay: '29/12/2026', ds: [
+    'Biên bản xuất từ thửa nay là một tờ PDF trắng, chỉ có danh mục tài sản, đơn vị tính, số lượng hoặc khối lượng để chép vào biên bản giấy.',
+    'Nút Xuất PDF nằm ngay trên thẻ thửa. Ở mục Dữ liệu xuất được một lượt, mỗi thửa một trang.'
+  ] },
   { so: 42, ngay: '29/12/2026', ds: [
     'Chạm vào thửa, bấm Gắn tài sản để sang Tra cứu và ghi cây, nhà, công trình cho đúng thửa ấy.',
     'Tra cứu có ô nhập ở từng dòng theo đơn vị tính: cây, khóm nhập số lượng; m² nhập diện tích, gõ được phép tính như 5,2 × 4.',
