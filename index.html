@@ -2,11 +2,11 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-5b0194d23e">
+<meta name="ban" content="mocranh-a2f5c6015c">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://nominatim.openstreetmap.org; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
-<meta name="claude:search" content="Mốc Ranh là ứng dụng xem bản vẽ địa chính và kiểm kê thực địa trên điện thoại. Mở tệp DGN, DWG, DXF, Shapefile, KML, KMZ, GeoJSON, GPX, bảng tọa độ CSV, Excel, Word; GPS báo đang đứng trên thửa nào; chạm vào thửa để xem diện tích, tọa độ VN-2000; ghi phiếu kiểm kê từng thửa, từng hộ, kèm ảnh; đặt ranh thu hồi và thống kê diện tích trong ranh, ngoài ranh; xuất Excel, DXF, KML, Shapefile, CSV, sơ đồ thửa PDF. Giao diện gồm bản đồ, tâm ngắm và dải số đọc tọa độ. Tên gọi khác: trình xem bản đồ địa chính, CAD viewer, giải phóng mặt bằng.">
+<meta name="claude:search" content="Mốc Ranh là ứng dụng xem bản vẽ địa chính và kiểm kê thực địa trên điện thoại. Mở tệp DGN, DWG, DXF, Shapefile, KML, KMZ, GeoJSON, GPX, bảng tọa độ CSV, Excel, Word; GPS báo đang đứng trên thửa nào; chạm vào thửa để xem diện tích, tọa độ VN-2000; tra chủ sử dụng, diện tích thu hồi theo phương án đất; chụp ảnh, quay video lưu theo thửa; tra đơn giá tài sản; đặt ranh thu hồi và thống kê diện tích trong ranh, ngoài ranh; xuất Excel, DXF, KML, Shapefile, CSV, sơ đồ thửa PDF. Giao diện gồm bản đồ, tâm ngắm và dải số đọc tọa độ. Tên gọi khác: trình xem bản đồ địa chính, CAD viewer, giải phóng mặt bằng.">
 <meta name="theme-color" content="#0d1512">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mốc Ranh">
@@ -836,6 +836,13 @@ body #toast.hi { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 3px)
 #sheet[data-kind^="th-"] .field input, #sheet[data-kind="file-th"] input { font-family: var(--f-body); }
 #thDc .card, #thDc .th-hoi { display: block; }
 #thDc .th-nap { flex-wrap: wrap; } #thDc .th-nap span { flex: 1 1 100%; }
+/* Chỗ nét khác cắt ngang cạnh đang đo */
+.mcut { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.mcut .mch { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mcut ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.mcut li { display: flex; gap: 10px; padding: 4px 0; font-variant-numeric: tabular-nums; }
+.mcut li span { flex: none; min-width: 52px; opacity: .7; }
+.mcut .chips { margin-bottom: 0; }
 </style>
 </head>
 <body>
@@ -7223,8 +7230,8 @@ if (typeof module !== 'undefined') module.exports = Photo;
 // Tính trên tọa độ phẳng của tệp, lấy chỗ ngắm làm gốc để số lớn không làm mất số lẻ. Góc và điểm trả về đúng con số ghi trong tệp, không tính lại.
 // Đối tượng: { k: 0 đường, vùng; 2 điểm, p: [x, y, …], closed, kind, i }. Nhóm đối tượng (groups) xếp theo thứ tự mở bản vẽ.
 const Bat = (() => {
-const NAME = { goc: 'Góc', diem: 'Điểm', tam: 'Tâm', giao: 'Giao nhau', vuong: 'Vuông góc', giua: 'Giữa cạnh', canh: 'Trên cạnh' };
-const PEN = { goc: 0, diem: 0, tam: 0, giao: 3, vuong: 10, giua: 10, canh: 0 }, RANK = { goc: 0, diem: 1, tam: 2, giao: 3, vuong: 4, giua: 5, canh: 6 };          // PEN: số điểm ảnh cộng thêm khi so xa gần, để góc được ưu tiên. Chân đường vuông góc kẻ từ góc này sang cạnh bên kia hay nằm sát góc thửa: phải gần hơn góc hẳn 10 điểm ảnh mới lấy
+const NAME = { goc: 'Góc', diem: 'Điểm', tam: 'Tâm', giao: 'Giao nhau', keo: 'Giao kéo dài', vuong: 'Vuông góc', giua: 'Giữa cạnh', canh: 'Trên cạnh' };
+const PEN = { goc: 0, diem: 0, tam: 0, giao: 3, keo: 6, vuong: 10, giua: 10, canh: 0 }, RANK = { goc: 0, diem: 1, tam: 2, giao: 3, keo: 4, vuong: 5, giua: 6, canh: 7 };          // PEN: số điểm ảnh cộng thêm khi so xa gần, để góc được ưu tiên. Chân đường vuông góc kẻ từ góc này sang cạnh bên kia hay nằm sát góc thửa: phải gần hơn góc hẳn 10 điểm ảnh mới lấy
 const MANY = 60, SIGN = 3, FLAT = 0.03, NEXT = 16, CROWD = 120;          // CROWD: trong tầm bắt mà nhiều góc, nhiều cạnh hơn số này thì không thể biết muốn lấy góc nào, phải phóng to; NEXT: cạnh khác cách cạnh đang chọn tới 16 điểm ảnh thì cho đổi qua lại; số nét gần nhất được xét giao nhau; đường tròn nhỏ hơn 3 m là ký hiệu (mốc, cây, cột); hai nét gần song song thì không lấy chỗ cắt
 const isRound = e => !!e.closed && /tròn|^Elip/i.test(e.kind || ''), CURVE = /^(Cung|Đường cong|Elip)/;
 
@@ -7232,6 +7239,18 @@ const isRound = e => !!e.closed && /tròn|^Elip/i.test(e.kind || ''), CURVE = /^
 function off(ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; let t = l ? -(ax * dx + ay * dy) / l : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
   return Math.hypot(ax + t * dx, ay + t * dy);
+}
+// Nét vẽ hụt: hai nét chưa chạm nhau nhưng kéo dài thêm một chút là gặp (LONG mét), và nét đứt mà trong tệp là nhiều gạch rời, chỗ cắt rơi đúng khoảng hở giữa hai gạch.
+// Chỉ kéo dài từ đầu nét còn hở (không có nét nào khác nối vào) và khi hai nét cắt nhau đủ gắt; góc nhọn thì chỗ gặp nhau trôi đi xa, không tin được
+const LONG = 1, STEEP = 0.17;
+const tip = (s, end) => { const e = s.e, n = e.p.length / 2, k = end ? s.j : s.i; return !e.closed && (end ? s.j === n - 1 && s.i === n - 2 : k === 0); };
+const loose = (s, end, l, cm) => { const x = end ? s.bx : s.ax, y = end ? s.by : s.ay; return tip(s, end) && !l.some(q => q !== s && off(q.ax - x, q.ay - y, q.bx - x, q.by - y) <= cm); };
+// Chỗ gặp nhau của hai đoạn a, b kể cả khi phải kéo dài không quá most; null khi không gặp. Trả về { x, y, t, v, more: phải kéo dài bao nhiêu, on: [đoạn phải kéo, đầu nào] … }
+function reach(a, b, most, l, cm) {
+  const rx = a.bx - a.ax, ry = a.by - a.ay, sx = b.bx - b.ax, sy = b.by - b.ay, A = Math.hypot(rx, ry), B = Math.hypot(sx, sy), c = rx * sy - ry * sx; if (Math.abs(c) < STEEP * A * B) return null;
+  const wx = b.ax - a.ax, wy = b.ay - a.ay, t = (wx * sy - wy * sx) / c, v = (wx * ry - wy * rx) / c, over = (k, L) => k < 0 ? -k * L : k > 1 ? (k - 1) * L : 0, p = over(t, A), q = over(v, B); if (p > most || q > most || p + q <= cm) return null;
+  if ((p > 1e-9 && !loose(a, t > 1, l, cm)) || (q > 1e-9 && !loose(b, v > 1, l, cm))) return null;
+  return { x: a.ax + t * rx, y: a.ay + t * ry, t, v, p, q };
 }
 // Đỉnh kề của đỉnh i theo chiều s (1 hoặc -1), bỏ qua đỉnh ghi trùng chỗ; -1 khi hết đường
 function step(e, i, s) {
@@ -7283,9 +7302,58 @@ function nearSegs(groups, X, Y, T, mp, vert) {
   return out;
 }
 
+// Hai gạch s, z nằm hai bên chỗ (r) và thẳng hàng với nhau
+function facing(s, r, z, w) {
+  const f = (q, m) => { const x = (q.ax + q.bx) / 2 - m.x, y = (q.ay + q.by) / 2 - m.y, l = Math.hypot(x, y) || 1; return [x / l, y / l]; }, a = f(s, r), b = f(z, w); return a[0] * b[0] + a[1] * b[1] < -0.9995;
+}
+// Các chỗ nét khác cắt qua hoặc chạm vào đoạn thẳng A–B, theo thứ tự từ A: [{ t: cách A bao xa, s: [E, N], e, kd: 'goc' đỉnh ghi trong tệp nằm trên đoạn, 'giao' cắt ngang, dash: có nét đứt trong các nét cắt ở đó }]
+// Mấy nét cắt cùng một chỗ (lệch tới 2 cm) tính là một. Nét vẽ hụt không quá 10 cm và nét đứt gồm nhiều gạch rời vẫn tính. Đường kích thước, ký hiệu tròn nhỏ không tính.
+const HUT = 0.1;
+function cuts(A, B, groups, o) {
+  const X = A[0], Y = A[1], dx = B[0] - X, dy = B[1] - Y, L = Math.hypot(dx, dy), mp = o.mp || 1, cm = 0.01 / mp, out = []; if (!(L > 4 * cm)) return out;
+  const ux = dx / L, uy = dy / L, most = LONG / mp, me = { ax: 0, ay: 0, bx: dx, by: dy, e: { p: [0, 0, 1, 1], closed: true }, i: 0, j: 1 }, segs = [], K = [];
+  // đưa về trục dọc theo đoạn A–B: s là vị trí dọc đoạn, h là khoảng lệch ngang; chỉ giữ các nét đi vào dải hẹp quanh đoạn
+  groups.forEach((list, g) => { for (const e of list) {
+    if (e.k !== 0 || e.p.length < 4 || /^Kích thước/.test(e.kind || '') || (isRound(e) && centre(e)[2] * mp < SIGN)) continue; const p = e.p, m = p.length / 2, last = e.closed ? m : m - 1;
+    for (let i = 0; i < last; i++) {
+      const j = i + 1 < m ? i + 1 : 0, ax = p[2 * i] - X, ay = p[2 * i + 1] - Y, bx = p[2 * j] - X, by = p[2 * j + 1] - Y, sa = ax * ux + ay * uy, sb = bx * ux + by * uy, ha = ax * uy - ay * ux, hb = bx * uy - by * ux;
+      if ((sa < -most && sb < -most) || (sa > L + most && sb > L + most) || (ha > most && hb > most) || (ha < -most && hb < -most) || (Math.abs(ax - bx) < 1e-7 && Math.abs(ay - by) < 1e-7)) continue; segs.push({ ax, ay, bx, by, sa, sb, ha, hb, e, i, j, g });
+    }
+  } });
+  if (segs.length > 4000) return Object.assign(out, { crowd: true });
+  const put = (t, x, y, s, kd, v) => { if (t > 2 * cm && t < L - 2 * cm) out.push({ t, s: kd === 'goc' ? [s.e.p[2 * v], s.e.p[2 * v + 1]] : [X + x, Y + y], e: s.e, es: [s.e], g: s.g, kd, dash: !!s.e.st }); };
+  for (const s of segs) {
+    const la = Math.hypot(s.bx - s.ax, s.by - s.ay); let hit = false;
+    if (Math.abs(s.ha) <= cm && !soft(s.e, s.i)) { put(s.sa, 0, 0, s, 'goc', s.i); hit = true; } if (Math.abs(s.hb) <= cm && !soft(s.e, s.j)) { put(s.sb, 0, 0, s, 'goc', s.j); hit = true; }
+    if (hit) continue; const d = s.ha - s.hb; if (Math.abs(d) < FLAT * la) continue; const k = s.ha / d;
+    if (k >= 0 && k <= 1) { const t = s.sa + (s.sb - s.sa) * k; put(t, ux * t, uy * t, s, 'giao'); continue; }
+    if (tip(s, k > 1)) { const r = reach(me, s, most, [], cm); if (r && !(r.p > 0)) K.push({ s, r, end: k > 1 }); }
+  }
+  for (const k of K) {
+    if (!loose(k.s, k.end, segs, cm) || !(k.r.q <= HUT / mp || K.some(z => z !== k && Math.hypot(z.r.x - k.r.x, z.r.y - k.r.y) <= 2 * cm && facing(k.s, k.r, z.s, z.r)))) continue; put(k.r.t * L, k.r.x, k.r.y, k.s, 'giao');
+  }
+  out.sort((a, b) => a.t - b.t); const R = [];
+  for (let i = 0; i < out.length;) {
+    let j = i + 1; while (j < out.length && out[j].t - out[i].t <= 2 * cm) j++; const l = out.slice(i, j), v = l.filter(c => c.kd === 'goc'), m = v.length ? v : l, n = c => m.filter(z => Math.abs(z.s[0] - c.s[0]) < 1e-6 && Math.abs(z.s[1] - c.s[1]) < 1e-6).length;
+    const w = m.reduce((a, c) => c.g < a.g || (c.g === a.g && (n(c) > n(a) || (n(c) === n(a) && (c.e.i || 0) < (a.e.i || 0)))) ? c : a); R.push(Object.assign({}, w, { es: Array.from(new Set(l.map(c => c.e))), dash: l.some(c => c.dash) })); i = j;
+  }
+  return R;
+}
+// Các chỗ giao nhau trong tầm r quanh chỗ ngắm, để vẽ dấu cho biết chạm vào đâu được: [[E, N], …]; [] khi quá dày
+function near(q, groups, o) {
+  const X = q[0], Y = q[1], mp = o.mp || 1, cm = 0.01 / mp, l = nearSegs(groups, X, Y, o.r, mp), out = []; if (l.length > 200) return out;
+  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+    const a = l[i], b = l[j], rx = a.bx - a.ax, ry = a.by - a.ay, sx = b.bx - b.ax, sy = b.by - b.ay, c = rx * sy - ry * sx; if (Math.abs(c) < FLAT * Math.hypot(rx, ry) * Math.hypot(sx, sy)) continue;
+    const wx = b.ax - a.ax, wy = b.ay - a.ay, t = (wx * sy - wy * sx) / c, v = (wx * ry - wy * rx) / c; if (!(t >= 0 && t <= 1 && v >= 0 && v <= 1)) continue;
+    const x = a.ax + t * rx, y = a.ay + t * ry; if (Math.hypot(x, y) > o.r || [a, b].some(s => Math.hypot(x - s.ax, y - s.ay) < cm || Math.hypot(x - s.bx, y - s.by) < cm) || out.some(z => Math.hypot(z[0] - X - x, z[1] - Y - y) <= 2 * cm)) continue;
+    if (out.push([X + x, Y + y]) >= 60) return out;
+  }
+  return out;
+}
+
 // q: chỗ ngắm [E, N]. o: { u: đơn vị bản vẽ trên một điểm ảnh, tol: tầm bắt vào điểm, near: tầm bắt vào cạnh (điểm ảnh), on: các kiểu đang bật, cách nhau dấu cách, from: điểm chấm trước đó, mp: mét trên một đơn vị,
 // kin: thửa mà các điểm trước nằm trên, góc của nó được coi như gần hơn lean điểm ảnh để không lấy nhầm góc thửa kề vẽ sát bên; had: các điểm đã chấm, góc đã chấm rồi thì không ưu tiên nữa }
-// Trả về null, { crowd: true } khi quá dày, hoặc { kd, s: [E, N], d: cách chỗ ngắm bao nhiêu điểm ảnh, e, i: đỉnh thứ mấy (góc, điểm), es: các đối tượng làm nên điểm ấy, segs: các cạnh làm nên điểm ấy [[x1, y1, x2, y2], …], alt: các điểm khác trong tầm, gần nhất trước }
+// line: các đoạn thẳng của chính phép đo [[A, B], …], chỉ để bắt chỗ ranh cắt ngang chúng. Trả về null, { crowd: true } khi quá dày, hoặc { kd, s: [E, N], d: cách chỗ ngắm bao nhiêu điểm ảnh, e, i: đỉnh thứ mấy (góc, điểm), es: các đối tượng làm nên điểm ấy, segs: các cạnh làm nên điểm ấy [[x1, y1, x2, y2], …], alt: các điểm khác trong tầm, gần nhất trước }
 function find(q, groups, o) {
   const X = q[0], Y = q[1], u = o.u, T = o.tol * u, N = Math.min(T, o.near * u), mp = o.mp || 1, cm = 0.01 / mp, on = {}, got = [];
   for (const k of String(o.on || '').split(' ')) if (k) on[k] = true;
@@ -7295,13 +7363,22 @@ function find(q, groups, o) {
     if (e.k === 2) { if (on.goc) add('diem', e.p[0] - X, e.p[1] - Y, g, e, 0, T); } else if (on.tam && e.k === 0 && isRound(e)) { const c = centre(e); add('tam', c[0] - X, c[1] - Y, g, e, -1, T); }
   } });
   const segs = nearSegs(groups, X, Y, T, mp, on.goc ? (e, i, x, y, g) => { if (!soft(e, i)) add('goc', x, y, g, e, i, T); } : null); if (got.length > CROWD || segs.length > 4 * CROWD) return { crowd: true };
-  if (on.giao && segs.length > 1) {
+  if (on.giao && segs.length > (o.line && o.line.length ? 0 : 1)) {
     const l = segs.length > MANY ? segs.slice().sort((a, b) => a.d - b.d).slice(0, MANY) : segs;
     for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
       const a = l[i], b = l[j], rx = a.bx - a.ax, ry = a.by - a.ay, sx = b.bx - b.ax, sy = b.by - b.ay, c = rx * sy - ry * sx; if (Math.abs(c) < FLAT * Math.hypot(rx, ry) * Math.hypot(sx, sy)) continue;
       const wx = b.ax - a.ax, wy = b.ay - a.ay, t = (wx * sy - wy * sx) / c, v = (wx * ry - wy * rx) / c; if (!(t >= -1e-9 && t <= 1 + 1e-9 && v >= -1e-9 && v <= 1 + 1e-9)) continue;
       const x = a.ax + t * rx, y = a.ay + t * ry; if (on.goc && [a, b].some(s => Math.hypot(x - s.ax, y - s.ay) < cm || Math.hypot(x - s.bx, y - s.by) < cm)) continue;          // sát đầu nét: đó là góc
       add('giao', x, y, Math.max(a.g, b.g), a.e, -1, T, [a, b]);
+    }
+    for (const [A, B] of o.line || []) for (const s of segs) {
+      const ax = A[0] - X, ay = A[1] - Y, rx = B[0] - A[0], ry = B[1] - A[1], sx = s.bx - s.ax, sy = s.by - s.ay, c = rx * sy - ry * sx; if (Math.abs(c) < FLAT * Math.hypot(rx, ry) * Math.hypot(sx, sy)) continue;
+      const wx = s.ax - ax, wy = s.ay - ay, t = (wx * sy - wy * sx) / c, v = (wx * ry - wy * rx) / c, x = ax + t * rx, y = ay + t * ry; if (!(t > 0 && t < 1 && v >= 0 && v <= 1) || Math.hypot(x, y) > T || [[ax, ay], [ax + rx, ay + ry], [s.ax, s.ay], [s.bx, s.by]].some(z => Math.hypot(z[0] - x, z[1] - y) < cm) || got.some(z => z.kd === 'giao' && Math.hypot(z.x - x, z.y - y) <= cm)) continue; add('giao', x, y, s.g, s.e, -1, T, [s]);
+    }
+    const most = Math.min(T, LONG / mp), K = []; for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const r = reach(l[i], l[j], most, segs, cm); if (r && Math.hypot(r.x, r.y) <= T) K.push({ r, a: l[i], b: l[j] }); }
+    for (const k of K) {          // hai gạch của cùng một nét đứt nằm hai bên nét kia: chỗ cắt là thật, không phải kéo dài
+      const s = k.r.p > 0 && k.r.q > 0 ? null : k.r.p > 0 ? k.a : k.b, o2 = s === k.a ? k.b : k.a, twin = s && K.some(z => z !== k && !(z.r.p > 0 && z.r.q > 0) && (z.r.p > 0 ? z.b : z.a) === o2 && Math.hypot(z.r.x - k.r.x, z.r.y - k.r.y) <= 2 * cm && facing(s, k.r, z.r.p > 0 ? z.a : z.b, z.r));
+      if (twin || on.keo) add(twin ? 'giao' : 'keo', k.r.x, k.r.y, Math.max(k.a.g, k.b.g), k.a.e, -1, T, [k.a, k.b]);
     }
   }
   if (on.vuong && o.from) {
@@ -7439,7 +7516,7 @@ function skipped(r, t, tol) {
   }
   return null;
 }
-return { find, edge, join, crossed, skipped, soft, step, centre, isRound, NAME };
+return { find, edge, cuts, near, join, crossed, skipped, soft, step, centre, isRound, NAME };
 })();
 if (typeof module !== 'undefined') module.exports = Bat;
 </script>
@@ -8579,7 +8656,7 @@ function onLines(ring, segs) {
 // ---------- Bắt điểm ----------
 // Kéo bản đồ bằng ngón tay không thể đặt tâm ngắm trúng góc thửa tới từng mi-li-mét. Vì vậy khi đo hoặc chấm điểm, góc và nét vẽ ở gần tâm ngắm được bắt lấy: dấu vàng cho biết đang bắt vào đâu,
 // nhấc tay thì bản đồ tự dời để tâm ngắm nằm đúng điểm ấy, và điểm lấy ra mang đúng con số ghi trong bản vẽ. Phần tính ở batdiem.js. Công cụ của mô-đun khác muốn bắt điểm thì trả lời hooks.aim.
-const CATCH = [['goc', 'Góc, điểm'], ['giao', 'Giao nhau'], ['canh', 'Trên cạnh'], ['vuong', 'Vuông góc'], ['giua', 'Giữa cạnh'], ['tam', 'Tâm tròn']], CATCH0 = 'goc giao canh vuong tam', FIRM = { goc: 1, diem: 1, tam: 1, giao: 1 };
+const CATCH = [['goc', 'Góc, điểm'], ['giao', 'Giao nhau'], ['keo', 'Giao kéo dài'], ['canh', 'Trên cạnh'], ['vuong', 'Vuông góc'], ['giua', 'Giữa cạnh'], ['tam', 'Tâm tròn']], CATCH0 = 'goc giao keo canh vuong tam', FIRM = { goc: 1, diem: 1, tam: 1, giao: 1, keo: 1 };
 const REACH = { aim: [22, 14], tap: [24, 14], mouse: [15, 10] }, SIDE = 30, DENSE = 4000;          // tầm bắt tới điểm, tới cạnh (điểm ảnh) của tâm ngắm, ngón tay, chuột; tầm chọn cả cạnh; quanh chỗ ngắm nhiều đối tượng hơn DENSE thì phải phóng to
 const batOn = () => S.bat !== 0, batK = () => (typeof S.batK === 'string' ? S.batK : CATCH0).split(' ').filter(Boolean);
 let mWay = 'diem', tug = null, shown = null, trail = [], aimUsed = false, panned = false, hover = null, byMouse = false, dense = false, inDraw = false, aimQ = null, sideQ = null, sideMemo = {}, swapAt = null;
@@ -8600,7 +8677,7 @@ function kinOf(l) {
 function catchAt(vx, vy, px, a) {
   dense = false; const on = batOn() ? batK().join(' ') : ''; if (!on) return null;
   const t = px[0] / view.s, box = [vx - t, vy - t, vx + t, vy + t], l = visOf(entsInBox(box)); if (l.length > DENSE) { dense = true; return null; }
-  const had = a && a.pts || [], q = fromView(vx, vy), o = { u: perPx(), tol: px[0], near: px[1], on, from: a && a.from, mp: D.mp || 1, kin: kinOf(had), lean: px === REACH.tap ? 12 : 4, had: had.map(m => m.s) }, g = byDoc(l); let b = Bat.find(q, g, o); if (b && b.crowd) { dense = true; return null; }
+  const had = a && a.pts || [], q = fromView(vx, vy), o = { u: perPx(), tol: px[0], near: px[1], on, from: a && a.from, mp: D.mp || 1, kin: kinOf(had), lean: px === REACH.tap ? 12 : 4, had: had.map(m => m.s), line: mode === 'measure' ? ownSides() : null }, g = byDoc(l); let b = Bat.find(q, g, o); if (b && b.crowd) { dense = true; return null; }
   if (!b || !FIRM[b.kd]) { const x = extras(box); if (x.length) { const z = Bat.find(q, g.concat([x]), o); if (z && !z.crowd) b = z; } }          // góc của bản vẽ luôn đứng trước điểm, ranh do người dùng đặt thêm
   return b && ptOf(b);
 }
@@ -8634,21 +8711,48 @@ function sideAt(vx, vy, px, lean) {
   const n = measure.length, done = []; for (let i = 1; i <= n; i++) if (i < n ? !measure[i].gap : n > 2 && measure.shut) done.push([measure[i - 1].s, measure[i % n].s]);          // các cạnh đã lấy; đoạn nối thẳng tạm thì chưa phải cạnh
   const t = px / view.s, box = [vx - t, vy - t, vx + t, vy + t], l = visOf(entsInBox(box)); dense = l.length > DENSE; if (dense) return null;
   const k = D.layers.map(x => x.visible ? 1 : 0).join(''); if (sideMemo.D !== D || sideMemo.k !== k) sideMemo = { D, k, m: {} };
-  const b = Bat.edge(fromView(vx, vy), byDoc(l).concat([extras(box)]), { u: perPx(), tol: px, mp: D.mp || 1, memo: sideMemo.m, kin: kinOf(measure), had: measure.map(m => m.s), done, lean: lean || 4 }, along); if (b && b.crowd) { dense = true; return null; } return b;
+  const b = Bat.edge(fromView(vx, vy), byDoc(l).concat([extras(box)]), { u: perPx(), tol: px, mp: D.mp || 1, memo: sideMemo.m, kin: kinOf(measure), had: measure.map(m => m.s), done, lean: lean || 4 }, along); if (b && b.crowd) { dense = true; return null; }
+  return b && partOn() ? partOf(b, fromView(vx, vy)) : b;
 }
+// ----- chỗ ranh cắt ngang cạnh đang đo -----
+// ownSides: các cạnh đã đo, để bắt được chỗ nét bản vẽ cắt ngang chúng. cutsOn: các chỗ cắt trên đoạn A–B, nhớ lại theo đoạn vì vẽ lại màn hình liên tục
+const ownSides = () => { const l = []; for (let i = 1; i < measure.length && i <= 200; i++) l.push([measure[i - 1].s, measure[i].s]); if (measure.shut && measure.length > 2) l.push([measure[measure.length - 1].s, measure[0].s]); return l; };
+let cutMemo = {}, cutsAre = { k: '' };
+const partOn = () => S.canhK === 'doan', dashOn = () => S.catK === 'dut', visKey = () => D.layers.map(x => x.visible ? 1 : 0).join('');
+function cutsOn(A, B) {
+  const v = visKey(); if (cutMemo.D !== D || cutMemo.v !== v || cutMemo.m.size > 400) cutMemo = { D, v, m: new Map() }; const k = A.join() + ' ' + B.join(); let r = cutMemo.m.get(k);
+  if (!r) { r = Bat.cuts(A, B, along(A, B, 1.05), { mp: D.mp || 1 }); cutMemo.m.set(k, r); } return r;
+}
+const cutsPick = (A, B) => { const l = cutsOn(A, B); return dashOn() ? l.filter(c => c.dash) : l; };
+// Đoạn của cạnh b nằm giữa hai chỗ cắt kề bên chỗ ngắm q
+function partOf(b, q) {
+  const more = b.more; if (b.ring || b.pts.length !== 2) return b; const [A, B] = b.pts, L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, t = ((q[0] - A[0]) * (B[0] - A[0]) + (q[1] - A[1]) * (B[1] - A[1])) / L, l = cutsPick(A, B); let lo = null, hi = null;
+  for (const c of l) { if (c.t <= t) lo = c; else { hi = c; break; } }
+  return Object.assign({}, b, { pts: [lo ? lo.s : A, hi ? hi.s : B], kds: [lo ? lo.kd : 'goc', hi ? hi.kd : 'goc'], more: () => more().map(x => partOf(x, q)) });
+}
+// Các chỗ cắt trên từng cạnh của phép đo: { l: [{ i: cạnh từ điểm i tới điểm sau, L, c: các chỗ cắt }], n: tổng số, both: vừa có nét đứt vừa có nét liền, many: quá nhiều nét nên không tách }
+function cutsNow() {
+  const k = ptsKey() + '|' + measure.map(m => m.gap ? 1 : 0).join('') + (measure.shut ? 's' : '') + (S.catK || '') + visKey(); if (cutsAre.k === k && cutsAre.D === D) return cutsAre; const n = measure.length, R = { k, D, l: [], n: 0, both: false, many: false }; cutsAre = R; if (n < 2 || n > 60) return R;
+  let d = 0, s = 0; for (let i = 0; i < (measure.shut && n > 2 ? n : n - 1); i++) {
+    const A = measure[i], B = measure[(i + 1) % n]; if (B.gap && i + 1 < n) continue; const all = cutsOn(A.s, B.s); if (all.crowd) { R.many = true; continue; } for (const c of all) c.dash ? d++ : s++;
+    const c = dashOn() ? all.filter(x => x.dash) : all; if (c.length) { R.l.push({ i, L: gapPt(A, B), c }); R.n += c.length; }
+  }
+  R.both = d > 0 && s > 0; if (dashOn() && !d) R.none = s; if (R.n > 80) { R.many = true; } return R;
+}
+
 // Các đối tượng nằm dọc đoạn A–B; đoạn dài thì tìm theo từng khúc để không gom cả bản vẽ
-function along(A, B) {
-  const a = toView(A[0], A[1]), b = toView(B[0], B[1]), g = D.grid, m = 0.03 / (D.mp || 1) * D.kf, n = Math.max(1, Math.min(64, Math.ceil(Math.max(Math.abs(a[0] - b[0]) / g.gw, Math.abs(a[1] - b[1]) / g.gh)) || 1)), l = new Set();
+function along(A, B, pad) {
+  const a = toView(A[0], A[1]), b = toView(B[0], B[1]), g = D.grid, m = (pad || 0.03) / (D.mp || 1) * D.kf, n = Math.max(1, Math.min(64, Math.ceil(Math.max(Math.abs(a[0] - b[0]) / g.gw, Math.abs(a[1] - b[1]) / g.gh)) || 1)), l = new Set();
   for (let i = 0; i < n; i++) { const at = (k, j) => a[j] + (b[j] - a[j]) * k / n, x = [at(i, 0), at(i + 1, 0)], y = [at(i, 1), at(i + 1, 1)]; for (const e of entsInBox([Math.min(...x) - m, Math.min(...y) - m, Math.max(...x) + m, Math.max(...y) + m])) l.add(e); }
   return byDoc(visOf(l));
 }
 // ----- dấu báo trên bản đồ -----
 const AIM = '#ffd60a', RIM = 'rgba(10,14,12,.82)';
 const strokes = (w, c) => { ctx.strokeStyle = RIM; ctx.lineWidth = w + 3; ctx.stroke(); ctx.strokeStyle = c || AIM; ctx.lineWidth = w; ctx.stroke(); };
-function glyph(kd, x, y) {          // mỗi kiểu bắt một hình: vuông là góc, thoi là điểm, chéo là giao, tam giác là giữa cạnh, đồng hồ cát là trên cạnh
+function glyph(kd, x, y) {          // mỗi kiểu bắt một hình: vuông là góc, thoi là điểm, chéo là giao, chéo có vòng là giao kéo dài, tam giác là giữa cạnh, đồng hồ cát là trên cạnh
   const r = 9, L = (...p) => { p.forEach((v, i) => i % 2 || ctx[i ? 'lineTo' : 'moveTo'](x + v, y + p[i + 1])); }; ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
   if (kd === 'goc') { L(-r, -r, r, -r, r, r, -r, r); ctx.closePath(); } else if (kd === 'diem') { L(0, -11, 11, 0, 0, 11, -11, 0); ctx.closePath(); } else if (kd === 'tam') { ctx.arc(x, y, r, 0, 7); ctx.moveTo(x + 1.5, y); ctx.arc(x, y, 1.5, 0, 7); }
-  else if (kd === 'giao') { L(-r, -r, r, r); L(r, -r, -r, r); } else if (kd === 'giua') { L(0, -10, 10, 8, -10, 8); ctx.closePath(); } else if (kd === 'vuong') { L(-r, -r, -r, r, r, r); L(-r, 0, 0, 0, 0, r); } else { L(-r, -r, r, -r, -r, r, r, r); ctx.closePath(); }
+  else if (kd === 'giao' || kd === 'keo') { L(-r, -r, r, r); L(r, -r, -r, r); if (kd === 'keo') { ctx.moveTo(x + 13, y); ctx.arc(x, y, 13, 0, 7); } } else if (kd === 'giua') { L(0, -10, 10, 8, -10, 8); ctx.closePath(); } else if (kd === 'vuong') { L(-r, -r, -r, r, r, r); L(-r, 0, 0, 0, 0, r); } else { L(-r, -r, r, -r, -r, r, r, r); ctx.closePath(); }
   strokes(3); ctx.restore();
 }
 function pill(t, x, y) {
@@ -8672,7 +8776,7 @@ function drawAim() {
     const h = hover ? inV(hover[0], hover[1]) : null, at = h ? [ux(h[0]), uy(h[1])] : null, last = measure.length && mode === 'measure' ? measure[measure.length - 1] : null;
     const say = q => { const k = q.snapped && mode === 'measure' ? takenAs(q) : -1; return [q.snapped ? kdSay(q) : '', k >= 0 ? 'điểm ' + (k + 1) : last ? fx(gapPt(last, q), 2) + ' ' + unit() : ''].filter(Boolean).join(' · '); };
     if (dotWay()) {
-      const q = aimPt(), now = performance.now(); hit = q.snapped; if (pts.size) { trail.push({ t: now, cx: view.cx, cy: view.cy, s: view.s, q }); while (trail.length > 2 && trail[1].t < now - 400) trail.shift(); }
+      drawNear(); const q = aimPt(), now = performance.now(); hit = q.snapped; if (pts.size) { trail.push({ t: now, cx: view.cx, cy: view.cy, s: view.s, q }); while (trail.length > 2 && trail[1].t < now - 400) trail.shift(); }
       const m = h && catchAt(at[0], at[1], REACH.mouse, a); if (shown && now - shown.t > 2500) shown = null;
       if (m) drawCatch(m, say(m), true); else if (!h && shown && !aimUsed) drawCatch(shown.q, kdSay(shown.q), true);
       else if (!h && aimUsed) {
@@ -8690,10 +8794,29 @@ function drawMeasure() {
   if (n > 2) { path(); ctx.closePath(); ctx.fillStyle = pal.fix; ctx.globalAlpha = 0.14; ctx.fill(); ctx.globalAlpha = 1; }
   const soft = i => i === n ? !measure.shut : !!measure[i].gap, last = n > 2 ? n : n - 1;          // cạnh thứ i nối điểm i - 1 tới điểm i, cạnh n khép về điểm đầu
   for (const on of [false, true]) { ctx.beginPath(); for (let i = 1; i <= last; i++) if (soft(i) === on) { const j = i % n; if (i === 1 || soft(i - 1) !== on) ctx.moveTo(X[i - 1], Y[i - 1]); ctx.lineTo(X[j], Y[j]); } ctx.setLineDash(on ? [8, 6] : []); ctx.lineJoin = 'round'; ctx.strokeStyle = pal.fix; ctx.lineWidth = 2.5; ctx.stroke(); } ctx.setLineDash([]);
-  const small = n > 60; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(X[i], Y[i], small ? 3 : 5, 0, 7); ctx.fillStyle = measure[i].snapped ? pal.fix : pal.panel; ctx.fill(); ctx.strokeStyle = measure[i].snapped ? pal.panel : pal.fix; ctx.lineWidth = small ? 1 : 2; ctx.stroke(); }
+  const push = drawCuts(X, Y), small = n > 60; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(X[i], Y[i], small ? 3 : 5, 0, 7); ctx.fillStyle = measure[i].snapped ? pal.fix : pal.panel; ctx.fill(); ctx.strokeStyle = measure[i].snapped ? pal.panel : pal.fix; ctx.lineWidth = small ? 1 : 2; ctx.stroke(); }
   ctx.font = '600 12px "JetBrains Mono", monospace';
-  for (let i = 1; i <= last; i++) { const j = i % n, t = fx(gapPt(measure[i - 1], measure[j]), 2); if (n < 4 || Math.hypot(X[j] - X[i - 1], Y[j] - Y[i - 1]) > 0.75 * (ctx.measureText(t).width + 8)) label(t, (X[j] + X[i - 1]) / 2, (Y[j] + Y[i - 1]) / 2, soft(i)); }          // cạnh ngắn hơn chữ: xem trong bảng
+  for (let i = 1; i <= last; i++) { const j = i % n, t = fx(gapPt(measure[i - 1], measure[j]), 2); if (n < 4 || Math.hypot(X[j] - X[i - 1], Y[j] - Y[i - 1]) > 0.75 * (ctx.measureText(t).width + 8)) { const o = push[i - 1], far = o ? 16 + Math.abs(o[0]) * (ctx.measureText(t).width / 2 + 4) : 0; label(t, (X[j] + X[i - 1]) / 2 - (o ? o[0] * far : 0), (Y[j] + Y[i - 1]) / 2 - (o ? o[1] * far : 0), soft(i)); } }          // cạnh ngắn hơn chữ: xem trong bảng
   if (n > 1 && n <= 30) for (let i = 0; i < n; i++) level(X[i], Y[i], () => { ctx.strokeStyle = pal.panel; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeText(i + 1, X[i] + 8, Y[i] - 8); ctx.fillStyle = pal.ink; ctx.fillText(i + 1, X[i] + 8, Y[i] - 8); });
+}
+// Chỗ ranh cắt ngang cạnh đang đo: chấm trắng viền đỏ, kèm chiều dài từng khúc khi còn đủ chỗ. Chiều dài khúc ghi một bên, chiều dài cả cạnh ghi bên kia. Trả về hướng ghi của từng cạnh
+function drawCuts(X, Y) {
+  const R = cutsNow(), push = {}; if (R.many) return push; const n = measure.length; ctx.font = '600 12px "JetBrains Mono", monospace';
+  for (const g of R.l) {
+    const j = (g.i + 1) % n, x0 = X[g.i], y0 = Y[g.i], dx = X[j] - x0, dy = Y[j] - y0, P = Math.hypot(dx, dy) || 1, at = t => [x0 + dx * t / g.L, y0 + dy * t / g.L], ts = [0].concat(g.c.map(c => c.t), [g.L]); let ox = dy / P, oy = -dx / P;
+    if (oy > 0 || (oy === 0 && ox < 0)) { ox = -ox; oy = -oy; } push[g.i] = [ox, oy];
+    if (P > 60) for (let k = 1; k < ts.length; k++) { const w = (ts[k] - ts[k - 1]) * P / g.L, t = fx(ts[k] - ts[k - 1], 2); if (w < 26) continue; const m = at((ts[k] + ts[k - 1]) / 2), far = 14 + Math.abs(ox) * ctx.measureText(t).width / 2; label(t, m[0] + ox * far, m[1] + oy * far, true); }
+    for (const c of g.c) { const p = at(c.t); ctx.beginPath(); ctx.arc(p[0], p[1], 4.5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#d0342c'; ctx.lineWidth = 2.5; ctx.stroke(); }
+  }
+  return push;
+}
+// Các chỗ giao nhau quanh tâm ngắm: dấu chéo nhỏ cho biết chạm hoặc kéo tới đâu thì bắt được
+let nearMemo = {};
+function drawNear() {
+  if (!batOn() || !batK().includes('giao')) return; const r = 130 / view.s, k = [Math.round(view.cx / r * 6), Math.round(view.cy / r * 6), view.s, visKey()].join(' ');
+  if (nearMemo.k !== k || nearMemo.D !== D) { const R = 1.4 * r, l = visOf(entsInBox([view.cx - R, view.cy - R, view.cx + R, view.cy + R])); nearMemo = { k, D, l: l.length > 1500 ? [] : Bat.near(fromView(view.cx, view.cy), [l], { r: R / D.kf, mp: D.mp || 1 }) }; }
+  const had = [], C = mode === 'measure' ? cutsNow() : null, px = 6 * perPx(); if (C && !C.many) for (const g of C.l) for (const c of g.c) had.push(c.s);          // chỗ đã có chấm đỏ thì thôi
+  ctx.beginPath(); for (const s of nearMemo.l) { if (had.some(h => Math.hypot(h[0] - s[0], h[1] - s[1]) < px)) continue; const v = toView(s[0], s[1]), x = sx(v[0]), y = sy(v[1]); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); } if (nearMemo.l.length) { ctx.lineCap = 'round'; strokes(1.8); }
 }
 // ----- thêm, bớt điểm đo -----
 let cleared = [], steps = [], ringSay = null;          // cleared: các điểm vừa xóa hết; steps: các lần lấy cả cạnh, cả thửa để bỏ lại từng lần (alt: các cạnh sát nhau để đổi); ringSay: lời nhắc đi kèm thửa vừa lấy
@@ -8711,7 +8834,7 @@ const dotOf = q => ({ v: q.v, s: q.s, snapped: q.snapped, ll: q.ll, kd: q.kd, nm
 function takeSide(b, alt) {
   if (!b) { toast(dense ? 'Chỗ này quá nhiều nét. Phóng to thêm rồi chọn cạnh.' : 'Chưa có cạnh nào ở gần. Chạm sát vào cạnh cần lấy.'); return false; }
   const put = (...a) => { const l = alt ? alt.l : aimUsed ? [] : [b].concat(b.more()); setPts(...a, l.length > 1 ? { l, i: alt ? alt.i : 0 } : null); };
-  const n = b.pts.length, l = b.pts.map((s, i) => ({ v: toView(s[0], s[1]), s, snapped: true, ll: !!b.e.g, es: [b.e], kd: b.ring || (n > 2 && i && i < n - 1) ? 'cung' : 'goc' }));
+  const n = b.pts.length, l = b.pts.map((s, i) => ({ v: toView(s[0], s[1]), s, snapped: true, ll: !!b.e.g, es: [b.e], kd: b.kds ? b.kds[i] : b.ring || (n > 2 && i && i < n - 1) ? 'cung' : 'goc' }));
   if (b.ring) { put(l, 'đường vừa lấy', true); return true; }
   const r = Bat.join(measure, l, 0.02 / (D.mp || 1)), old = measure.length;
   if (alt && /^(mid|same)$/.test(r.how)) return false;
@@ -8747,7 +8870,7 @@ function takeRing(e) {
 // So các điểm đã chấm với thửa nằm giữa chúng. Hai lỗi hay gặp: chấm nhầm góc của thửa kề (nét đôi) hoặc chấm lệch góc; và chấm đủ góc chính mà ranh thửa còn gãy khúc giữa hai góc nên số đo thiếu phần ấy.
 // Tính sau khi chấm xong một lúc để không làm khựng lúc đang chấm. fit: { k: các điểm lúc so, e: thửa, to: mỗi điểm ứng với góc nào, off: các điểm lệch góc, d: lệch nhiều nhất, bends: số chỗ còn gãy khúc }
 let fitted = { k: '' }, fitT = 0;
-const ptsKey = () => measure.map(m => m.s.join()).join(' '), TRUE = /^(giao|vuong|giua)$/;
+const ptsKey = () => measure.map(m => m.s.join()).join(' '), TRUE = /^(giao|keo|vuong|giua)$/;
 function weigh(e) {
   const p = e.p, n = measure.length, mp = D.mp || 1, used = new Set(), to = [], off = []; let d = 0, side = Infinity; for (let i = 0; i < n; i++) side = Math.min(side, gapPt(measure[i], measure[(i + 1) % n])); const lim = Math.min(3 / mp, 0.35 * side);
   for (let i = 0; i < n; i++) {
@@ -8771,9 +8894,17 @@ function fitHtml() {
     : box('Số trên là hình nối thẳng ' + measure.length + ' góc đã chấm. Ranh thửa còn gãy khúc ở <b>' + f.bends + ' chỗ</b>; cả ' + plotName(e) + ' là <b>' + fx(ringArea(e.p).a, 1) + ' ' + unit() + '²</b>.', 'm-full', 'Lấy đủ góc thửa');
 }
 // ----- bảng đo -----
-const WAYS = [['diem', 'Chấm điểm'], ['canh', 'Lấy cạnh'], ['thua', 'Lấy cả thửa']], TAKE = { goc: 'Lấy góc này', diem: 'Lấy điểm này', tam: 'Lấy tâm này', giao: 'Lấy điểm giao này', vuong: 'Lấy chân vuông góc', giua: 'Lấy điểm giữa cạnh', canh: 'Lấy điểm trên cạnh' };
-const TAG = { goc: 'góc', cung: 'cung', diem: 'điểm', tam: 'tâm', giao: 'giao', vuong: 'vuông góc', giua: 'giữa cạnh', canh: 'trên cạnh' }, FIX = /^(goc|cung|diem|tam)$/, tagOf = m => m.snapped ? TAG[m.kd] || 'góc' : m.ll ? 'GPS' : 'tự do';
+const WAYS = [['diem', 'Chấm điểm'], ['canh', 'Lấy cạnh'], ['thua', 'Lấy cả thửa']], TAKE = { goc: 'Lấy góc này', diem: 'Lấy điểm này', tam: 'Lấy tâm này', giao: 'Lấy điểm giao này', keo: 'Lấy chỗ kéo dài gặp nhau', vuong: 'Lấy chân vuông góc', giua: 'Lấy điểm giữa cạnh', canh: 'Lấy điểm trên cạnh' };
+const TAG = { goc: 'góc', cung: 'cung', diem: 'điểm', tam: 'tâm', giao: 'giao', keo: 'giao kéo dài', vuong: 'vuông góc', giua: 'giữa cạnh', canh: 'trên cạnh' }, FIX = /^(goc|cung|diem|tam)$/, tagOf = m => m.snapped ? TAG[m.kd] || 'góc' : m.ll ? 'GPS' : 'tự do';
 const batChips = () => '<div class="chips bat"><button type="button" class="chip" data-act="bat" aria-pressed="' + batOn() + '">Bắt điểm: ' + (batOn() ? 'bật' : 'tắt') + '</button>' + (batOn() ? CATCH.map(k => '<button type="button" class="chip" data-act="bat-k" data-k="' + k[0] + '" aria-pressed="' + batK().includes(k[0]) + '">' + k[1] + '</button>').join('') : '') + '</div>';
+// Chỗ ranh cắt ngang cạnh đang đo: từng khúc dài bao nhiêu, và nút lấy các chỗ cắt thành điểm đo
+function cutHtml() {
+  const R = cutsNow(), u = unit(); if (R.many) return '<p class="note">Quá nhiều nét cắt ngang cạnh đang đo nên không tách khúc được. Tắt bớt lớp hoặc đo đoạn ngắn hơn.</p>'; if (!R.n && !R.none) return '';
+  const n = measure.length, pair = R.both || dashOn() ? '<div class="chips"><button type="button" class="chip" data-act="m-cutk" data-k="" aria-pressed="' + !dashOn() + '">Mọi nét</button><button type="button" class="chip" data-act="m-cutk" data-k="dut" aria-pressed="' + dashOn() + '">Chỉ nét đứt</button></div>' : '';
+  const row = g => { const t = [0].concat(g.c.map(c => c.t), [g.L]), l = t.slice(1).map((v, i) => fx(v - t[i], 2)); return '<li><span>' + (g.i + 1) + ' → ' + ((g.i + 1) % n + 1) + '</span><b>' + (l.length > 8 ? l.slice(0, 8).join(' + ') + ' + …' : l.join(' + ')) + ' ' + u + '</b></li>'; };
+  return '<div class="mcut"><div class="mch"><b>' + (R.n ? R.n + ' chỗ nét khác cắt qua' : 'Không có nét đứt nào cắt qua') + '</b>' + (R.n ? '<button class="btn sm" type="button" data-act="m-cut">Lấy thành điểm đo</button>' : '') + '</div>' + (R.n ? '<ul>' + R.l.slice(0, 12).map(row).join('') + '</ul>' + (R.l.length > 12 ? '<p class="note">Còn ' + (R.l.length - 12) + ' cạnh nữa có nét cắt qua.</p>' : '') : '') + pair + '</div>';
+}
+const partChips = () => '<div class="chips"><button type="button" class="chip" data-act="m-part" data-k="" aria-pressed="' + !partOn() + '">Cả cạnh</button><button type="button" class="chip" data-act="m-part" data-k="doan" aria-pressed="' + partOn() + '">Đoạn giữa hai chỗ cắt</button></div>';
 // Điểm nào đúng số ghi trong bản vẽ, điểm nào do ứng dụng tính trên nét, điểm nào chấm tự do hay lấy từ GPS
 function exactSay() {
   const n = measure.length, by = [[], [], [], []]; measure.forEach((m, i) => by[m.snapped ? FIX.test(m.kd || 'goc') ? 0 : 1 : m.ll ? 3 : 2].push(i + 1));
@@ -8798,7 +8929,7 @@ function showMeasure() {
     '<div class="mgo"><button class="btn pri" type="button" id="mTake" data-act="gc-mc"></button>' + (n || !cleared.length ? '<button class="btn" type="button" id="mUndo" data-act="m-undo"' + (n ? '' : ' disabled') + '>Bỏ ' + (w ? w.what : 'điểm cuối') + '</button>' : b('m-back', 'Lấy lại ' + cleared.length + ' điểm')) + '</div>' +
     '<div class="mlive"><span><b id="mKd"></b><i id="mLive"></i></span><button class="btn sm" type="button" id="mAlt" data-act="m-alt" hidden>Đổi góc</button></div>' +
     (ar && ar.odd ? '<p class="warn">Các điểm nối lại thành đường tự cắt nhau nên diện tích chỉ là tổng các phần khép kín. Chấm lại theo đúng thứ tự đi vòng quanh vùng.</p>' : '') + (D.mp && n > 1 ? unitNote(ar ? ar.a : null, st.len) : '') + (ringSay && n ? '<p class="warn">' + ringSay + '</p>' : '') +
-    '<div id="mFit">' + fitHtml() + '</div>' + (n ? '<p class="note" id="mSure">' + exactSay() + '</p>' : '') + (mWay === 'diem' ? batChips() : '') +
+    cutHtml() + '<div id="mFit">' + fitHtml() + '</div>' + (n ? '<p class="note" id="mSure">' + exactSay() + '</p>' : '') + (mWay === 'diem' ? batChips() : mWay === 'canh' ? partChips() : '') +
     '<div class="row">' + (n ? b('m-copy', 'Sao chép tọa độ') : '') + hooks.measureBtns.map(f => f(measure)).join('') + (n ? b('m-clear', 'Xóa hết') : '') + '</div>' +
     (n ? vertRows(p, n > 2, i => tagOf(measure[i])) + (n > 2 ? '<p class="note">Dòng cuối ghi cạnh khép kín từ điểm ' + n + ' về điểm 1, không nằm trong tổng chiều dài.</p>' : '') : '<p class="note">Chưa có điểm nào. ' + measureGuide() + '</p>'));
   live(); weighLater();
@@ -9263,6 +9394,12 @@ acts['m-alt'] = () => {
   }
   const c = swapOn(); if (c) { c.i = (c.i + 1) % c.l.length; const q = c.l[c.i], k = c; measure[measure.length - 1] = c.m = dotOf(q); shown = { q, t: performance.now() }; setTimeout(() => { dirty = true; }, 2600); measured(); swapAt = k; live(); return; }          // vừa chạm nhầm góc bên cạnh: đổi chính điểm vừa lấy
   const q = aimPt(); if (!q.snapped) return; const l = altsOf(q), i = ((tug && tug.l ? tug.i : 0) + 1) % l.length; tugTo(l[i], l, i); };
+acts['m-part'] = el => { S.canhK = el.dataset.k; saveS(); dirty = true; again(showMeasure); };
+acts['m-cutk'] = el => { S.catK = el.dataset.k; saveS(); dirty = true; again(showMeasure); };
+acts['m-cut'] = () => {          // các chỗ cắt thành điểm đo, chèn đúng thứ tự; chiều dài và diện tích không đổi
+  const R = cutsNow(); if (!R.n) return; const at = new Map(R.l.map(g => [g.i, g.c])), l = []; measure.forEach((m, i) => { l.push(m); for (const c of at.get(i) || []) l.push({ v: toView(c.s[0], c.s[1]), s: c.s, snapped: true, ll: c.es.every(x => !!x.g), kd: c.kd, nm: '', es: c.es }); });
+  const n = R.n; setPts(l, 'các chỗ cắt vừa thêm', measure.shut); toast('Đã thêm ' + n + ' điểm ở chỗ nét khác cắt qua.');
+};
 acts['m-full'] = () => { if (fitted.e) takeRing(fitted.e); };
 acts['m-fit'] = () => { const f = fitted, e = f.e; if (!e || f.k !== ptsKey()) return; setPts(measure.map((m, i) => { const k = f.to[i], s = [e.p[k], e.p[k + 1]]; return Object.assign({}, m, { s, v: e.m && e.m.length === e.p.length ? [e.m[k], e.m[k + 1]] : toView(s[0], s[1]), snapped: true, ll: !!e.g, kd: Bat.soft(e, k / 2) ? 'cung' : 'goc', es: [e] }); }), 'lần sửa góc'); toast('Đã đưa ' + (f.off.length > 1 ? 'các điểm ' : 'điểm ') + f.off.join(', ') + ' về đúng góc thửa.'); };
 acts['m-undo'] = () => { const u = lastStep(); ringSay = null; if (u) { steps.pop(); measure = u.before; } else measure.pop(); measured(); };
@@ -19518,7 +19655,7 @@ const mini = v => { if (sheet.classList.contains('mini') === v) return false; sh
 m.type = 'button'; m.id = 'sheetMin'; m.className = 'an'; m.innerHTML = CHEV; m.setAttribute('aria-label', 'Thu gọn bảng'); m.setAttribute('aria-expanded', 'true'); head.insertBefore(m, $('sheetClose'));
 m.onclick = () => mini(!sheet.classList.contains('mini')); $('sheetTitle').addEventListener('click', () => { if (sheet.classList.contains('mini')) mini(false); });
 swipe(head, () => true, d => d === 'd' ? mini(true) : d === 'u' && mini(false));
-A.hooks.open.push((kind, old) => { if (sheet.classList.contains('mini') && !(kind === 'sel' && old === 'sel')) { sheet.classList.remove('mini'); m.setAttribute('aria-expanded', 'true'); m.setAttribute('aria-label', 'Thu gọn bảng'); } });
+A.hooks.open.push((kind, old) => { if (sheet.classList.contains('mini') && !(kind === old && (kind === 'sel' || kind === 'measure'))) { sheet.classList.remove('mini'); m.setAttribute('aria-expanded', 'true'); m.setAttribute('aria-label', 'Thu gọn bảng'); } });
 
 // ---------- Dải tọa độ ----------
 const ro = $('readout'), t = document.createElement('button'); t.type = 'button'; t.id = 'roThin'; t.setAttribute('aria-label', 'Hiện dải tọa độ'); ro.insertBefore(t, ro.firstChild);
@@ -19576,6 +19713,12 @@ const Capnhat = (() => {
 const NODE = typeof App === 'undefined';
 // Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
 const NEWS = [
+  { so: 41, ngay: '29/12/2026', ds: [
+    'Đo cạnh: chỗ nào ranh, nét đứt cắt ngang cạnh đang đo thì có chấm đỏ, ghi chiều dài từng khúc. Bấm Lấy thành điểm đo để thêm các chỗ ấy vào phép đo.',
+    'Lấy cạnh: chọn được Cả cạnh hoặc Đoạn giữa hai chỗ cắt.',
+    'Dấu chéo nhỏ quanh tâm ngắm cho biết chỗ hai nét giao nhau để bắt vào. Bắt được cả nét đứt vẽ rời từng gạch và hai ranh vẽ hụt chưa chạm nhau.',
+    'Đang đo mà thu gọn bảng thì bảng giữ nguyên, không bật lên sau mỗi lần chấm điểm.'
+  ] },
   { so: 40, ngay: '26/12/2026', ds: [
     'Chạm vào thửa: thẻ thông tin mới, đủ tờ, thửa, chủ sử dụng, chủ theo nguồn gốc, diện tích, loại đất, nguồn gốc, địa chỉ.',
     'Chụp ảnh liên tiếp không phải xác nhận; điền tên chủ tài sản, địa chỉ nơi chụp rồi gửi ngay.',
@@ -19804,7 +19947,7 @@ function html() {
       '<p>Bản vẽ không ở hệ VN-2000 (bản vẽ nhà, sơ đồ tự vẽ): số đo theo đơn vị của bản vẽ, kèm số quy ra mét. Số đo lớn hoặc nhỏ khác thường thì vào <b>Cài đặt</b>, chọn lại <b>Đơn vị của bản vẽ</b>.</p>') +
     sec('do', 'Đo và bắt điểm chính xác', '<p>Kéo tâm ngắm bằng tay không thể trúng góc thửa tuyệt đối. Khi mở <b>Đo</b>, ứng dụng tự bắt vào góc và nét vẽ ở gần, điểm lấy ra mang đúng tọa độ ghi trong bản vẽ.</p>' +
       ol(['Chọn <b>Đo</b>, kéo bản đồ cho tâm ngắm tới gần góc thửa rồi nhấc tay. Dấu vàng hiện ở góc được bắt, bản đồ tự dời cho tâm ngắm nằm đúng góc ấy. Bấm nút <b>Lấy góc này</b>. Cũng có thể chạm thẳng vào góc.', 'Lấy lần lượt các góc vòng quanh thửa. Từ điểm thứ ba có diện tích và chu vi khép kín.', 'Dưới nút có dòng ghi đang bắt vào đâu, kèm tọa độ. Bảng cuối phiếu ghi từng điểm lấy ở góc, ở chỗ giao nhau, trên cạnh hay chấm tự do.']) +
-      ul(['<b>Lấy cạnh</b>: chạm cạnh này rồi chạm cạnh kia, theo thứ tự nào cũng được. Đủ vòng thì ra diện tích. Cạnh dài có nhiều thửa nối vào thì chỉ lấy đoạn ở giữa hai chỗ nối.', '<b>Lấy cả thửa</b>: chạm giữa thửa là đủ mọi góc, kể cả chỗ ranh gãy khúc nhẹ.', '<b>Đổi góc</b>, <b>Đổi cạnh</b>: hai thửa vẽ sát nhau dễ lấy nhầm góc của thửa bên cạnh; bấm để chuyển sang góc hoặc cạnh nằm sát bên.', 'Chấm nhầm góc thửa bên, ứng dụng báo lệch bao nhiêu và có nút <b>Đưa về đúng góc thửa</b>. Chấm thiếu chỗ gãy khúc thì có nút <b>Lấy đủ góc thửa</b>.']) +
+      ul(['<b>Chỗ ranh cắt qua</b>: cạnh đang đo bị ranh hay nét đứt cắt ngang thì có chấm đỏ ở chỗ cắt và chiều dài từng khúc. Bấm <b>Lấy thành điểm đo</b> để thêm các chỗ ấy, bấm <b>Chỉ nét đứt</b> để bỏ qua nét liền. Ở <b>Lấy cạnh</b>, chọn <b>Đoạn giữa hai chỗ cắt</b> nếu chỉ cần một khúc.', '<b>Giao kéo dài</b>: hai ranh vẽ hụt chưa chạm nhau (hụt không quá 1 m) thì bắt được chỗ hai nét kéo thẳng ra gặp nhau. Điểm này do ứng dụng tính, không ghi trong bản vẽ.', '<b>Lấy cạnh</b>: chạm cạnh này rồi chạm cạnh kia, theo thứ tự nào cũng được. Đủ vòng thì ra diện tích. Cạnh dài có nhiều thửa nối vào thì chỉ lấy đoạn ở giữa hai chỗ nối.', '<b>Lấy cả thửa</b>: chạm giữa thửa là đủ mọi góc, kể cả chỗ ranh gãy khúc nhẹ.', '<b>Đổi góc</b>, <b>Đổi cạnh</b>: hai thửa vẽ sát nhau dễ lấy nhầm góc của thửa bên cạnh; bấm để chuyển sang góc hoặc cạnh nằm sát bên.', 'Chấm nhầm góc thửa bên, ứng dụng báo lệch bao nhiêu và có nút <b>Đưa về đúng góc thửa</b>. Chấm thiếu chỗ gãy khúc thì có nút <b>Lấy đủ góc thửa</b>.']) +
       '<p>Dấu vàng mỗi kiểu một hình: ô vuông là góc, hình thoi là điểm, dấu chéo là chỗ hai nét giao nhau (ranh thu hồi cắt cạnh thửa), chữ L là chân đường vuông góc kẻ từ điểm vừa chấm, tam giác là giữa cạnh, hai tam giác chạm đỉnh là điểm trên cạnh, vòng tròn là tâm đường tròn.</p>' +
       '<p>Kiểu nào không cần thì tắt ở hàng nút dưới bảng đo hoặc trong <b>Cài đặt</b>, mục <b>Bắt điểm khi đo, vẽ</b>. Muốn chấm chỗ trống thì tắt hẳn <b>Bắt điểm</b>. Vẽ ghi chú, đo góc, tra tọa độ điểm và chấm ranh thu hồi cũng bắt điểm như vậy.</p>' +
       '<p>Điểm bắt đúng góc là đúng theo bản vẽ. Bản vẽ khác hiện trạng thì phải đo lại ngoài thực địa.</p>') +
