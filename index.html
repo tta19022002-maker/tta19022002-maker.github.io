@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-160985bea8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://services.arcgisonline.com https://api.anthropic.com https://nominatim.openstreetmap.org; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="ban" content="mocranh-7430d5cb40">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://api.tomtom.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://services.arcgisonline.com https://api.anthropic.com https://nominatim.openstreetmap.org; frame-src https://maps.google.com https://www.google.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
 <meta name="claude:search" content="Mốc Ranh là ứng dụng xem bản vẽ địa chính và kiểm kê thực địa trên điện thoại. Mở tệp DGN, DWG, DXF, Shapefile, KML, KMZ, GeoJSON, GPX, bảng tọa độ CSV, Excel, Word; GPS báo đang đứng trên thửa nào; chạm vào thửa để xem diện tích, tọa độ VN-2000; tra chủ sử dụng, diện tích thu hồi theo phương án đất; chụp ảnh, quay video lưu theo thửa; tra đơn giá tài sản; đặt ranh thu hồi và thống kê diện tích trong ranh, ngoài ranh; xuất Excel, DXF, KML, Shapefile, CSV, sơ đồ thửa PDF. Giao diện gồm bản đồ, tâm ngắm và dải số đọc tọa độ. Tên gọi khác: trình xem bản đồ địa chính, CAD viewer, giải phóng mặt bằng.">
@@ -528,7 +528,7 @@ body[data-gc] #toast:not(.up) { bottom: calc(var(--gcb, 90px) + 18px) !important
 .gc-trash .btn { flex: none; }
 #gcTxt { width: 100%; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); font: 16px/1.4 var(--f-body); resize: none; }
 /* Bảng công cụ thấp như bảng đo để tâm ngắm không bị che */
-#sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="gps-c"] { max-height: 44%; }
+#sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="ghim"], #sheet[data-kind="gps-c"] { max-height: 44%; }
 .gc-on td { background: color-mix(in srgb, var(--stake) 14%, transparent); }
 .gc-tl li { padding: 0; }
 .gc-tl li > button { min-height: 60px; margin: 0; }
@@ -613,15 +613,15 @@ body[data-sheet] #stand .act { display: none; }
 /* nối bố cục với thanh vẽ ghi chú và bảng đo góc, tra tọa độ */
 body[data-gc] #hello, body[data-gc] .tools2, body[data-gc] #guide { display: none; }
 body[data-gc] .tools { bottom: calc(var(--gcb, 90px) + 16px); }
-#sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="gps-c"] { max-height: calc(46% - var(--tabs)); }
-@media (orientation: landscape) and (max-height: 520px) { body[data-gc] .tools { bottom: 8px; } #sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="gps-c"] { max-height: none; } }
+#sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="ghim"], #sheet[data-kind="gps-c"] { max-height: calc(46% - var(--tabs)); }
+@media (orientation: landscape) and (max-height: 520px) { body[data-gc] .tools { bottom: 8px; } #sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="ghim"], #sheet[data-kind="gps-c"] { max-height: none; } }
 #sheet[data-kind="kk-f"], #sheet[data-kind="kk-i"], #sheet[data-kind="kk-p"] { max-height: calc(72% - var(--tabs)); }
 #sheet[data-kind="kk"] { max-height: calc(70% - var(--tabs)); }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) { #sheet[data-kind^="kk"] { max-height: none; } }
 @media (orientation: landscape) and (max-height: 520px) { body[data-gc] #stand { display: none; } .list li .kk-ops button { min-width: 44px; } .kk-ops { gap: 4px; } }
 .btn.sm { min-width: 44px; }
 /* đang đo, đang vẽ: nhường cả mặt bản vẽ, dải báo thửa tạm ẩn */
-body[data-gc] #stand, body[data-sheet="measure"] #stand, body[data-sheet="gc-goc"] #stand, body[data-sheet="gc-td"] #stand, body[data-sheet="gps-c"] #stand { display: none; }
+body[data-gc] #stand, body[data-sheet="measure"] #stand, body[data-sheet="gc-goc"] #stand, body[data-sheet="gc-td"] #stand, body[data-sheet="gps-c"] #stand, body[data-sheet="ghim"] #stand { display: none; }
 .btn, #sheet button { min-width: 44px; }
 /* iPhone chạy iOS 15 đến 16.1 chưa có color-mix: nền trong suốt thì chữ chìm vào bản vẽ, nên dùng màu đặc */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
@@ -976,6 +976,20 @@ body #toast.hi { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 3px)
 .nt-k { margin: 10px 0; padding: 4px 12px; border: 1.5px solid var(--line); border-radius: 9px; }
 .gs-m:empty { display: none; }
 /* Ảnh flycam làm nền */
+#doiman { flex: 1; min-height: 0; display: flex; flex-direction: column; border-bottom: 2px solid var(--ink); }
+#doiman[hidden] { display: none; }
+.dm-h { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 16px; background: var(--panel); }
+.dm-h b { flex: 1; }
+.dm-k { position: relative; flex: 1; min-height: 0; background: var(--paper); }
+.dm-k iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.dm-k iframe.moi { visibility: hidden; }
+#ghim { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: #111; color: #fff; }
+#ghim[hidden] { display: none; }
+#ghT { margin: 0; padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px; font-size: 16px; }
+#ghC { flex: 1 1 0; min-height: 0; width: 100%; touch-action: none; }
+.gh-b { display: flex; gap: 8px; padding: 10px 12px calc(env(safe-area-inset-bottom, 0px) + 10px); }
+.gh-b .btn { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; }
+.gh-b .pri { flex-grow: 1.6; background: #fff; color: #111; border-color: #fff; }
 .ab-i { padding: 12px 0 4px; border-top: 1px solid var(--line); }
 .ab-r { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; }
 .ab-r > span { min-width: 0; overflow-wrap: anywhere; }
@@ -6220,6 +6234,18 @@ const Exp = (() => {
     return o.join('\n');
   }
 
+  // Cả bản đồ ra một tệp KML để xem trên Google Earth. Nét cùng lớp, cùng màu gộp làm một mục cho nhẹ; vùng chỉ vẽ viền, không tô, để thấy ảnh bên dưới; chữ thành nhãn không có biểu tượng
+  // lines: [{layer, c, ll: [kinh, vĩ, ...], close}], texts: [{layer, c, ll: [kinh, vĩ], txt}]
+  function kmlMap(name, lines, texts) {
+    const o = ['<?xml version="1.0" encoding="UTF-8"?>', '<kml xmlns="http://www.opengis.net/kml/2.2">', '<Document>', '<name>' + xe(name) + '</name>'], ids = new Map(), fold = new Map(), hx = v => v.toString(16).padStart(2, '0');
+    const sty = c => { const v = 0.3 * (c >> 16 & 255) + 0.59 * (c >> 8 & 255) + 0.11 * (c & 255) < 50 ? 0xffffff : c, b = 'ff' + hx(v & 255) + hx(v >> 8 & 255) + hx(v >> 16 & 255); if (!ids.has(v)) { ids.set(v, 'm' + ids.size); o.push('<Style id="' + ids.get(v) + '"><LineStyle><color>' + b + '</color><width>2</width></LineStyle><IconStyle><scale>0</scale></IconStyle><LabelStyle><color>' + b + '</color><scale>0.8</scale></LabelStyle></Style>'); } return ids.get(v); };      // màu tối chìm trong ảnh vệ tinh thì đổi sang trắng
+    const at = l => { let g = fold.get(l); if (!g) fold.set(l, g = { m: new Map(), t: [] }); return g; }, cs = (ll, close) => { const a = []; for (let i = 0; i < ll.length; i += 2) a.push(ll[i].toFixed(7) + ',' + ll[i + 1].toFixed(7)); if (close) a.push(a[0]); return a.join(' '); };
+    for (const e of lines) { if (e.ll.length < 4 || !e.ll.every(isFinite)) continue; const s = sty(e.c), g = at(e.layer).m; if (!g.has(s)) g.set(s, []); g.get(s).push('<LineString><tessellate>1</tessellate><coordinates>' + cs(e.ll, e.close) + '</coordinates></LineString>'); }
+    for (const e of texts) if (e.ll.every(isFinite)) at(e.layer).t.push('<Placemark><name>' + xe(e.txt) + '</name><styleUrl>#' + sty(e.c) + '</styleUrl><Point><coordinates>' + cs(e.ll) + '</coordinates></Point></Placemark>');
+    for (const [l, g] of fold) { o.push('<Folder><name>' + xe(l) + '</name>'); for (const [s, a] of g.m) o.push('<Placemark><name>' + xe(l) + '</name><styleUrl>#' + s + '</styleUrl><MultiGeometry>' + a.join('') + '</MultiGeometry></Placemark>'); o.push(g.t.join('\n'), '</Folder>'); }
+    o.push('</Document>', '</kml>'); return o.join('\n');
+  }
+
   // CSV UTF-8 có BOM để Excel đọc đúng tiếng Việt
   // Ô chữ bắt đầu bằng = + - @ có thể bị phần mềm bảng tính hiểu là công thức: thêm dấu nháy đơn phía trước (số thì giữ nguyên)
   function csv(header, rows) {
@@ -6329,7 +6355,7 @@ const Exp = (() => {
     for (const b of parts) { out.set(b, o); o += b.length; }
     return out;
   }
-  return { dxf, kml, csv, shp, prjVn2000, pdf, plain, layerName };
+  return { dxf, kml, kmlMap, csv, shp, prjVn2000, pdf, plain, layerName };
 })();
 if (typeof module !== 'undefined') module.exports = Exp;
 </script>
@@ -8303,7 +8329,7 @@ function readTheme() {
   const m = /^#(..)(..)(..)$/.exec(pal.paper); pal.dark = m ? (parseInt(m[1], 16) + parseInt(m[2], 16) + parseInt(m[3], 16)) / 3 < 128 : false;
   colCache.clear(); dirty = true;
 }
-const photo = () => S.base === 'sat' || S.base === 'hyb' || S.base === 'gg';
+const photo = () => S.base === 'sat' || S.base === 'hyb' || S.base === 'gg' || S.base === 'tt';
 const onPhoto = () => D && D.geo && ((photo() && tilesOK) || hooks.photo.some(f => f()));
 function col(c) {
   let s = colCache.get(c);
@@ -8428,7 +8454,7 @@ function drawTiles() {
     cells.push(tx, ty);
   }
   for (const b of src.use || [S.base]) {
-    const r = Nen.choose(z, cells, (k, x, y, ask) => tiles.at(b, k, x, y, ask), { under: b === 'sat' || b === 'gg', part: b === 'road' || b === 'name' }); if (b === 'sat') lack = r.lack * 2 > r.n;
+    const r = Nen.choose(z, cells, (k, x, y, ask) => tiles.at(b, k, x, y, ask), { under: b === 'sat' || b === 'gg' || b === 'tt', part: b === 'road' || b === 'name' }); if (b === 'sat') lack = r.lack * 2 > r.n;
     for (const g of r.list) {
       const im = tiles.img(b, g.z, g.x, g.y); if (!im) continue;
       if (g.d < 1) { const m = g.d ? tm / 2 : tm, w = m * view.s + 0.5; ctx.drawImage(im, sx(g.x * m - half), sy(half - g.y * m), w, w); continue; }
@@ -10776,6 +10802,26 @@ A.acts['x-sel'] = () => {
 };
 A.acts['x-back'] = () => A.showSel();
 A.acts['x-go'] = el => { const e = A.sel; if (e) exportItems(el.dataset.f, fromEnt(e), (safe(e.name) || 'doi-tuong') + '-' + stamp()); };
+
+// ---------- Cả bản đồ sang Google Earth ----------
+// Google Earth có ảnh vệ tinh của Google, xem miễn phí. Chữ quá nhiều thì điện thoại mở rất chậm: ưu tiên số thửa, số nhà, bỏ bớt phần còn lại và nói rõ
+const TXT = 4000;
+A.acts['ge-x'] = () => {
+  const D = A.D; if (!D.geo) { A.toast('Bản vẽ đang mở ở tọa độ cục bộ nên không đổi được sang kinh, vĩ độ cho Google Earth.', 5500); return; }
+  const lines = []; let texts = [], all = 0; const conv = (e, p) => { const ll = []; for (let i = 0; i < p.length; i += 2) { const w = A.toLL(p[i], p[i + 1]); ll.push(w[1], w[0]); } return ll; };
+  for (const e of D.ents) {
+    const l = D.layers[e.layer]; if (!l || !l.visible || e.k === 3) continue; const base = { layer: l.name || 'Bản đồ', c: e.c === undefined ? 0xffffff : e.c };
+    if (e.k === 0) lines.push(Object.assign(base, { ll: e.g ? Array.from(e.g) : conv(e, e.p), close: !!e.closed }));
+    else { const s = String((e.k === 1 ? e.txt : e.name) || '').replace(/\s+/g, ' ').trim(); if (s) { all++; texts.push(Object.assign(base, { ll: e.k === 1 ? (at => { const w = A.toLL(at[0], at[1]); return [w[1], w[0]]; })(A.fromView((e.bb[0] + e.bb[2]) / 2, (e.bb[1] + e.bb[3]) / 2)) : e.g ? [e.g[0], e.g[1]] : conv(e, [e.p[0], e.p[1]]), txt: s.slice(0, 80) })); } }
+  }
+  if (!lines.length && !texts.length) { A.toast('Không có lớp nào đang hiện để xuất. Mở bản vẽ hoặc bật lớp rồi thử lại.', 5000); return; }
+  if (texts.length > TXT) texts = texts.filter(t => /^\d{1,4}[a-z]?$/i.test(t.txt)).concat(texts.filter(t => !/^\d{1,4}[a-z]?$/i.test(t.txt))).slice(0, TXT);
+  const n = (safe(D.name.replace(/\.[A-Za-z0-9]{1,8}$/, '')) || 'ban-do') + '-google-earth.kml';
+  return A.save(n, Exp.kmlMap(D.name, lines, texts), 'application/vnd.google-earth.kml+xml', () => { if (all > texts.length) A.toast('Đã xuất. Bản đồ có ' + vn(all, 0) + ' dòng chữ, chỉ xuất ' + vn(texts.length, 0) + ' dòng, ưu tiên số thửa.', 7000); });
+};
+A.acts['ge'] = () => A.openSheet('ge', 'Xem trên Google Earth', '<p>Xuất ranh thửa, số thửa của bản đồ đang mở ra một tệp, mở bằng Google Earth thì ranh nằm trên ảnh vệ tinh của Google. Không cần khóa, không mất tiền.</p><div class="row"><button type="button" class="btn pri" data-act="ge-x">Xuất cho Google Earth</button></div>' +
+  '<ol><li>Bấm nút trên, lưu hoặc gửi tệp .kml về máy.</li><li>Trên máy tính: vào <b>earth.google.com</b>, chọn mở tệp KML từ máy.</li><li>Trên điện thoại: cài ứng dụng <b>Google Earth</b>, rồi mở tệp .kml bằng ứng dụng đó.</li></ol><p class="note">Chỉ xuất lớp đang hiện; vào Lớp tắt bớt lớp không cần thì tệp nhẹ, dễ nhìn. Vị trí đúng theo kinh tuyến trục đang chọn trong Cài đặt. Tệp có số thửa và ranh thửa: mở trên Google Earth thì Google nhận được nội dung này.</p>');
+A.hooks.files.push(() => A.D && A.D.geo && !A.D.blank ? '<h3 class="sec">Xem trên ảnh Google</h3><ul class="list"><li><button type="button" data-act="ge"><b>Xem trên Google Earth</b><br><span class="sub2">Đưa ranh thửa, số thửa lên ảnh vệ tinh của Google, không cần khóa</span></button></li></ul>' : '');
 
 // ---------- Sơ đồ thửa đất PDF ----------
 const PX = 8;                                         // điểm ảnh trên 1 mm giấy (khoảng 203 dpi)
@@ -20314,10 +20360,12 @@ const btn = (act, t, cls) => '<button type="button" class="btn' + (cls ? ' ' + c
 const ll = (x, y) => { const q = A.at({ offsetX: x, offsetY: y }), e = A.fromView(q[0], q[1]); return A.toLL(e[0], e[1]); };          // chỗ trên màn hình -> [vĩ, kinh]
 let key = get('google'), ses = null, busy = null, bad = 0; try { ses = JSON.parse(get('google.phien')) || null; } catch (e) { ses = null; }
 const live = () => !!(ses && ses.key === key.slice(-6) && ses.end - 3600 > Date.now() / 1000);
-const WHY = { 400: 'Khóa không đúng, hoặc chưa bật Map Tiles API cho dự án.', 403: 'Google từ chối khóa này: xem lại đã bật Map Tiles API, đã gắn tài khoản thanh toán và giới hạn trang web của khóa.', 429: 'Đã dùng hết lượt của khóa trong hôm nay.' };
+const WHY = { 400: 'Khóa không đúng, hoặc chưa bật Map Tiles API cho dự án.', 403: 'Google từ chối khóa này: xem lại đã bật Map Tiles API, đã gắn tài khoản thanh toán và giới hạn trang web của khóa.', 404: 'Google chưa nhận khóa này. Khóa hoặc Map Tiles API vừa bật thì phải đợi ít phút: để nguyên khóa, lát nữa bấm lưu lại. Đợi rồi vẫn vậy thì xem lại Map Tiles API và tài khoản thanh toán của dự án.', 429: 'Đã dùng hết lượt của khóa trong hôm nay.' };
+// Câu Google giải thích, bỏ chuỗi khóa nếu có trong đó
+const said = async r => { try { const j = JSON.parse(await r.text()), m = String(j && j.error && j.error.message || '').split(key).join('…').replace(/AIza[\w-]+/g, '…').replace(/\s+/g, ' ').trim().slice(0, 300); return ' Mã lỗi ' + r.status + (m ? ', Google ghi: ' + m : '.'); } catch (e) { return ' Mã lỗi ' + r.status + '.'; } };
 // Mở một phiên tải ảnh bằng khóa của người dùng
 async function open1() {
-  const r = await fetch(API + 'v1/createSession?key=' + encodeURIComponent(key), { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mapType: 'satellite', language: 'vi-VN', region: 'VN' }) }); if (!r.ok) throw new Error(WHY[r.status] || 'Google báo lỗi ' + r.status + '.');
+  const r = await fetch(API + 'v1/createSession?key=' + encodeURIComponent(key), { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mapType: 'satellite', language: 'vi-VN', region: 'VN' }) }); if (!r.ok) throw new Error((WHY[r.status] || 'Google chưa mở được ảnh cho khóa này.') + await said(r));
   const j = await r.json(); if (!j || !j.session) throw new Error('Google không trả lời đúng cách.'); ses = { key: key.slice(-6), s: j.session, end: +j.expiry || Date.now() / 1000 + 86400 }; set('google.phien', JSON.stringify(ses));
 }
 const session = () => busy || (busy = open1().then(() => { busy = null; bad = 0; A.redraw(); return ''; }, e => { busy = null; bad = Date.now(); return e instanceof TypeError ? 'Không kết nối được tới Google. Kiểm tra mạng rồi thử lại.' : e.message; }));
@@ -20334,9 +20382,22 @@ A.hooks.base.push(b => {
   return (/^(sat|hyb)$/.test(A.S.base) && A.D && A.D.geo ? btn('nen-ngay', 'Ảnh chụp ngày nào', 'sm') : '') + (/^(sat|hyb|osm)$/.test(A.S.base) ? btn('nen-moi', 'Tải ảnh nền mới nhất', 'sm') : '') + (u ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(u) + '">Xem ở Google Maps</a>' : '') + (A.inClaude ? '' : btn('nen-gg', key ? 'Khóa Google' : 'Dùng ảnh Google', 'sm'));
 });
 if (A.S.base === 'gg' && !key) A.setBase('sat');
+// Ảnh vệ tinh của TomTom: khóa đăng ký miễn phí, không cần thẻ. Tải thẳng ô ảnh theo khóa của người dùng, không qua phiên
+let tk = get('tomtom'); const ttUrl = (k, z, x, y) => 'https://api.tomtom.com/map/1/tile/sat/main/' + z + '/' + x + '/' + y + '.jpg?key=' + encodeURIComponent(k), TT = ['tt', 'TomTom', 'Ảnh vệ tinh TomTom (khóa của bạn)'];
+A.TILE.tt = { url: (z, x, y) => ttUrl(tk, z, x, y), max: 19, at: '© TomTom, ảnh: Maxar' }; if (tk) A.BASES.push(TT); else if (A.S.base === 'tt') A.setBase('sat');
+A.hooks.base.push(b => b === 'tt' && !tk ? false : b !== undefined ? undefined : A.tilesOK && !A.inClaude ? btn('nen-tt', tk ? 'Khóa TomTom' : 'Ảnh TomTom miễn phí', 'sm') : '');
+X['nen-tt'] = () => A.openSheet('nen', 'Ảnh vệ tinh của TomTom', '<div class="row">' + btn('nen-ve', '‹ Cài đặt', 'sm') + '</div><p>TomTom cho dùng ảnh vệ tinh miễn phí mỗi ngày, đăng ký bằng e-mail, không cần thẻ ngân hàng. Dán khóa vào đây thì ảnh hiện ngay dưới bản vẽ. Mỗi nguồn chụp một ngày khác nhau: bật lên rồi so với ảnh đang dùng, chỗ nào mới hơn thì dùng.</p><div class="field"><label for="ttKey">Khóa TomTom</label><input id="ttKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" value="' + esc(tk) + '"></div><div class="row">' + btn('tt-luu', 'Lưu và bật ảnh TomTom', 'pri') + (tk ? btn('tt-bo', 'Bỏ khóa', 'danger') : '') + '</div><p id="ttS" class="note" role="status"></p>' +
+  '<details class="hd"><summary>Cách lấy khóa</summary><div><ol><li>Vào developer.tomtom.com, bấm đăng ký, điền e-mail rồi xác nhận trong hộp thư.</li><li>Vào mục khóa (API Keys). Thường có sẵn một khóa; chưa có thì tạo khóa mới, chọn Map Display API.</li><li>Chép khóa, dán vào ô trên. Trang nào đòi thẻ thì dừng lại: gói miễn phí không cần.</li></ol></div></details><p class="note">Khóa chỉ lưu trên máy này, không nằm trong bản sao lưu. Ảnh TomTom cần có mạng, không lưu lại để xem lúc mất sóng. Khi bật, TomTom nhận được vùng bản đồ bạn đang xem.</p>');
+X['tt-luu'] = async () => {
+  const k = A.$('ttKey').value.trim(), say = t => { const p = A.$('ttS'); if (p) p.textContent = t; }; if (!/^[\w-]{16,100}$/.test(k)) { say('Khóa TomTom gồm chữ và số viết liền, khoảng 32 ký tự.'); return; } if (navigator.onLine === false) { say('Đang mất mạng nên chưa thử được khóa.'); return; }
+  say('Đang thử khóa…'); const good = await new Promise(r => { const im = new Image(), t = setTimeout(() => r(false), 15000); im.onload = () => { clearTimeout(t); r(true); }; im.onerror = () => { clearTimeout(t); r(false); }; im.src = ttUrl(k, 1, 1, 0); });
+  if (!good) { say('Chưa tải được ảnh bằng khóa này. Xem lại đã chép đủ khóa, khóa có Map Display API; khóa vừa tạo thì đợi ít phút rồi bấm lưu lại.'); return; }
+  tk = k; set('tomtom', k); if (!A.BASES.includes(TT)) A.BASES.push(TT); A.tiles.clear(); A.setBase('tt'); A.closeSheet(); A.toast('Đã bật ảnh vệ tinh TomTom. Bấm Lớp để đổi qua lại với ảnh Esri mà so.', 5000);
+};
+X['tt-bo'] = () => { tk = ''; set('tomtom', ''); const i = A.BASES.indexOf(TT); if (i >= 0) A.BASES.splice(i, 1); if (A.S.base === 'tt') A.setBase('sat'); A.$('btnSettings').click(); A.toast('Đã bỏ khóa TomTom trên máy này.', 3000); };
 // Bỏ các ô ảnh đã lưu rồi tải lại từ máy chủ. Đang mất mạng thì không bỏ, kẻo mất luôn ảnh đang có
 X['nen-moi'] = async () => { if (navigator.onLine === false) { A.toast('Đang mất mạng. Có mạng rồi bấm lại để tải ảnh nền mới.', 4000); return; } try { await caches.delete(A.KEEP); } catch (e) { /* nơi không có kho */ } A.tiles.clear(); A.redraw(); A.toast('Đang tải lại ảnh nền từ máy chủ. Vùng nào xem tới thì được tải mới tới đó.', 4500); };
-X['nen-gg'] = () => A.openSheet('nen', 'Ảnh vệ tinh của Google', '<div class="row">' + btn('nen-ve', '‹ Cài đặt', 'sm') + '</div><p>Google chỉ cho ứng dụng khác dùng ảnh vệ tinh qua một khóa riêng (Map Tiles API). Dán khóa của bạn vào đây thì ảnh Google hiện ngay dưới bản vẽ.</p><div class="field"><label for="nenKey">Khóa Google Maps</label><input id="nenKey" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="AIza…" value="' + esc(key) + '"></div><div class="row">' + btn('nen-luu', 'Lưu và bật ảnh Google', 'pri') + (key ? btn('nen-bo', 'Bỏ khóa', 'danger') : '') + '</div><p id="nenS" class="note" role="status"></p>' +
+X['nen-gg'] = () => A.openSheet('nen', 'Ảnh vệ tinh của Google', '<div class="row">' + btn('nen-ve', '‹ Cài đặt', 'sm') + '</div><p>Google chỉ cho ứng dụng khác dùng ảnh vệ tinh qua một khóa riêng (Map Tiles API). Dán khóa của bạn vào đây thì ảnh Google hiện ngay dưới bản vẽ.</p><div class="field"><label for="nenKey">Khóa Google Maps</label><input id="nenKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="AIza…" value="' + esc(key) + '"></div><div class="row">' + btn('nen-luu', 'Lưu và bật ảnh Google', 'pri') + (key ? btn('nen-bo', 'Bỏ khóa', 'danger') : '') + '</div><p id="nenS" class="note" role="status"></p>' +
   '<details class="hd"><summary>Cách lấy khóa</summary><div><ol><li>Vào console.cloud.google.com trên máy tính, đăng nhập, tạo một dự án.</li><li>Gắn tài khoản thanh toán. Google có phần dùng miễn phí mỗi tháng, vượt mức thì tính tiền: xem bảng giá Map Tiles API và đặt hạn mức ngày trước khi dùng.</li><li>Vào APIs &amp; Services, bật <b>Map Tiles API</b>.</li><li>Vào Credentials, chọn Create credentials, API key. Ở phần giới hạn, chỉ cho Map Tiles API và chỉ cho trang web của ứng dụng này: <b>' + esc(location.origin) + '/*</b></li></ol></div></details><p class="note">Khóa chỉ lưu trên máy này, không nằm trong bản sao lưu. Ảnh Google cần có mạng, không lưu lại để xem lúc mất sóng. Khi bật, Google nhận được vùng bản đồ bạn đang xem.</p>');
 // Ngày chụp ảnh Esri ở giữa màn hình: hỏi lớp ghi nguồn ảnh của chính dịch vụ World Imagery. Trường SRC_DATE là số năm tháng ngày, SRC_RES là số mét mỗi điểm ảnh
 const dayOf = v => { const m = /^(19|20)(\d\d)(\d\d)(\d\d)$/.exec(String(v === undefined || v === null ? '' : v)); return m ? (m[4] !== '00' ? m[4] + '/' : '') + (m[3] !== '00' ? m[3] + '/' : '') + m[1] + m[2] : ''; };
@@ -20350,6 +20411,7 @@ X['nen-ngay'] = async el => {
 X['nen-ve'] = () => A.$('btnSettings').click();
 X['nen-luu'] = async () => { const k = A.$('nenKey').value.trim(), say = t => { const p = A.$('nenS'); if (p) p.textContent = t; }; if (!/^[\w-]{20,100}$/.test(k)) { say('Khóa gồm chữ và số viết liền, thường bắt đầu bằng AIza.'); return; } const old = [key, ses]; key = k; ses = null; say('Đang thử khóa…'); const err = await session(); if (err) { key = old[0]; ses = old[1]; say(err); return; } set('google', key); if (!A.BASES.some(b => b[0] === 'gg')) A.BASES.push(['gg', 'Google', 'Google vệ tinh (khóa của bạn)']); A.setBase('gg'); A.closeSheet(); A.toast('Đã bật ảnh vệ tinh của Google.', 3000); };
 X['nen-bo'] = () => { key = ''; ses = null; set('google', ''); set('google.phien', ''); const i = A.BASES.findIndex(b => b[0] === 'gg'); if (i >= 0) A.BASES.splice(i, 1); if (A.S.base === 'gg') A.setBase('sat'); A.$('btnSettings').click(); A.toast('Đã bỏ khóa Google trên máy này.', 3000); };
+A.mapUrl = mapUrl;
 return { get key() { return !!key; }, mapUrl };
 })();
 </script>
@@ -20564,7 +20626,7 @@ function drawMb(c, r) {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const im = tile(r.id, Z, x, y); if (im) { const w = m * A.view.s + 0.5; c.drawImage(im, A.sx(x * m - HALF + dx), A.sy(HALF - y * m + dy), w, w); } } }
 }
 const live = () => A.D && A.D.geo ? list.filter(shown) : [];
-A.hooks.under.push(c => { const l = live(); for (const r of l) try { if (r.kind === 'mb') drawMb(c, r); else drawIm(c, r); } catch (e) { console.error(e); } return l.length ? 'Ảnh flycam' + (l[0].t ? ' ' + l[0].t : '') : ''; });
+A.hooks.under.push(c => { const l = live(); for (const r of l) try { if (r.kind === 'mb') drawMb(c, r); else drawIm(c, r); } catch (e) { console.error(e); } return l.length ? (l[0].src !== undefined ? 'Ảnh ' + (l[0].src || 'tự ghim') : 'Ảnh flycam') + (l[0].t ? ' ' + l[0].t : '') : ''; });
 A.hooks.photo.push(() => live().length > 0);
 
 // ---------- Nạp ----------
@@ -20599,7 +20661,12 @@ async function photo1(f, w0) {
   const im = await pic(f).catch(() => { throw new Error('Không mở được ảnh. Ảnh có thể quá lớn so với bộ nhớ điện thoại; hãy xuất ảnh dạng GeoTIFF hoặc MBTiles.'); }), w = im.width, h = im.height;
   return { w, h, map: w0, crs: null, t: '', end: () => im.close && im.close(), band: async (y, hh, k) => { const W = Math.ceil(w / k), H = Math.ceil(h / k), n = Math.min(hh, H - y), c = cvOf(W, n), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, -y, W, H); const d = g.getImageData(0, 0, W, n).data; free(c); return { w: W, h: n, d }; } };
 }
-async function readOne(f, side) {
+// Ảnh tự ghim: đặt theo khung nhìn (Mercator), đổi chỗ thì chỉ tính lại, không phải cắt lại ảnh
+function seat(r, map, tw, th) {
+  const kx = tw / r.w, ky = th / r.h; r.map = [map[0] * kx, map[1] * ky, map[2], map[3] * kx, map[4] * ky, map[5]]; r.k = 1; r.k = kM(R.toLL(r.p, map[0] * tw / 2 + map[1] * th / 2 + map[2], map[3] * tw / 2 + map[4] * th / 2 + map[5])[0]);
+  const o = { p: r.p, map: r.map, dx: 0, dy: 0, k: 1 }, q = [[0, 0], [r.w, 0], [0, r.h], [r.w, r.h]].map(v => at(o, v[0], v[1])); r.bb = [Math.min(...q.map(v => v[0])), Math.min(...q.map(v => v[1])), Math.max(...q.map(v => v[0])), Math.max(...q.map(v => v[1]))]; r.mp = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) / r.w;
+}
+async function readOne(f, side, pin) {
   const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ex = extOf(f.name), rec = { id, name: f.name.replace(/\.[^.]+$/, ''), kind: 'im', on: true, dx: 0, dy: 0, t: '', at: Date.now() }, find = l => side.find(s => l.includes(extOf(s.name)) && stem(s.name) === stem(f.name));
   job = { id, name: rec.name, pc: 0, off: false };
   try {
@@ -20608,22 +20675,23 @@ async function readOne(f, side) {
       await q.each(async t => { stop(); const m = t.d[0] === 0xFF ? 'image/jpeg' : t.d[0] === 0x89 ? 'image/png' : t.d[0] === 0x52 ? 'image/webp' : ''; if (!m) return; n++; size += t.d.length; z0 = Math.min(z0, t.z); z1 = Math.max(z1, t.z); const b = bx.get(t.z) || [Infinity, Infinity, -1, -1]; bx.set(t.z, [Math.min(b[0], t.x), Math.min(b[1], t.y), Math.max(b[2], t.x), Math.max(b[3], t.y)]); wait.push([id + '/' + t.z + '/' + t.x + '/' + t.y, { b: t.d.slice().buffer, m }]); if (wait.length > 60) { await put(); say(size, all); } });
       if (!n) throw new Error('Tệp .mbtiles không có ô ảnh nào.'); await put(); const b = bx.get(z1), m = 2 * HALF / Math.pow(2, z1); Object.assign(rec, { kind: 'mb', z0, z1, size, bb: [b[0] * m - HALF, HALF - (b[3] + 1) * m, (b[2] + 1) * m - HALF, HALF - b[1] * m] }); rec.k = kM(Geo.fromMerc(0, (rec.bb[1] + rec.bb[3]) / 2)[0]); rec.mp = m / 256;
     } else {
-      const ws = find(WLD), ps = find(['prj']), w = ws ? R.world(await ws.text()) : null; let t; if (/^tiff?$/.test(ex)) t = await R.tiff(R.fromBlob(f), decode); else { if (!w) throw new Error('Ảnh “' + f.name + '” không có tọa độ đi kèm. Chọn cùng lúc cả ảnh và tệp .jgw (hoặc .pgw) do phần mềm ghép ảnh xuất ra, hoặc xuất ảnh dạng GeoTIFF.'); t = await photo1(f, w); }
+      const ws = find(WLD), ps = find(['prj']), w = pin ? pin.map : ws ? R.world(await ws.text()) : null; let t; if (/^tiff?$/.test(ex)) t = await R.tiff(R.fromBlob(f), decode); else { if (!w) throw new Error('Ảnh “' + f.name + '” không có tọa độ đi kèm. Chọn riêng từng ảnh để ghim theo hai điểm, hoặc chọn cùng tệp .jgw, .pgw.'); t = await photo1(f, w); }
       const map = t.map || w; if (!map) throw new Error('Ảnh “' + f.name + '” chưa có tọa độ. Khi ghép ảnh flycam, chọn xuất Orthophoto dạng GeoTIFF; hoặc chọn kèm tệp .tfw.');
-      let crs = t.crs; if (!crs && ps) { const i = Gis.prjInfo(await ps.text()); if (i.projected || i.geographic) crs = i; } const p = R.placer(crs, map, t.w, t.h, A.zone()); let k = 1; while (t.w / k * (t.h / k) > LIM || t.w / k > 32000) k *= 2; const W = Math.ceil(t.w / k), H = Math.ceil(t.h / k), kx = t.w / W, ky = t.h / H;
-      Object.assign(rec, { w: W, h: H, p, map: [map[0] * kx, map[1] * ky, map[2], map[3] * kx, map[4] * ky, map[5]], t: t.t, guess: !!p.guess, k: 1 }); const c = R.toLL(p, map[0] * t.w / 2 + map[1] * t.h / 2 + map[2], map[3] * t.w / 2 + map[4] * t.h / 2 + map[5]); rec.k = kM(c[0]);
-      const q = [[0, 0], [W, 0], [0, H], [W, H]].map(v => at(rec, v[0], v[1])); rec.bb = [Math.min(...q.map(v => v[0])), Math.min(...q.map(v => v[1])), Math.max(...q.map(v => v[0])), Math.max(...q.map(v => v[1]))]; rec.mp = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) / W;
+      let crs = t.crs; if (!crs && ps) { const i = Gis.prjInfo(await ps.text()); if (i.projected || i.geographic) crs = i; } const p = R.placer(pin ? { merc: true } : crs, map, t.w, t.h, A.zone()); let k = 1; while (t.w / k * (t.h / k) > LIM || t.w / k > 32000) k *= 2; const W = Math.ceil(t.w / k), H = Math.ceil(t.h / k);
+      Object.assign(rec, { w: W, h: H, p, t: t.t, guess: !!p.guess }); if (pin) { rec.src = pin.src; rec.pin = [t.w, t.h]; } seat(rec, map, t.w, t.h);
       try { Object.assign(rec, await cut(id, W, H, (y, h) => t.band(y, h, k))); } finally { if (t.end) t.end(); }
     }
     stop(); await tx('a', 'readwrite', s => s.put(rec)); list.push(rec); return rec;
   } catch (e) { await wipe(id).catch(() => {}); if (e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''))) throw new Error(FULL); throw e; }
   finally { job = null; }
 }
-async function load(fs) {
-  if (job) { A.toast('Đang nạp một ảnh, đợi xong rồi thêm ảnh khác.', 4000); return; } const ras = fs.filter(f => RAS.includes(extOf(f.name))), side = fs.filter(f => !ras.includes(f)); if (!ras.length) { A.toast('Chọn ảnh .tif, .jpg, .png (kèm tệp tọa độ) hoặc .mbtiles.', 5000); return; }
-  let last = null; const err = []; job = { name: ras[0].name, pc: 0 }; if (A.sheetKind === 'ab' || !A.sheetKind || A.sheetKind.indexOf('file') === 0) page(); for (const f of ras) { try { last = await readOne(f, side); } catch (e) { job = null; if (e && e.message === 'thôi') break; console.error(e); err.push(e instanceof TypeError || e instanceof RangeError || !e || !e.message || !/[À-ỹ]/.test(e.message) ? 'Không đọc được ảnh “' + f.name + '”.' : e.message); } }
-  A.repaint(); if (A.sheetKind === 'ab') page(); if (last) { cur = last.id; if (!err.length && A.D.geo) go(last); } if (err.length) A.toast(err[0], 9000); else if (last) A.toast(last.guess ? 'Đã nạp. Ảnh không ghi hệ tọa độ nên đặt theo ' + A.gridName() + ', kinh tuyến trục ' + A.merLabel(A.S.lon0) + '. Nếu lệch, đổi hệ trong Cài đặt rồi nạp lại.' : 'Đã nạp ảnh, xem được cả khi mất sóng.', 6000);
+async function load(fs, pin) {
+  if (job) { A.toast('Đang nạp một ảnh, đợi xong rồi thêm ảnh khác.', 4000); return; } const ras = fs.filter(f => RAS.includes(extOf(f.name))), side = fs.filter(f => !ras.includes(f)); if (!ras.length) { A.toast('Chọn ảnh .jpg, .png, .tif hoặc .mbtiles.', 5000); return; }
+  if (!pin && ras.length === 1 && /^(jpe?g|png)$/.test(extOf(ras[0].name)) && !side.some(s => WLD.includes(extOf(s.name)))) { Ghim.start(ras[0], srcNow()); return; }          // ảnh thường, chưa có tọa độ: chỉ điểm để ghim
+  let last = null; const err = []; job = { name: ras[0].name, pc: 0 }; if (A.sheetKind === 'ab' || !A.sheetKind || A.sheetKind.indexOf('file') === 0) page(); for (const f of ras) { try { last = await readOne(f, side, pin); } catch (e) { job = null; if (e && e.message === 'thôi') break; console.error(e); err.push(e instanceof TypeError || e instanceof RangeError || !e || !e.message || !/[À-ỹ]/.test(e.message) ? 'Không đọc được ảnh “' + f.name + '”.' : e.message); } }
+  A.repaint(); if (A.sheetKind === 'ab') page(); if (last) { cur = last.id; if (!err.length && A.D.geo) go(last); } if (err.length) A.toast(err[0], 9000); else if (last && !pin) A.toast(last.guess ? 'Đã nạp. Ảnh không ghi hệ tọa độ nên đặt theo ' + A.gridName() + ', kinh tuyến trục ' + A.merLabel(A.S.lon0) + '. Nếu lệch, đổi hệ trong Cài đặt rồi nạp lại.' : 'Đã nạp ảnh, xem được cả khi mất sóng.', 6000); return last;
 }
+const srcNow = () => { const e = A.$('abSrc'); return e ? e.value.trim().slice(0, 40) : 'Google Earth'; };
 const go = r => { r.on = true; A.closeSheet(); A.fit([r.bb[0] + r.dx * r.k, r.bb[1] + r.dy * r.k, r.bb[2] + r.dx * r.k, r.bb[3] + r.dy * r.k], 0.9, true); A.repaint(); };
 let inp = null; const choose = () => { if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.hidden = true; inp.id = 'abFile'; inp.addEventListener('change', () => { const l = Array.from(inp.files); inp.value = ''; if (l.length) load(l); }); document.body.appendChild(inp); } inp.click(); };
 // Chọn ảnh bằng nút Mở bản vẽ: tách ra nạp làm nền, phần còn lại mở như thường
@@ -20631,24 +20699,126 @@ A.hooks.pick.push(fs => { const ras = fs.filter(f => /^(tiff?|mbtiles)$/.test(ex
 
 // ---------- Trang Ảnh flycam ----------
 const mb = n => n >= 1e9 ? A.vn(n / 1e9, 1) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB', cm = r => { const v = r.mp / r.k * 100; return v < 100 ? A.vn(v, v < 10 ? 1 : 0) + ' cm mỗi điểm ảnh' : A.vn(v / 100, 1) + ' m mỗi điểm ảnh'; }, toIso = t => DM.test(t) ? t.split('/').reverse().join('-') : '';
+let srcV = 'Google Earth';
 function page() {
-  const r = list.find(x => x.id === cur); let h = '<div class="row">' + btn('ab-ve', '‹ Dữ liệu', 'sm') + '</div>'; if (job) h += '<p id="abPc" role="status">Đang nạp “' + esc(job.name) + '”: ' + job.pc + '%</p><div class="row">' + btn('ab-thoi', 'Thôi nạp') + '</div><p class="note">Giữ ứng dụng mở tới khi xong.</p>'; else h += '<div class="row">' + btn('ab-them', 'Chọn ảnh', 'pri') + '</div>';
+  if (A.$('abSrc')) srcV = A.$('abSrc').value;
+  const r = list.find(x => x.id === cur); let h = '<div class="row">' + btn('ab-ve', '‹ Dữ liệu', 'sm') + '</div>'; if (job) h += '<p id="abPc" role="status">Đang nạp “' + esc(job.name) + '”: ' + job.pc + '%</p><div class="row">' + btn('ab-thoi', 'Thôi nạp') + '</div><p class="note">Giữ ứng dụng mở tới khi xong.</p>'; else h += '<p>Ảnh thường (.jpg, .png) thì chỉ hai góc trùng nhau trên ảnh và trên bản vẽ là ảnh nằm khớp dưới ranh.</p><div class="field"><label for="abSrc">Nguồn ảnh (ghi ở góc bản đồ)</label><input id="abSrc" maxlength="40" autocomplete="off" value="' + esc(srcV) + '"></div><div class="row">' + btn('ab-them', 'Chọn ảnh', 'pri') + '</div>';
   if (list.length) h += list.map(x => '<div class="ab-i"><label class="ab-r"><input type="checkbox" data-abon="' + x.id + '"' + (x.on ? ' checked' : '') + ' aria-label="Hiện ảnh ' + esc(x.name) + '"><span><b>' + esc(x.name) + '</b><br><span class="sub2">' + [x.t ? 'chụp ' + x.t : 'chưa ghi ngày chụp', cm(x), mb(x.size)].join(' · ') + '</span></span></label><div class="row">' + btn('ab-den', 'Đến ảnh', 'sm', ' data-id="' + x.id + '"') + btn('ab-chon', 'Ngày chụp, dời ảnh', 'sm', ' data-id="' + x.id + '" aria-expanded="' + (x === r) + '"') + btn('ab-xoa', 'Xóa', 'sm danger', ' data-id="' + x.id + '"') + '</div>' +
     (x === r ? '<div class="field"><label for="abT">Ngày chụp</label><input id="abT" type="date" value="' + toIso(x.t) + '"></div><p class="note">Ảnh lệch so với ranh thửa thì dời cho khớp' + (x.dx || x.dy ? '. Đã dời ' + A.vn(Math.hypot(x.dx, x.dy), 2) + ' m' : '') + '.</p><div class="row ab-n">' + [['Trái', '←', -1, 0], ['Lên', '↑', 0, 1], ['Xuống', '↓', 0, -1], ['Phải', '→', 1, 0]].map(d => btn('ab-doi', d[1], '', ' data-x="' + d[2] + '" data-y="' + d[3] + '" aria-label="Dời ảnh: ' + d[0] + '"')).join('') + '<select id="abS" aria-label="Mỗi lần dời">' + [0.1, 0.5, 2].map(v => '<option value="' + v + '"' + (v === step ? ' selected' : '') + '>' + A.vn(v, 1) + ' m</option>').join('') + '</select></div>' + (x.dx || x.dy ? '<div class="row">' + btn('ab-goc', 'Về chỗ cũ', 'sm') + '</div>' : '') : '') + '</div>').join('');
-  h += '<details class="hd"' + (list.length ? '' : ' open') + '><summary>Nạp được loại ảnh nào</summary><div><ul><li><b>GeoTIFF</b> (.tif): ảnh Orthophoto do Pix4D, Metashape, DJI Terra, WebODM xuất ra. Nên chọn loại này.</li><li><b>JPG, PNG</b> kèm tệp tọa độ .jgw, .pgw: chọn cả hai tệp cùng lúc.</li><li><b>MBTiles</b> (.mbtiles).</li></ul><p>Ảnh chụp lẻ từ flycam chưa ghép thì không có tọa độ từng điểm, phải ghép thành Orthophoto trước.</p></div></details><p class="note">Ảnh nằm trên máy này, không gửi đi đâu và không có trong bản sao lưu. Độ khớp với ranh thửa tùy cách bay và điểm khống chế; ảnh chỉ để nhìn hiện trạng, không thay số đo.</p>';
-  if (A.sheetKind === 'ab') { const s = A.$('sheetBody').scrollTop; A.$('sheetBody').innerHTML = h; A.$('sheetBody').scrollTop = s; } else A.openSheet('ab', 'Ảnh flycam', h);
+  h += '<details class="hd"' + (list.length ? '' : ' open') + '><summary>Lấy ảnh mới từ Google Earth, miễn phí</summary><div><ol><li>Ở mục <b>Dữ liệu</b>, bấm <b>Xem trên Google Earth</b> để lấy tệp ranh, mở tệp đó bằng Google Earth trên máy tính.</li><li>Để hướng Bắc lên trên, nhìn thẳng xuống (2D), phóng cho nét mái nhà rồi lưu ảnh màn hình. Google Earth Pro có nút lưu ảnh cỡ lớn, một ảnh phủ được cả khu.</li><li>Giữ nguyên dòng chữ Google và nguồn ảnh ở mép dưới, đừng cắt đi. Google chỉ cho dùng kèm dòng đó, không dùng để buôn bán, quảng cáo.</li><li>Chép ảnh sang điện thoại dạng tệp gốc (Zalo: gửi dạng tệp, không gửi dạng ảnh kẻo bị mờ), rồi bấm <b>Chọn ảnh</b>.</li></ol></div></details><details class="hd"><summary>Nạp được loại ảnh nào</summary><div><ul><li><b>GeoTIFF</b> (.tif): ảnh Orthophoto do Pix4D, Metashape, DJI Terra, WebODM xuất ra. Nên chọn loại này.</li><li><b>JPG, PNG</b> kèm tệp tọa độ .jgw, .pgw: chọn cả hai tệp cùng lúc; không có tệp tọa độ thì ghim theo hai điểm.</li><li><b>MBTiles</b> (.mbtiles).</li></ul><p>Ảnh chụp nghiêng thì không khớp được, phải là ảnh nhìn thẳng từ trên xuống.</p></div></details><p class="note">Ảnh nằm trên máy này, không gửi đi đâu và không có trong bản sao lưu. Ảnh khớp với ranh tới đâu tùy ảnh và chỗ chỉ điểm; ảnh chỉ để nhìn hiện trạng, không thay số đo.</p>';
+  if (A.sheetKind === 'ab') { const s = A.$('sheetBody').scrollTop; A.$('sheetBody').innerHTML = h; A.$('sheetBody').scrollTop = s; } else A.openSheet('ab', 'Ảnh của bạn làm nền', h);
 }
 const of = el => list.find(x => x.id === el.dataset.id), moved = r => { putRec(r); A.redraw(); page(); };
 X['ab-mo'] = () => page(); X['ab-ve'] = () => A.showFiles(); X['ab-them'] = choose; X['ab-thoi'] = () => { if (job) job.off = true; }; X['ab-den'] = el => { const r = of(el); if (!A.D.geo) { A.toast('Bản vẽ đang mở ở tọa độ cục bộ nên không đặt được ảnh.', 4000); return; } go(r); putRec(r); };
 X['ab-chon'] = el => { cur = cur === el.dataset.id ? null : el.dataset.id; page(); }; X['ab-doi'] = el => { const r = list.find(x => x.id === cur); if (!r) return; r.dx = Math.round((r.dx + el.dataset.x * step) * 100) / 100; r.dy = Math.round((r.dy + el.dataset.y * step) * 100) / 100; moved(r); }; X['ab-goc'] = () => { const r = list.find(x => x.id === cur); if (r) { r.dx = r.dy = 0; moved(r); } };
-let arm = null; X['ab-xoa'] = async el => { const r = of(el); if (!r) return; if (arm !== r.id) { arm = r.id; el.textContent = 'Bấm lần nữa để xóa'; setTimeout(() => { if (arm === r.id) { arm = null; if (el.isConnected) el.textContent = 'Xóa'; } }, 4000); return; } arm = null; list = list.filter(x => x !== r); drop(r.id); A.repaint(); page(); await tx('a', 'readwrite', s => s.delete(r.id)).catch(e => console.error(e)); await wipe(r.id).catch(e => console.error(e)); };
+async function remove(id) { const r = list.find(x => x.id === id); if (!r) return; list = list.filter(x => x !== r); drop(r.id); A.repaint(); await tx('a', 'readwrite', s => s.delete(r.id)).catch(e => console.error(e)); await wipe(r.id).catch(e => console.error(e)); }
+function replace(id, map) { const r = list.find(x => x.id === id); if (!r) return; seat(r, map, r.pin[0], r.pin[1]); r.dx = r.dy = 0; putRec(r); A.repaint(); }
+let arm = null; X['ab-xoa'] = async el => { const r = of(el); if (!r) return; if (arm !== r.id) { arm = r.id; el.textContent = 'Bấm lần nữa để xóa'; setTimeout(() => { if (arm === r.id) { arm = null; if (el.isConnected) el.textContent = 'Xóa'; } }, 4000); return; } arm = null; const w = remove(r.id); page(); await w; };
 A.$('sheetBody').addEventListener('change', ev => { const t = ev.target; if (t.dataset.abon) { const r = list.find(x => x.id === t.dataset.abon); if (r) { r.on = t.checked; putRec(r); A.repaint(); } } else if (t.id === 'abS') step = +t.value; else if (t.id === 'abT') { const r = list.find(x => x.id === cur), m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(t.value); if (r) { r.t = m ? m[3] + '/' + m[2] + '/' + m[1] : ''; moved(r); } } });
-A.hooks.files.push(() => '<h3 class="sec">Ảnh flycam làm nền</h3><ul class="list"><li><button type="button" data-act="ab-mo"><b>' + (job ? 'Đang nạp ảnh' : list.length ? list.length + ' ảnh trên máy' : 'Nạp ảnh flycam') + '</b><br><span class="sub2">GeoTIFF, JPG kèm tệp tọa độ, MBTiles. Nét, đúng ngày bay, xem được khi mất sóng</span></button></li></ul>');
-A.hooks.base.push(b => b === undefined ? btn('ab-mo', 'Ảnh flycam' + (list.length ? ' (' + list.length + ')' : ''), 'sm') : undefined);
+A.hooks.files.push(() => '<h3 class="sec">Ảnh của bạn làm nền</h3><ul class="list"><li><button type="button" data-act="ab-mo"><b>' + (job ? 'Đang nạp ảnh' : list.length ? list.length + ' ảnh trên máy' : 'Nạp ảnh mới làm nền') + '</b><br><span class="sub2">Ảnh lưu từ Google Earth, ảnh flycam. Nằm dưới ranh thửa, xem được khi mất sóng</span></button></li></ul>');
+A.hooks.base.push(b => b === undefined ? btn('ab-mo', 'Ảnh của bạn' + (list.length ? ' (' + list.length + ')' : ''), 'sm') : undefined);
 // Lần nạp trước bị ngắt giữa chừng: dọn các ô không còn thuộc ảnh nào
 const ready = tx('a', 'readonly', s => s.getAll()).then(async l => { list = (l || []).sort((a, b) => a.at - b.at); if (list.length) A.repaint(); if (A.sheetKind === 'ab') page(); const ks = await tx('t', 'readonly', s => s.getAllKeys(IDBKeyRange.lowerBound(''), 1)); let k = ks && ks[0]; const have = new Set(list.map(r => r.id)); while (k) { const id = String(k).split('/')[0]; if (!have.has(id) && !(job && job.id === id)) await wipe(id); const n = await tx('t', 'readonly', s => s.getAllKeys(IDBKeyRange.lowerBound(id + '0'), 1)); k = n && n[0]; } }).catch(e => console.error(e));
-return { load, page, ready, get list() { return list; }, get busy() { return !!job; } };
+A.pic = pic;
+return { load, page, ready, remove, replace, get list() { return list; }, get busy() { return !!job; } };
 })();
+</script>
+<script>
+'use strict';
+// Ghim ảnh không có tọa độ lên bản đồ: chỉ một góc rõ trên ảnh, rồi chỉ đúng góc ấy trên bản vẽ (có bắt điểm). Hai cặp là đặt được ảnh, thêm cặp thì khớp hơn và biết còn lệch bao nhiêu.
+// Ảnh chụp thẳng từ trên xuống nên chỉ dời, xoay, phóng đều; không kéo méo ảnh. Phần tính chạy được trong Node (test/ghim.test.js).
+const Ghim = (() => {
+// ps: [[cột, hàng, X, Y]…], X, Y theo khung nhìn (Mercator). Trả về map 6 số như tệp tọa độ, s: đơn vị mỗi điểm ảnh, goc: ảnh xoay mấy độ, le: độ lệch của từng điểm
+function fit(ps) {
+  const n = ps.length, m = [0, 0, 0, 0]; if (n < 2) return null; for (const p of ps) for (let i = 0; i < 4; i++) m[i] += p[i] / n; let c = 0, d = 0, e = 0;
+  for (const p of ps) { const x = p[0] - m[0], y = -(p[1] - m[1]), X = p[2] - m[2], Y = p[3] - m[3]; e += x * x + y * y; c += x * X + y * Y; d += x * Y - y * X; } if (!e) return null; c /= e; d /= e; if (!(Math.hypot(c, d) > 0)) return null;
+  const map = [c, d, 0, d, -c, 0]; map[2] = m[2] - c * m[0] - d * m[1]; map[5] = m[3] - d * m[0] + c * m[1];
+  return { map, s: Math.hypot(c, d), goc: Math.atan2(d, c) * 180 / Math.PI, le: ps.map(p => Math.hypot(map[0] * p[0] + map[1] * p[1] + map[2] - p[2], map[3] * p[0] + map[4] * p[1] + map[5] - p[3])) };
+}
+if (typeof App === 'undefined') return { fit };
+
+const A = App, esc = A.esc, X = A.acts, btn = (act, t, cls) => '<button type="button" class="btn' + (cls ? ' ' + cls : '') + '" data-act="' + act + '">' + t + '</button>';
+let g = null, el = null, cv = null;          // g: { f: tệp, im: ảnh, ps: các cặp đã chỉ, q: điểm vừa chỉ trên ảnh, x, y, s: chỗ đang xem trên ảnh, src, id: ảnh đã đặt }
+const kM = v => 1 / Math.cos(Geo.fromMerc(v[0], v[1])[0] * Math.PI / 180), mets = v => A.vn(v, v < 10 ? 2 : 1) + ' m';
+function build() {
+  if (el) return; el = document.createElement('div'); el.id = 'ghim'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Chỉ điểm trên ảnh');
+  el.innerHTML = '<p id="ghT" role="status"></p><canvas id="ghC"></canvas><div class="gh-b">' + btn('gh-thoi', 'Thôi') + btn('gh-ra', 'Cả ảnh') + btn('gh-lay', 'Lấy góc này', 'pri') + '</div>'; document.body.appendChild(el); cv = el.querySelector('canvas');
+  el.addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) { ev.stopPropagation(); X[b.dataset.act](b); } });
+  const ts = new Map(); let mv = 0; const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; }, mid = () => { const l = Array.from(ts.values()); return l.length < 2 ? [l[0][0], l[0][1], 0] : [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2, Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1])]; };
+  cv.addEventListener('pointerdown', e => { if (!ts.size) mv = 0; ts.set(e.pointerId, at(e)); if (ts.size > 1) mv = 99; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* máy cũ */ } });
+  cv.addEventListener('pointermove', e => { if (!ts.has(e.pointerId) || !g || !g.im) return; const a = mid(); ts.set(e.pointerId, at(e)); const b = mid(); mv += Math.hypot(b[0] - a[0], b[1] - a[1]); if (mv < 6) return; if (a[2] && b[2]) zoom(b[2] / a[2], b); g.x -= (b[0] - a[0]) / g.s; g.y -= (b[1] - a[1]) / g.s; draw(); });
+  const up = e => { const p = ts.get(e.pointerId); if (!p) return; ts.delete(e.pointerId); if (e.type === 'pointerup' && mv < 6 && !ts.size && g) { g.x += p[0] / g.s; g.y += p[1] / g.s; if (g.s < 2 * g.s0) zoom(3, [0, 0]); draw(); } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);          // chạm: đưa chỗ vừa chạm vào giữa, đang xem cả ảnh thì phóng luôn
+  cv.addEventListener('wheel', e => { e.preventDefault(); if (!g || !g.im) return; zoom(Math.exp(-e.deltaY * 0.002), at(e)); draw(); }, { passive: false }); window.addEventListener('resize', () => { if (!el.hidden) draw(); });
+}
+function zoom(k, p) { const s = Math.max(g.s0 * 0.7, Math.min(Math.max(8, g.s0 * 8), g.s * k)); g.x += p[0] / g.s - p[0] / s; g.y += p[1] / g.s - p[1] / s; g.s = s; }
+function draw() {
+  if (!g || !g.im) return; const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(3, window.devicePixelRatio || 1); if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  g.x = Math.max(0, Math.min(g.im.width, g.x)); g.y = Math.max(0, Math.min(g.im.height, g.y)); const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = '#111'; c.fillRect(0, 0, w, h); c.drawImage(g.im, w / 2 - g.x * g.s, h / 2 - g.y * g.s, g.im.width * g.s, g.im.height * g.s);
+  c.font = '700 14px "Be Vietnam Pro", Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; g.ps.forEach((p, i) => { const x = w / 2 + (p[0] - g.x) * g.s, y = h / 2 + (p[1] - g.y) * g.s; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fillStyle = '#ffd400'; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1.5; c.stroke(); c.lineWidth = 4; c.strokeText(i + 1, x + 14, y - 12); c.fillText(i + 1, x + 14, y - 12); });
+  for (const q of [['#000', 5], ['#fff', 2]]) { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.beginPath(); for (const v of [[-26, 0, -5, 0], [5, 0, 26, 0], [0, -26, 0, -5], [0, 5, 0, 26]]) { c.moveTo(w / 2 + v[0], h / 2 + v[1]); c.lineTo(w / 2 + v[2], h / 2 + v[3]); } c.stroke(); } c.fillStyle = '#ff3b30'; c.fillRect(w / 2 - 1.5, h / 2 - 1.5, 3, 3);
+}
+const whole = () => { g.s0 = g.s = Math.min(cv.clientWidth / g.im.width, cv.clientHeight / g.im.height); g.x = g.im.width / 2; g.y = g.im.height / 2; };
+async function onImage() {
+  build(); const m = g; if (!m.im) { try { m.im = await A.pic(m.f); } catch (e) { g = null; A.toast('Không mở được ảnh. Ảnh có thể quá lớn so với bộ nhớ máy; hãy lưu ảnh nhỏ hơn rồi thử lại.', 6000); return; } if (g !== m) { if (m.im.close) m.im.close(); return; } }
+  if (A.sheetKind) { m.di = true; A.closeSheet(); m.di = false; } el.hidden = false; A.$('ghT').innerHTML = '<b>Điểm ' + (m.ps.length + 1) + ': trên ảnh.</b> ' + (m.ps.length ? 'Chọn một góc <b>cách xa</b> điểm trước, đưa vào dấu cộng.' : 'Đưa một góc rõ (góc ranh, góc nhà) vào dấu cộng.'); if (!m.s) whole(); else zoom(m.s0 / m.s, [0, 0]); draw(); el.querySelector('.pri').focus();
+}
+function onMap() {
+  const n = g.ps.length + 1; g.di = true; A.openSheet('ghim', 'Điểm ' + n + ': trên bản vẽ', '<p>Đưa tâm ngắm vào <b>đúng góc vừa chỉ trên ảnh</b>. Chạm gần góc thửa thì tự bắt vào góc.</p><div class="row">' + btn('gh-day', 'Đúng góc này', 'pri') + btn('gh-lui', 'Xem lại ảnh') + '</div>'); g.di = false; A.redraw();
+}
+const stop = () => { if (g && g.im && g.im.close) g.im.close(); g = null; if (el) el.hidden = true; };
+function start(f, src) { if (!A.D || !A.D.geo) { A.toast('Mở bản vẽ ở hệ VN-2000 trước, rồi mới ghim ảnh lên được.', 5000); return; } stop(); g = { f, src: src || '', ps: [] }; onImage(); }
+X['gh-thoi'] = () => { if (g && g.id) { el.hidden = true; xong(); return; } stop(); A.toast('Đã thôi ghim ảnh.', 2500); }; X['gh-ra'] = () => { whole(); draw(); };
+X['gh-lay'] = () => { const q = [g.x, g.y], o = g.ps.find(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.max(g.im.width, g.im.height) * 0.05); if (o) { A.$('ghT').innerHTML = '<b>Gần điểm đã chọn quá.</b> Chọn góc khác cách xa hơn thì ảnh mới khớp.'; return; } g.q = q; el.hidden = true; onMap(); };
+X['gh-lui'] = () => onImage();
+X['gh-day'] = async () => {
+  const v = A.aimPt().v, k = kM(v); if (g.ps.some(p => Math.hypot(p[2] - v[0], p[3] - v[1]) / k < 2)) { A.toast('Góc này trùng điểm trước. Đưa tâm ngắm sang đúng góc vừa chỉ trên ảnh.', 5000); return; }
+  g.ps.push([g.q[0], g.q[1], v[0], v[1]]); if (g.ps.length < 2) { onImage(); return; }
+  const r = fit(g.ps); g.di = true; if (g.id) { Anhbay.replace(g.id, r.map); xong(); } else { if (g.im.close) g.im.close(); g.im = null; const m = g, a = await Anhbay.load([g.f], { map: r.map, src: g.src }); if (g !== m) return; if (!a) { g = null; return; } g.id = a.id; xong(); }
+};
+function xong() {
+  const r = fit(g.ps), k = kM(g.ps[0].slice(2)), le = Math.max(...r.le) / k, cm = r.s / k, la = cm > 3 || cm < 0.005, xoay = Math.abs(r.goc) > 20; g.di = true;
+  A.openSheet('ghim', 'Ảnh đã nằm dưới ranh', (la || xoay ? '<p class="warn">' + (la ? 'Tỷ lệ ảnh trông không đúng (' + mets(cm) + ' mỗi điểm ảnh)' : 'Ảnh bị xoay ' + A.vn(Math.abs(r.goc), 0) + ' độ') + ', có thể đã chỉ nhầm góc. Nhìn lại, sai thì bấm Làm lại.</p>' : '') +
+    '<p>' + (g.ps.length > 2 ? 'Khớp theo ' + g.ps.length + ' điểm, chỗ lệch nhiều nhất ' + mets(le) + '.' : 'Phóng to xem ranh và mái nhà đã khớp chưa, nhất là chỗ xa hai điểm vừa chỉ.') + '</p><div class="row">' + btn('gh-ok', 'Khớp rồi', 'pri') + btn('gh-them', 'Thêm điểm') + btn('gh-lai', 'Làm lại') + '</div>'); g.di = false; A.redraw();
+}
+X['gh-ok'] = () => { stop(); A.closeSheet(); A.toast('Đã lưu ảnh nền trên máy này, xem được cả khi mất sóng. Ngày chụp ghi ở Dữ liệu, Ảnh của bạn làm nền.', 6000); }; X['gh-them'] = () => onImage();
+X['gh-lai'] = async () => { const f = g.f, s = g.src, id = g.id; stop(); A.closeSheet(); await Anhbay.remove(id); start(f, s); };
+A.hooks.tap.unshift((vx, vy) => { if (A.sheetKind !== 'ghim' || !g || !A.$('sheet').querySelector('[data-act="gh-day"]')) return false; A.aimTo(A.snapPt(vx, vy)); return true; });
+A.hooks.aim.push(() => A.sheetKind === 'ghim' && g && A.$('sheet').querySelector('[data-act="gh-day"]') ? { from: null } : null);
+A.hooks.close.push(k => { if (k !== 'ghim' || !g || g.di) return; const da = g.id; stop(); if (!da) A.toast('Đã thôi ghim ảnh.', 2500); });
+A.hooks.draw.push(c => { if (!g || A.sheetKind !== 'ghim') return; g.ps.forEach(p => { const x = A.sx(p[2]), y = A.sy(p[3]); c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = '#ffd400'; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1.5; c.stroke(); }); });
+return { fit, start, get on() { return !!g; }, _xem: () => ({ x: g.x, y: g.y, s: g.s }) };
+})();
+if (typeof module !== 'undefined') module.exports = Ghim;
+</script>
+<script>
+'use strict';
+// Chia đôi màn hình: nửa trên là khung bản đồ nhúng của Google (ảnh vệ tinh, không cần khóa), nửa dưới là bản đồ thửa. Khung Google chạy theo chỗ đang xem ở bản đồ thửa.
+// Khung nhúng để nguyên như Google đưa ra: không vẽ gì đè lên, không che dòng ghi nguồn.
+const Doiman = (() => {
+// w: [vĩ độ, kinh độ]; z: mức phóng theo cách tính của bản đồ web
+const url = (w, z) => 'https://maps.google.com/maps?q=' + w[0].toFixed(6) + ',' + w[1].toFixed(6) + '&t=k&z=' + Math.max(3, Math.min(20, Math.round(z))) + '&hl=vi&iwloc=&output=embed';
+if (typeof App === 'undefined') return { url };
+const A = App, X = A.acts, C = 2 * Math.PI * Geo.R; let el = null, run = 0, cur = '', last = '', fr = null;
+const mid = () => [A.W / 2, (A.H - (A.view.a ? 0 : A.cover())) / 2], may = () => A.tilesOK && !A.inClaude && A.D && A.D.geo;
+const aim = () => { const m = mid(), w = Geo.fromMerc(A.ux(m[0]), A.uy(m[1])); return url(w, Math.log2(A.view.s * C / 256)); };
+// Khung mới tải xong mới thay khung cũ nên không chớp trắng lúc kéo bản đồ
+function show(u) {
+  cur = u; const f = document.createElement('iframe'); f.title = 'Ảnh vệ tinh Google Maps'; f.setAttribute('referrerpolicy', 'no-referrer'); f.className = 'moi'; f.src = u; const box = el.querySelector('.dm-k'); for (const o of Array.from(box.querySelectorAll('iframe.moi'))) o.remove();
+  f.addEventListener('load', () => { if (!f.isConnected) return; f.className = ''; for (const o of Array.from(box.querySelectorAll('iframe'))) if (o !== f) o.remove(); fr = f; }); box.appendChild(f); A.$('dmGo').href = A.mapUrl();
+}
+function tick() { if (!el || el.hidden || document.hidden) return; if (!may()) { close(); return; } if (navigator.onLine === false) return; const u = aim(); if (u === last && u !== cur) show(u); last = u; }
+function open() {
+  if (!may()) { A.toast(A.D && !A.D.geo ? 'Bản vẽ này không ở hệ VN-2000 nên không biết nằm ở đâu trên ảnh Google.' : 'Chỗ đang mở ứng dụng không cho xem ảnh Google.', 5000); return; } if (navigator.onLine === false) { A.toast('Đang mất mạng nên chưa mở được ảnh Google.', 4000); return; }
+  if (!el) { el = document.createElement('section'); el.id = 'doiman'; el.setAttribute('aria-label', 'Ảnh Google'); el.innerHTML = '<div class="dm-h"><b>Ảnh Google</b><a class="btn sm" id="dmGo" target="_blank" rel="noopener">Mở Google Maps</a><button type="button" class="btn sm" data-act="dm-x">Đóng</button></div><div class="dm-k"></div>'; const s = A.$('stage'); s.parentNode.insertBefore(el, s); el.querySelector('[data-act]').onclick = ev => { ev.stopPropagation(); close(); }; }
+  A.closeSheet(); el.hidden = false; document.body.dataset.doi = '1'; cur = last = ''; clearInterval(run); run = setInterval(tick, 350); A.toast('Kéo bản đồ thửa bên dưới, ảnh Google chạy theo. Ghim đỏ trên ảnh là đúng chỗ dấu cộng.', 6000); A.redraw();
+}
+function close() { clearInterval(run); if (el) { el.hidden = true; el.querySelector('.dm-k').textContent = ''; } fr = null; delete document.body.dataset.doi; A.redraw(); }
+X['dm-mo'] = open; X['dm-x'] = close;
+A.hooks.base.unshift(b => b === undefined && may() ? '<button type="button" class="btn sm" data-act="dm-mo">Xem ảnh Google mới (chia đôi)</button>' : b === undefined ? '' : undefined);
+A.hooks.draw.push(c => { if (!el || el.hidden) return; const m = mid(); for (const q of [['#fff', 5], ['#e5231b', 2.5]]) { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.beginPath(); c.moveTo(m[0] - 12, m[1]); c.lineTo(m[0] + 12, m[1]); c.moveTo(m[0], m[1] - 12); c.lineTo(m[0], m[1] + 12); c.stroke(); } });
+return { url, get on() { return !!el && !el.hidden; } };
+})();
+if (typeof module !== 'undefined') module.exports = Doiman;
 </script>
 <script>
 'use strict';
@@ -20659,6 +20829,14 @@ const Capnhat = (() => {
 const NODE = typeof App === 'undefined';
 // Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
 const NEWS = [
+  { so: 47, ngay: '31/12/2026', ds: [
+    'Xem ranh thửa trên ảnh Google không cần khóa: vào Dữ liệu, chọn Xem trên Google Earth, xuất cả bản đồ ra tệp KML rồi mở bằng Google Earth.',
+    'Xem ảnh Google mới ngay trong ứng dụng, không cần khóa: bấm Lớp, chọn Xem ảnh Google mới. Màn hình chia đôi, kéo bản đồ thửa tới đâu thì ảnh Google chạy theo tới đó.',
+    'Đưa ảnh vệ tinh mới của Google Earth vào làm nền, không mất phí: lưu ảnh từ Google Earth, vào Dữ liệu bấm Nạp ảnh mới làm nền, chỉ hai góc trùng nhau là ảnh nằm khớp dưới ranh.',
+    'Thêm nguồn ảnh vệ tinh TomTom: vào Cài đặt, bấm Ảnh TomTom miễn phí, đăng ký khóa không cần thẻ, rồi đổi qua lại với ảnh Esri để so ảnh nào mới hơn.',
+    'Dùng ảnh Google: khóa chưa chạy thì hiện nguyên câu Google giải thích và việc cần làm, không chỉ hiện mã lỗi.',
+    'Ô nhập khóa Google che khóa bằng dấu chấm, chụp màn hình không bị lộ.'
+  ] },
   { so: 46, ngay: '30/12/2026', ds: [
     'Ảnh flycam làm nền: vào Dữ liệu, chọn Nạp ảnh flycam, mở tệp GeoTIFF, MBTiles hoặc JPG kèm tệp tọa độ. Ảnh nằm dưới ranh thửa, xem được cả khi mất sóng.',
     'Ảnh flycam lệch so với ranh thì dời từng nấc 0,1 m cho khớp; ghi được ngày chụp, bật, tắt từng ảnh.',
@@ -20943,7 +21121,7 @@ function html() {
       '<p>Chạm <b>GPS</b> thêm một lần để bản đồ xoay theo hướng đi, thêm lần nữa để tắt. Dùng hai ngón tay cũng xoay được bản đồ; chạm <b>Bắc</b> để về hướng Bắc.</p>') +
     sec('net', 'Bản đồ có số thửa vẽ bằng nét', '<p>Nhiều tệp KMZ xuất từ bản đồ địa chính không còn chữ thật, số thửa chỉ là các nét vẽ. Ứng dụng đọc lại số thửa, loại đất, diện tích và mũi tên chỉ thửa từ hình nét, rồi đối chiếu với diện tích đo trên hình. Mở tệp xong có dòng báo đọc được bao nhiêu số.</p>' +
       '<p>Chưa đọc được: chữ viết bằng một nét đơn, phông lạ, chữ thường. Có tệp gốc DGN hoặc DWG thì mở tệp gốc: chữ còn nguyên nên chắc chắn hơn. Khi dùng số liệu, nhìn lại số ghi trên bản đồ.</p>') +
-    (typeof Kiemke !== 'undefined' ? A.phieu ? sec('kk', 'Kiểm kê từng thửa', ul(Kiemke.HELP)) : sec('kk', 'Thông tin thửa, chụp ảnh, tra cứu đơn giá', ul(Kiemke.HELP2)) + sec('nen', 'Ảnh nền mới hơn', ul(['Ảnh vệ tinh đang dùng của Esri. Nơi nào Esri chưa có ảnh mới thì ảnh có thể cũ hơn Google Maps. Vào <b>Cài đặt</b>, bấm <b>Tải ảnh nền mới nhất</b> để bỏ ảnh đã lưu trên máy và lấy lại từ máy chủ.', 'Muốn dùng ảnh của Google ngay dưới bản vẽ: vào <b>Cài đặt</b>, bấm <b>Dùng ảnh Google</b> và dán khóa Map Tiles API của bạn. Google không cho ứng dụng khác lấy ảnh mà không có khóa.', 'Không có khóa thì bấm <b>Xem ở Google Maps</b> để mở đúng chỗ đang xem trong Google Maps.', 'Bấm <b>Ảnh chụp ngày nào</b> để biết ảnh Esri ở giữa màn hình chụp ngày nào.', 'Cần đúng hiện trạng thì dùng ảnh flycam: vào <b>Dữ liệu</b>, <b>Nạp ảnh flycam</b>, chọn tệp GeoTIFF, MBTiles hoặc JPG kèm tệp tọa độ. Ảnh lưu trên máy, xem được khi mất sóng; lệch ranh thì bấm mũi tên để dời.'])) : '') +
+    (typeof Kiemke !== 'undefined' ? A.phieu ? sec('kk', 'Kiểm kê từng thửa', ul(Kiemke.HELP)) : sec('kk', 'Thông tin thửa, chụp ảnh, tra cứu đơn giá', ul(Kiemke.HELP2)) + sec('nen', 'Ảnh nền mới hơn', ul(['Ảnh vệ tinh đang dùng của Esri. Nơi nào Esri chưa có ảnh mới thì ảnh có thể cũ hơn Google Maps. Vào <b>Cài đặt</b>, bấm <b>Tải ảnh nền mới nhất</b> để bỏ ảnh đã lưu trên máy và lấy lại từ máy chủ.', 'Muốn dùng ảnh của Google ngay dưới bản vẽ: vào <b>Cài đặt</b>, bấm <b>Dùng ảnh Google</b> và dán khóa Map Tiles API của bạn. Google không cho ứng dụng khác lấy ảnh mà không có khóa.', 'Xem nhanh ảnh Google mới, không cần khóa: bấm <b>Lớp</b>, chọn <b>Xem ảnh Google mới</b>. Nửa trên là ảnh Google, nửa dưới là bản đồ thửa; kéo bản đồ thửa thì ảnh chạy theo, ghim đỏ trên ảnh là đúng chỗ dấu cộng. Cần có mạng; Google nhận được vùng bạn đang xem.', 'Lấy ảnh mới của Google Earth làm nền, không mất phí: vào <b>Dữ liệu</b>, <b>Nạp ảnh mới làm nền</b>, làm theo phần hướng dẫn trong đó. Chỉ một góc trên ảnh, rồi chỉ đúng góc ấy trên bản vẽ; làm hai lần là ảnh nằm khớp dưới ranh.', 'Muốn thêm một nguồn ảnh không mất tiền: vào <b>Cài đặt</b>, bấm <b>Ảnh TomTom miễn phí</b>, đăng ký khóa bằng e-mail, không cần thẻ. Vào <b>Lớp</b> đổi qua lại để so với ảnh Esri.', 'Không có khóa mà vẫn muốn ranh thửa nằm trên ảnh Google: vào <b>Dữ liệu</b>, chọn <b>Xem trên Google Earth</b>, xuất bản đồ ra tệp KML rồi mở bằng Google Earth.', 'Chỉ cần nhìn ảnh thì bấm <b>Xem ở Google Maps</b> để mở đúng chỗ đang xem trong Google Maps.', 'Bấm <b>Ảnh chụp ngày nào</b> để biết ảnh Esri ở giữa màn hình chụp ngày nào.', 'Cần đúng hiện trạng thì dùng ảnh flycam: vào <b>Dữ liệu</b>, <b>Nạp ảnh flycam</b>, chọn tệp GeoTIFF, MBTiles hoặc JPG kèm tệp tọa độ. Ảnh lưu trên máy, xem được khi mất sóng; lệch ranh thì bấm mũi tên để dời.'])) : '') +
     (typeof Ghichu !== 'undefined' ? sec('gc', 'Ghi chú trên bản đồ, đo ngoài thực địa', ul(Ghichu.HELP)) : '') +
     sec('ks', 'Ghi khảo sát và xuất tệp', ul(['Vào <b>Khảo sát</b> để ghi điểm tại chỗ đứng, vết đi, ảnh có tọa độ và ghi chú.', 'Ngay trong danh sách có nút xuất ra Excel, DXF, KML, Shapefile, CSV. Với một thửa trong bản vẽ, chọn <b>Xuất tệp</b> hoặc <b>Sơ đồ PDF</b>.', 'Dữ liệu khảo sát chỉ nằm trên máy này. Cuối ngày nên chọn <b>Sao lưu</b> và gửi tệp sao lưu vào Zalo hoặc thư điện tử của bạn. Lấy lại dữ liệu: cũng ở đó, chọn <b>Khôi phục từ bản sao lưu</b>.'])) +
     sec('anh', 'Chụp ảnh có đóng dấu tọa độ', ol(['Vào <b>Khảo sát</b>, chọn <b>Chụp ảnh</b>. GPS tự bật; ảnh gắn với vị trí đo được ngay sau khi chụp.', 'Ảnh đã chụp từ trước: chọn <b>Thêm ảnh có sẵn</b>. Ảnh có ghi vị trí thì được đặt đúng chỗ đã chụp.', 'Mở ảnh, điền tên và ghi chú, rồi chọn <b>Lưu ảnh có đóng dấu tọa độ</b>. Dải chữ nằm bên dưới, không che ảnh.', 'Cần nộp cả tập: trong danh sách khảo sát chọn <b>Xuất ảnh (.zip)</b>, gồm mọi ảnh đã đóng dấu và bảng Excel ghi tọa độ, giờ chụp.']) +
