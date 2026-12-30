@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-7430d5cb40">
+<meta name="ban" content="mocranh-376afd930e">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://api.tomtom.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://services.arcgisonline.com https://api.anthropic.com https://nominatim.openstreetmap.org; frame-src https://maps.google.com https://www.google.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -174,10 +174,10 @@ body[data-sheet] #hello, #stand:not([hidden]) ~ #hello, #guide:not([hidden]) ~ #
 
 .sub { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 2px 10px; flex-wrap: wrap; font: 400 11.5px/1.3 var(--f-num); color: var(--mute); }
 
-#sheet { position: absolute; left: 0; right: 0; bottom: var(--tabs); z-index: 5; display: flex; flex-direction: column; max-height: calc(61% - var(--tabs)); background: var(--panel); border-top: 2px solid var(--ink); box-shadow: 0 -10px 30px rgb(0 0 0 / .18); }
+#sheet { position: absolute; left: 0; right: 0; bottom: var(--tabs); z-index: 5; display: flex; flex-direction: column; max-height: 61%; background: var(--panel); border-top: 2px solid var(--ink); box-shadow: 0 -10px 30px rgb(0 0 0 / .18); }
 body.full #sheet { padding-bottom: env(safe-area-inset-bottom, 0px); }
 #sheet[hidden] { display: none; }
-#sheet[data-kind="measure"] { max-height: calc(46% - var(--tabs)); }   /* đang đo: chừa nhiều mặt bản vẽ để chấm điểm */
+#sheet[data-kind="measure"] { max-height: 46%; }   /* đang đo: chừa nhiều mặt bản vẽ để chấm điểm */
 #sheet > header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 8px; }
 #sheet h2 { margin: 0; font: 700 20px/1.1 var(--f-label); letter-spacing: .03em; text-transform: uppercase; text-wrap: balance; }
 #sheetClose { font: 600 13px/1 var(--f-label); letter-spacing: .06em; text-transform: uppercase; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; }
@@ -284,7 +284,7 @@ textarea.copy { width: 100%; height: 110px; font: 12px var(--f-num); background:
 :root { --gp: #b0127f; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --gp: #ff6ad5; } }
 :root[data-theme="dark"] { --gp: #ff6ad5; }
-#sheet[data-kind="gpmb-tk"] { max-height: calc(72% - var(--tabs)); }
+#sheet[data-kind="gpmb-tk"] { max-height: 72%; }
 .gp-ol { margin: 6px 0; padding-left: 22px; }
 .gp-ol li { margin: 5px 0; }
 .gp-in div:first-child b { color: var(--gp); }
@@ -613,10 +613,10 @@ body[data-sheet] #stand .act { display: none; }
 /* nối bố cục với thanh vẽ ghi chú và bảng đo góc, tra tọa độ */
 body[data-gc] #hello, body[data-gc] .tools2, body[data-gc] #guide { display: none; }
 body[data-gc] .tools { bottom: calc(var(--gcb, 90px) + 16px); }
-#sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="ghim"], #sheet[data-kind="gps-c"] { max-height: calc(46% - var(--tabs)); }
+#sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="ghim"], #sheet[data-kind="gps-c"] { max-height: 46%; }
 @media (orientation: landscape) and (max-height: 520px) { body[data-gc] .tools { bottom: 8px; } #sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="ghim"], #sheet[data-kind="gps-c"] { max-height: none; } }
-#sheet[data-kind="kk-f"], #sheet[data-kind="kk-i"], #sheet[data-kind="kk-p"] { max-height: calc(72% - var(--tabs)); }
-#sheet[data-kind="kk"] { max-height: calc(70% - var(--tabs)); }
+#sheet[data-kind="kk-f"], #sheet[data-kind="kk-i"], #sheet[data-kind="kk-p"] { max-height: 72%; }
+#sheet[data-kind="kk"] { max-height: 70%; }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) { #sheet[data-kind^="kk"] { max-height: none; } }
 @media (orientation: landscape) and (max-height: 520px) { body[data-gc] #stand { display: none; } .list li .kk-ops button { min-width: 44px; } .kk-ops { gap: 4px; } }
 .btn.sm { min-width: 44px; }
@@ -630,7 +630,7 @@ body[data-gc] #stand, body[data-sheet="measure"] #stand, body[data-sheet="gc-goc
   .gc-cols i { box-shadow: 0 0 0 1px var(--line); }
 }
 /* Bảng tìm, khung ghi một dòng tài sản: cao gần hết màn hình để ô đang gõ nằm trên cùng, bàn phím điện thoại không che kết quả và hàng nút phép tính */
-@media (orientation: portrait), (min-height: 521px) { #sheet[data-kind].tall { height: calc(100% - var(--tabs) - env(safe-area-inset-top, 0px) - 6px); max-height: none; } }
+@media (orientation: portrait), (min-height: 521px) { #sheet[data-kind].tall { height: calc(100% - env(safe-area-inset-top, 0px) - 6px); max-height: none; } }
 #stage.kin .tools, #stage.kin .tools2 { visibility: hidden; }
 body #toast.hi { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 3px); bottom: auto !important; left: 14px; right: 82px; padding: 7px 12px; line-height: 1.3; z-index: 6; }
 @media (max-width: 340px) { body #toast.hi { left: 6px; font-size: 12px; } }
@@ -830,7 +830,7 @@ body #toast.hi { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 3px)
 .tc-k li button > span br { display: none; }
 .tc-k li button > span > b, .tc-k .tc-co { display: block; }
 #sheet > header, .tools, .tools2, #roHead, #tabs { -webkit-user-select: none; user-select: none; }
-@media not all and (orientation: landscape) and (max-height: 520px) and (min-width: 560px) { body[data-sheet="sel"] #sheet { max-height: calc(66% - var(--tabs)); } }
+@media not all and (orientation: landscape) and (max-height: 520px) and (min-width: 560px) { body[data-sheet="sel"] #sheet { max-height: 66%; } }
 
 [data-room="1"] .tools:not(.cat) > .an, [data-room="2"] .tools:not(.cat) > .an, [data-room="3"] .tools:not(.cat) > .an, [data-room="4"] .tools:not(.cat) > .an, [data-room="5"] .tools:not(.cat) > .an { display: none; }
 #sheet[data-kind^="th-"] .field input, #sheet[data-kind="file-th"] input { font-family: var(--f-body); }
@@ -997,6 +997,241 @@ body #toast.hi { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 3px)
 .ab-n { align-items: stretch; }
 .ab-n .btn { flex: 1 1 48px; min-width: 44px; font-size: 22px; }
 .ab-n select { flex: 1 1 84px; min-height: 48px; }
+</style>
+<style>
+/* Kiểu giao diện từ bản 48: bản đồ tràn hết màn hình, nút tròn và các thanh nằm nổi trên bản đồ, trang dữ liệu và cài đặt chia thành từng nhóm.
+   Nạp sau style.css: tệp kia lo bố cục từng bảng, tệp này lo hình dáng chung và chuyển động (phần cần mã nằm ở js/kieu.js) */
+:root {
+  --o: #e6ebe7;                        /* mặt nút, ô nhập */
+  --kinh: rgb(255 255 255 / .9);       /* mặt các nút, thanh nằm nổi trên bản đồ */
+  --vien: rgb(20 32 28 / .12);
+  --lun: 0 2px 10px rgb(0 0 0 / .18);
+  --nay: cubic-bezier(.2, 1.18, .32, 1);      /* đi quá một chút rồi về */
+  --em: cubic-bezier(.3, .7, .2, 1);
+  --chan: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px));      /* khoảng hở dưới thanh mục */
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #080d0b; --panel: #121a17; --line: #26332e; --o: #1f2b26; --kinh: rgb(18 26 23 / .88); --vien: rgb(255 255 255 / .1); --lun: 0 2px 10px rgb(0 0 0 / .4); } }
+:root[data-theme="dark"] { --paper: #080d0b; --panel: #121a17; --line: #26332e; --o: #1f2b26; --kinh: rgb(18 26 23 / .88); --vien: rgb(255 255 255 / .1); --lun: 0 2px 10px rgb(0 0 0 / .4); }
+
+/* ---------- Chữ: thường, gọn, không viết hoa cả câu ---------- */
+.btn, #sheetClose, .seg button, .chip, .sec, .field label, .lb, .kv label, th, .oprow label, #tabs span, .tools span, .tools2 span, .acts span { font-family: var(--f-body); letter-spacing: 0; text-transform: none; }
+.btn { font-size: 13.5px; } .btn.sm { font-size: 13px; }
+.seg button { font-size: 13px; } .seg.base button { font-size: 12px; }
+.chip { font-size: 12.5px; font-weight: 600; }
+.sec { font-size: 14px; color: var(--ink); }
+.field label, .oprow label { font-size: 13px; font-weight: 400; line-height: 1.2; }
+.kv label, .lb { font-size: 12px; font-weight: 400; }
+th { font-size: 12px; }
+#sheet h2, .tc-vb h3 { font: 600 18px/1.25 var(--f-body); letter-spacing: 0; text-transform: none; }
+.fname b { font: 600 14.5px/1.2 var(--f-body); letter-spacing: 0; text-transform: none; padding-top: 0; margin-top: 0; }
+.fname b.many { font-size: 13.5px; } .fname b.many span { padding-top: 0; margin-top: 0; }
+.fname small { font-size: 11px; line-height: 1.25; }
+#hello header b { font: 600 16px/1.2 var(--f-body); letter-spacing: 0; text-transform: none; }
+.btn.th-ts { font-size: 16px; }
+.th-b.b4 .btn { font-size: 12px; }
+.gs-kt b { font: 600 16px/1.2 var(--f-body); }
+
+/* ---------- Mặt nút, ô nhập, nhóm chọn ---------- */
+.btn { border: 0; border-radius: 10px; background: var(--o); }
+.btn.pri { background: var(--ink); }
+.btn.danger { background: color-mix(in srgb, var(--stake) 13%, var(--panel)); }
+.btn.rec { background: var(--stake); }
+#sheetClose { border: 0; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: var(--mute); }
+.seg { border: 0; border-radius: 11px; background: var(--o); padding: 3px; gap: 2px; }
+.seg button { border-radius: 9px; }
+.seg.base button + button { border-left: 0; }
+.chip { border-color: transparent; background: var(--o); }
+.field input, .field select, .dm-top input, .dm-go { border-color: transparent; border-radius: 10px; background: var(--o); font-family: var(--f-body); }
+.tc-do .field input { background: var(--o); }
+.field select { -webkit-appearance: none; appearance: none; padding-right: 30px; background: var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23809089' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.500 4.500 3.500 3.500 3.500-3.500'/%3E%3C/svg%3E") right 10px center no-repeat; }
+.tc-o { border: 0; border-radius: 12px; background: var(--o); }
+.tc-o.g { background: none; border: 1px dashed var(--line); }
+.list li button .sub2, .sub2 { font-family: var(--f-body); }
+/* ô đánh dấu thành công tắc gạt, nằm bên phải */
+.chk input[type=checkbox] { -webkit-appearance: none; appearance: none; order: 2; position: relative; width: 46px; height: 28px; margin: 0 0 0 auto; border-radius: 14px; background: color-mix(in srgb, var(--mute) 45%, transparent); cursor: pointer; transition: background .2s; }
+.chk input[type=checkbox]::before { content: ""; position: absolute; left: 2px; top: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .35); transition: transform .28s var(--nay); }
+.chk input[type=checkbox]:checked { background: var(--ok); }
+.chk input[type=checkbox]:checked::before { transform: translateX(18px); }
+.chk input[type=checkbox]:disabled { opacity: .45; }
+
+/* ---------- Thanh trên: tên bản vẽ và hai nút tròn ---------- */
+#bar { position: relative; z-index: 4; align-items: center; min-height: 0; padding: 6px 10px 4px; border: 0; background: none; pointer-events: none; }
+#bar > * { pointer-events: auto; }
+.file { flex: 0 1 auto; min-height: 44px; padding: 4px 16px 4px 12px; border-radius: 22px; background: var(--kinh); box-shadow: inset 0 0 0 1px var(--vien), var(--lun); }
+.mark { width: 10px; height: 24px; border-width: 1.2px; }
+.file .chev { margin: 0 -6px 0 -4px; }
+.acts { gap: 8px; margin-left: auto; }
+.acts button, .tools button, .tools2 button { background: var(--kinh); }
+.acts button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--vien), var(--lun); }
+
+/* ---------- Hai cột công cụ: mỗi nút bên phải là một nút tròn rời, bên trái là một thanh hẹp ---------- */
+.tools { gap: 8px; overflow: visible; border: 0; border-radius: 0; background: none; right: 10px; bottom: calc(var(--cov, 0px) + 12px); }
+.tools button, .roomy .tools button, .roomy .tools #btnGps { width: 44px; min-width: 44px; height: 44px; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--vien), var(--lun); }
+.tools #btnGpmb:last-child { border: 0; }
+.roomy .tools #btnGps svg { width: 24px; height: 24px; }
+.tools2 { left: 10px; bottom: calc(var(--mb, 0px) + 38px); border: 0; border-radius: 22px; background: var(--kinh); box-shadow: inset 0 0 0 1px var(--vien), var(--lun); }
+.tools2 button { width: 44px; min-width: 44px; height: 44px; border: 0; background: none; }
+.tools button[aria-pressed="true"], .tools2 button[aria-pressed="true"] { background: var(--ink); }
+.tools2 button[aria-pressed="true"] { border-radius: 50%; }
+/* tên nút: mặc định ẩn cho thoáng, vẫn còn cho máy đọc màn hình; bật lại ở Cài đặt */
+body:not([data-ten]) .tools button:not(.an) span, body:not([data-ten]) .tools2 button:not(.an) span, body:not([data-ten]) .acts span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body[data-ten] .tools button, body[data-ten] .roomy .tools button, body[data-ten] .roomy .tools #btnGps { width: 58px; height: 46px; border-radius: 14px; }
+body[data-ten] .tools2 { border-radius: 14px; } body[data-ten] .tools2 button { width: 56px; height: 45px; }
+body[data-ten] .acts button { width: 50px; border-radius: 14px; }
+body[data-ten] .tools span, body[data-ten] .tools2 span, body[data-ten] .acts span { font-size: 10px; font-weight: 400; color: inherit; }
+/* nút gạt ẩn */
+.tools > .an, .roomy .tools > .an, body[data-ten] .tools > .an, body[data-ten] .roomy .tools > .an { align-self: flex-end; width: 44px; height: 30px; min-height: 30px; border-radius: 15px; }
+.tools2 > .an { width: 44px; } body[data-ten] .tools2 > .an { width: 56px; }
+.tools.cat { width: auto; right: 0; } .tools2.cat { width: auto; left: 0; border-radius: 0 14px 14px 0; }
+.tools.cat > .an, .roomy .tools.cat > .an, body[data-ten] .tools.cat > .an, body[data-ten] .roomy .tools.cat > .an { width: 30px; min-width: 0; height: 64px; border-radius: 14px 0 0 14px; }
+.tools2.cat > .an, body[data-ten] .tools2.cat > .an { width: 30px; }
+
+/* ---------- Các ô nằm nổi trên bản đồ ---------- */
+#stand, #hello { top: calc(var(--mt, 0px) + 8px); border: 0; border-radius: 16px; background: var(--kinh); box-shadow: inset 0 0 0 1px var(--vien), var(--lun); }
+#guide { border-radius: 14px; box-shadow: var(--lun); }
+.tight #stand, .tight #guide, .tight #hello { right: 64px; } .tight.wide #stand, .tight.wide #guide { left: 64px; }
+#toast { left: 62px; right: 62px; border-radius: 14px; box-shadow: var(--lun); }
+#scale { left: 14px; bottom: calc(var(--mb, 0px) + 10px); }
+#attrib { bottom: calc(var(--mb, 0px) + 1px); right: 10px; border-radius: 5px; }
+#gcBar { bottom: calc(var(--mb, 0px) + 8px); border: 0; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--vien), var(--lun); }
+#moi { position: relative; z-index: 4; margin: 6px 10px 0; border: 0; border-radius: 16px; background: var(--kinh); box-shadow: inset 0 0 0 1px var(--vien), var(--lun); }
+#busy { z-index: 9; background: rgb(0 0 0 / .45); } #busy div { border-radius: 14px; }
+
+/* ---------- Dải tọa độ và thanh mục ---------- */
+#readout { position: relative; z-index: 4; }
+#tabs { --i: 0; --n: 5; --p: 4px; }
+#tabs button { position: relative; z-index: 1; gap: 3px; border: 0; }
+#tabs svg { width: 22px; height: 22px; }
+#tabs span { font-size: 10.5px; font-weight: 600; }
+#tabs button[aria-current] svg { color: var(--stake); }
+@media not all and (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  :root { --tabs: calc(64px + var(--chan)); }
+  body:not([data-doi]) #stage { position: absolute; inset: 0; }
+  #readout { margin: auto auto 8px; width: fit-content; max-width: calc(100% - 20px); border: 0; border-radius: 22px; background: var(--kinh); box-shadow: inset 0 0 0 1px var(--vien), var(--lun); }
+  #readout.open { width: calc(100% - 20px); border-radius: 18px; }
+  #roHead { min-height: 44px; }
+  #roHead .axis output { font-size: clamp(12.5px, 3.7vw, 15px); }
+  #readout.thin { width: 72px; } #readout.thin #roThin { height: 26px; } #readout.thin #roThin::before { top: 11px; }
+  #tabs { height: 58px; margin: 0 12px var(--chan); padding: 0; border: 0; border-radius: 29px; background: var(--kinh); box-shadow: inset 0 0 0 1px var(--vien), 0 4px 18px rgb(0 0 0 / .28); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+  /* vệt sáng sau mục đang mở: mép đi trước chạy nhanh, mép theo sau chậm hơn nên vệt giãn ra rồi co lại */
+  #tabs::before { content: ""; position: absolute; top: var(--p); bottom: var(--p); left: calc(var(--p) + (100% - 2 * var(--p)) / var(--n) * var(--i)); right: calc(var(--p) + (100% - 2 * var(--p)) / var(--n) * (var(--n) - 1 - var(--i))); border-radius: 25px; background: color-mix(in srgb, var(--ink) 12%, transparent); transition: left .42s cubic-bezier(.55, 0, .2, 1.12), right .24s var(--em); }
+  #tabs[data-di="l"]::before { transition: left .24s var(--em), right .42s cubic-bezier(.55, 0, .2, 1.12); }
+  body[data-doi] #readout { margin-top: 8px; }
+  /* đang mở bảng: dải tọa độ nằm dưới bảng, không đè lên */
+  #sheet { bottom: 0; padding-bottom: calc(var(--tabs) - 4px); border: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 26px rgb(0 0 0 / .28), 0 60px 0 var(--panel); }
+  #sheet > header { padding: 14px 8px 6px 16px; }
+  /* trang lớn: phủ hết màn hình, nội dung cuộn chui xuống dưới thanh mục */
+  #sheet[data-kind].trang:not(.mini) { top: 0; height: auto; max-height: none; padding-top: env(safe-area-inset-top, 0px); padding-bottom: 0; border-radius: 0; background: var(--paper); box-shadow: none; }
+  #sheet.trang:not(.mini) > header { padding: 10px 8px 8px 16px; } #sheet.trang:not(.mini) > header::before, #sheet.trang:not([data-kind^="kk"]) #sheetMin { display: none; }
+  #sheet.trang:not(.mini) h2 { font-size: 21px; }
+  #sheet.trang:not(.mini) #sheetBody { flex: 1; padding-bottom: calc(var(--tabs) + 12px); }
+  #sheet.trang #sheetFoot { padding-bottom: calc(var(--tabs) - 4px); }
+  #sheet.trang #sheetFoot:not([hidden]) { margin-top: 0; }
+  #sheet.trang.chanb #sheetBody { padding-bottom: 12px; }
+  #sheet.trang #pcHere { bottom: calc(-1 * 12px); }
+  .trang .dm-top, .trang .pickbar { background: var(--paper); }
+}
+body.full #sheet { padding-bottom: env(safe-area-inset-bottom, 0px); }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  #tabs button[aria-current] { border-left: 3px solid var(--stake); }
+  #readout { border-top: 1px solid var(--line); }
+}
+
+/* ---------- Nhóm trong trang Dữ liệu, Cài đặt (js/kieu.js bọc theo từng tiêu đề) ---------- */
+#sheetBody .nhom { margin: 0 0 14px; padding: 4px 14px; border-radius: 14px; background: var(--panel); }
+#sheetBody > .sec, #sheetBody > .sech { margin: 18px 2px 7px; }
+#sheetBody > .sech .sec { margin: 0; }
+#sheetBody > .sec:first-child { margin-top: 4px; }
+.nhom > .list > li:last-child { border-bottom: 0; }
+.nhom .note { margin: 8px 0; font-size: 12.5px; line-height: 1.42; }
+.nhom .note.dai { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; cursor: pointer; }
+.nhom .chk { min-height: 48px; }
+.nhom .chk + .note { margin-top: 0; }
+#sheet[data-kind="settings"] .nhom .row { gap: 8px; }
+#sheet[data-kind="settings"] .nhom .row .btn { flex: 1 1 auto; }
+#sheet[data-kind="settings"] .nhom .field:not(.tim) { flex: 1 0 100%; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; margin: 0; min-height: 46px; }
+#sheet[data-kind="settings"] .nhom .row > .field + .field { border-top: 1px solid var(--line); }
+#sheet[data-kind="settings"] .nhom .row > .field { margin: 0; }
+#sheet[data-kind="settings"] .nhom .row:has(> .field) { gap: 0; margin: 4px 0; }
+#sheet[data-kind="settings"] .nhom .field:not(.tim) label { flex: 0 1 auto; font-size: 14.5px; color: var(--ink); }
+#sheet[data-kind="settings"] .nhom .field:not(.tim) select { flex: 0 1 auto; width: auto; max-width: 62%; min-height: 44px; padding: 8px 26px 8px 8px; background-color: transparent; background-position: right 4px center; color: var(--mute); font-size: 16px; text-align: right; text-align-last: right; text-overflow: ellipsis; }
+#sheet[data-kind="files"] #sheetBody > .row:first-child { display: grid; grid-template-columns: 1fr 1fr; margin-top: 2px; }
+#sheet[data-kind="files"] #sheetBody > .row:first-child .btn { min-height: 48px; }
+#sheet[data-kind="files"] #sheetBody > .row:first-child .btn:not(.pri), .trang #sheetBody > .row > .btn:not(.pri):not(.danger) { background: var(--panel); }
+.trang .tc-o, .trang .dm-top input, .trang #sheetBody > .field input { background: var(--panel); }
+.trang .tc-do { background: var(--panel); border-color: transparent; }
+
+/* ---------- Chuyển động ---------- */
+#toi { position: absolute; inset: 0; z-index: 5; background: rgb(0 0 0 / .5); opacity: 0; pointer-events: none; transition: opacity .24s; }
+body[data-toi] #toi { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .chip, .tc-o, .seg button, .tools button, .tools2 button, .acts button, .file, #tabs svg { transition: transform .18s var(--em), background .18s, opacity .18s; }
+  .btn:active, .tc-o:active, .chip:active, .file:active { transform: scale(.965); }
+  .tools button:active, .acts button:active { transform: scale(.88); }
+  .tools2 button:active svg, #tabs button:active svg { transform: scale(.84); }
+  /* bảng trượt lên khi mở, trượt xuống khi đóng. Máy chưa hiểu @starting-style thì bảng hiện ngay như trước */
+  @supports (transition-behavior: allow-discrete) {
+    #sheet { transition: transform .38s var(--nay), opacity .2s, display .38s allow-discrete; }
+    #sheet[hidden] { display: none; transform: translateY(102%); pointer-events: none; transition: transform .24s var(--em), opacity .2s, display .24s allow-discrete; }
+    #sheet.trang[hidden] { transform: translateY(14px); opacity: 0; transition: transform .16s, opacity .16s, display .16s allow-discrete; }
+    #sheet.keo, #sheet.tuc { transition: none; }
+    #toast, #stand, #guide, #hello { transition: opacity .2s, transform .3s var(--nay), display .2s allow-discrete; }
+    #toast[hidden], #stand[hidden], #guide[hidden], #hello[hidden] { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+    #toast[hidden] { transform: translateY(10px) scale(.97); }
+  }
+}
+@media (prefers-reduced-motion: reduce) { #tabs::before, #tabs[data-di="l"]::before, #toi, .chk input[type=checkbox], .chk input[type=checkbox]::before { transition: none; } }
+@starting-style {
+  #sheet:not([hidden]) { transform: translateY(102%); }
+  #sheet.trang:not([hidden]) { transform: translateY(14px); opacity: 0; }
+  #toast:not([hidden]) { opacity: 0; transform: translateY(10px) scale(.97); }
+  #stand:not([hidden]), #guide:not([hidden]), #hello:not([hidden]) { opacity: 0; transform: translateY(-8px); }
+}
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .btn.danger { background: var(--o); }
+  #tabs::before { background: var(--o); }
+  .chk input[type=checkbox] { background: var(--mute); }
+}
+
+/* ---------- Gọn thêm từng bảng ---------- */
+.an-chu { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#sheetBody .nhom.gop { padding-top: 0; padding-bottom: 0; }
+.nhom.gop > .list > li { padding: 10px 0; }
+.nhom.gop > .list:last-child > li:last-child { border-bottom: 0; }
+.nhom.gop > .list:not(:last-child) > li:last-child { border-bottom: 1px solid var(--line); }
+.nhom.gop > .list > li > button:only-child { position: relative; padding-right: 26px; }
+.nhom.gop > .list > li > button:only-child::after { content: ""; position: absolute; right: 4px; top: 50%; width: 8px; height: 8px; margin-top: -5px; border: solid var(--mute); border-width: 0 1.8px 1.8px 0; transform: rotate(-45deg); }
+.nhom.gop .sub2 { font-size: 12.5px; line-height: 1.35; }
+#sheetBody > .note.dai { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+/* hàng nút ảnh nền: một hàng, vuốt ngang */
+.seg.base + .row { flex-wrap: nowrap; margin: 8px -16px; padding: 0 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.seg.base + .row::-webkit-scrollbar { display: none; }
+.seg.base + .row .btn { flex: none; white-space: nowrap; }
+/* thẻ thửa */
+.th label, .th dt, .pc-own label, .pc-g label { font: 400 12.5px/1.3 var(--f-body); letter-spacing: 0; }
+.th-g, .pc-g { border: 0; border-radius: 12px; gap: 1px; }
+.th-g > div, .pc-g > div { background: var(--o); }
+.th-g b { font-family: var(--f-body); font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.th-g b.s { font-size: 16px; line-height: 1.55; }
+.th-nap, .mcut, .gs-one, .nt-k { border: 0; border-radius: 12px; background: var(--o); }
+.th-nap .btn { background: var(--panel); }
+.th-o b { font-size: 18px; }
+@media not all and (orientation: landscape) and (max-height: 520px) and (min-width: 560px) { body[data-sheet="sel"] #sheet { max-height: 68%; } }
+.nt-mo { border: 0; border-radius: 14px; background: var(--o); } .trang .nt-mo { background: var(--panel); }
+.nt-mo b, .gc-kinds span { font: 600 15px/1.25 var(--f-body); letter-spacing: 0; } .gc-kinds span { font-size: 12px; font-weight: 400; }
+.gc-kinds button { border: 0; border-radius: 14px; background: var(--o); }
+/* máy màn hình thấp: đang chấm điểm thì cất thanh mục, nhường chỗ cho nút lấy điểm; tâm ngắm giữa màn hình không bị bảng che */
+@media (max-height: 640px) and (orientation: portrait) {
+  body[data-sheet="measure"] #tabs, body[data-sheet="gc-goc"] #tabs, body[data-sheet="gc-td"] #tabs, body[data-sheet="ghim"] #tabs, body[data-sheet="gps-c"] #tabs { display: none; }
+  #sheet[data-kind="measure"], #sheet[data-kind="gc-goc"], #sheet[data-kind="gc-td"], #sheet[data-kind="ghim"], #sheet[data-kind="gps-c"] { max-height: calc(50% - 22px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+#sheet.trang { background: var(--paper); }
+#sheet.mini #sheetFoot { display: none; }
+.tc-n, #sheetBody h3.tc-n { font: 600 18px/1.3 var(--f-body); letter-spacing: 0; text-transform: none; }
+:root { --f-label: var(--f-body); }
+#roMer { font-size: 10px; } .pc-g > div > b { font-size: 20px; line-height: 1.35; } .qv-top b { font-size: 16px; } .nt-ts h3 { font-size: 17px; }
+@media (max-width: 380px) { .pc-g > div > b { font-size: 16.5px; line-height: 1.6; letter-spacing: -.02em; } .th-g b { font-size: 17px; } }
+.pc-g > div > b.s { font-size: 16px; letter-spacing: -.02em; } @media (max-width: 380px) { .pc-g > div > b.s { font-size: 14.5px; } }
 </style>
 </head>
 <body>
@@ -7906,7 +8141,7 @@ const saveS = () => { try { localStorage.setItem('mocranh.settings', JSON.string
 let D = null;                       // bản vẽ ghép từ các bản đang hiện (xem mục “Bộ bản vẽ đang mở”)
 let docs = [], docSeq = 0;          // các bản vẽ mở cùng lúc
 const view = { cx: 0, cy: 0, s: 1, a: 0 };      // a: góc xoay bản đồ (radian, theo chiều kim đồng hồ trên màn hình), chỉ đổi qua setTurn; xem mục “Xoay bản đồ”
-let W = 1, H = 1, RW = 1, RH = 1, dpr = 1, dirty = true;      // RW, RH: cỡ thật của mặt bản vẽ; W, H: cỡ khung vẽ ảo, bằng cỡ thật khi không xoay
+let W = 1, H = 1, RW = 1, RH = 1, mt = 0, mb = 0, dpr = 1, dirty = true;      // RW, RH: cỡ thật của mặt bản vẽ; W, H: cỡ khung vẽ ảo, bằng cỡ thật khi không xoay
 let sel = null, mode = 'pick', measure = [], target = null, gps = null, gpsWatch = null, follow = false, headUp = false, flash = null, heading = null;
 let tilesOK = false, sheetKind = null, moving = false, lastQ = '', fromSearch = false;
 const cv = $('cv'), ctx = cv.getContext('2d');
@@ -8402,7 +8637,7 @@ function step() {
   setTurn(view.a + (calm() ? d : d * 0.18)); centerOn(gps.v[0], gps.v[1]); moving = spin = !calm();
 }
 let spin = false;                      // đang xoay dần theo hướng đi
-const mid = () => [RW / 2, visibleH() / 2];
+const mid = () => [RW / 2, (visibleH() + (cover() ? mt : 0)) / 2];
 function turnTo(a, now) {
   const a0 = view.a, d = norm(a - a0), at = follow && gps && gps.v ? gps.v : null, go = k => { const m = mid(); turnAt(m[0], m[1], k < 1 ? a0 + d * k : a); if (at) centerOn(at[0], at[1]); };
   if (now) { halt(); go(1); snap.ok = false; } else run(go, 260);
@@ -8415,9 +8650,9 @@ function visibleH() {
 }
 function fit(bb, pad, clear) {
   bb = bb || D.bb; pad = pad === undefined ? 0.88 : pad;
-  let w = bb[2] - bb[0] || 1, h = bb[3] - bb[1] || 1; const hv = clear ? visibleH() : RH; halt();
+  let w = bb[2] - bb[0] || 1, h = bb[3] - bb[1] || 1; const low = clear ? visibleH() : RH, a = mt, b = Math.max(a + RH * 0.2, Math.min(low, RH - mb)); halt();          // chừa phần nằm dưới thanh tên và các thanh nổi
   if (view.a) { const c = Math.abs(Math.cos(view.a)), s = Math.abs(Math.sin(view.a)), w0 = w; w = w0 * c + h * s; h = w0 * s + h * c; }          // bề rộng, bề cao trên màn hình khi bản đồ đang xoay
-  view.s = Math.min(RW / w, hv / h) * pad; place((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2, hv);
+  view.s = Math.min(RW / w, (b - a) / h) * pad; place((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2, a + b);
 }
 // Đưa một chỗ trên bản đồ vào giữa phần cao hv (tính từ mép trên) của màn hình
 function place(vx, vy, hv) { const q = unturn(0, (RH - hv) / 2); view.cx = vx + q[0] / view.s; view.cy = vy - q[1] / view.s; dirty = true; }
@@ -9154,6 +9389,7 @@ const mark = k => {
   if (k) document.body.dataset.sheet = k; else delete document.body.dataset.sheet;
   const t = k ? (TABS.find(x => x[1].test(k)) || ['btnMap'])[0] : 'btnMap', id = $(t).hidden ? 'btnMap' : t;
   for (const b of $('tabs').children) if (b.id === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  const l = [...$('tabs').children].filter(b => !b.hidden), i = l.findIndex(b => b.id === id), s = $('tabs'); s.dataset.di = i < +(s.style.getPropertyValue('--i') || 0) ? 'l' : 'r'; s.style.setProperty('--n', l.length); s.style.setProperty('--i', Math.max(0, i));          // vệt sáng sau mục đang mở (kieu.css)
 };
 // Bảng nào thuộc mục nào của thanh dưới; các bảng còn lại thuộc mục Bản đồ
 const TABS = [['btnFiles', phieu ? /^file/ : /^(file|kk(?!-[sd]$))/], ['btnKiemke', /^(kk|kiemke)/], ['btnSurvey', /^(survey|sv|coords)/], ['btnSettings', /^(settings|mer|help|may)$/]];
@@ -9176,28 +9412,37 @@ function closeSheet() {
 }
 let toastT;
 // Chiều cao phần bản vẽ bị bảng che (px); xoay ngang thì bảng nằm cạnh bản vẽ nên không che
-const cover = () => { const sh = $('sheet'); if (sh.hidden) return 0; const a = sh.getBoundingClientRect(), b = $('stage').getBoundingClientRect(); return a.left < b.right - 1 ? Math.max(0, b.bottom - a.top) : 0; };
-const hid = c => c > $('stage').clientHeight - 60;          // bảng che hết bản vẽ
+// đo bằng offset chứ không bằng khung hiện trên màn hình: bảng còn đang trượt lên thì vẫn ra đúng chỗ sẽ nằm
+const cover = () => { const sh = $('sheet'), st = $('stage'); if (sh.hidden) return 0; return sh.offsetLeft < st.offsetLeft + st.offsetWidth - 1 ? Math.max(0, st.offsetTop + st.offsetHeight - sh.offsetTop) : 0; };
+// Bản vẽ tràn hết màn hình, thanh tên và hai thanh dưới nằm nổi bên trên: mt, mb là phần bị chúng che ở mép trên, mép dưới (máy xoay ngang, chia đôi màn hình thì bằng 0)
+function edges() {
+  const st = $('stage'), t0 = st.offsetTop, t1 = t0 + st.offsetHeight; let a = t0, b = t1;
+  for (const id of ['bar', 'moi']) { const e = $(id); if (e && e.offsetHeight) a = Math.max(a, e.offsetTop + e.offsetHeight); }
+  for (const id of ['readout', 'tabs']) { const e = $(id); if (e && e.offsetHeight && e.offsetTop > t0 + 100) b = Math.min(b, e.offsetTop); }
+  mt = a - t0; mb = t1 - b; st.style.setProperty('--mt', mt + 'px'); st.style.setProperty('--mb', mb + 'px');
+}
+const hid = c => c > $('stage').clientHeight - mt - 60;          // bảng che hết bản vẽ
 // Đang chấm điểm: câu báo lên mép trên, không che tâm ngắm. Màn hình thấp không đủ chỗ cho cả câu báo lẫn ô chỉ dẫn thì câu báo tạm thế chỗ ô chỉ dẫn
 function toastUp() {
-  const g = $('guide'), t = $('toast'), y = g.hidden ? 8 : g.offsetTop + g.offsetHeight + 6, over = !g.hidden && !g.classList.contains('to') && y + t.offsetHeight > RH / 2 - 40;
+  const g = $('guide'), t = $('toast'), y = g.hidden ? mt + 8 : g.offsetTop + g.offsetHeight + 6, over = !g.hidden && !g.classList.contains('to') && y + t.offsetHeight > RH / 2 - 40;
   t.style.top = (over ? g.offsetTop : y) + 'px'; g.style.visibility = over ? 'hidden' : '';
 }
 function placeToast() {
-  const t = $('toast'), s = $('stand'), c = cover(), hi = hid(c), up = !hi && !!aims(); t.style.bottom = up ? 'auto' : Math.max(44, c + 12) + 'px'; t.style.top = t.style.zIndex = ''; arrange();
+  const t = $('toast'), s = $('stand'), c = cover(), hi = hid(c), up = !hi && !!aims(); t.style.bottom = up ? 'auto' : Math.max(mb + 44, c + 12) + 'px'; t.style.top = t.style.zIndex = ''; arrange();
   t.classList.toggle('hi', hi); t.classList.toggle('up', up); if (up) { toastUp(); return; } if (hi) return;          // bảng che hết bản vẽ, thường là lúc đang gõ: câu báo nằm đè lên tên bảng (style.css), bàn phím không che
-  if (!t.hidden && !s.hidden && cover() > 60 && t.offsetTop < s.offsetTop + s.offsetHeight + 4) { t.style.bottom = '12px'; t.style.zIndex = 6; }          // bảng dưới đang cao: để câu báo nằm trên chân bảng, không che dải “đang đứng trên thửa”
+  if (!t.hidden && !s.hidden && cover() > 60 && t.offsetTop < s.offsetTop + s.offsetHeight + 4) { t.style.bottom = (mb && c ? $('stage').offsetHeight - $('tabs').offsetTop : 0) + 12 + 'px'; t.style.zIndex = 6; }          // bảng dưới đang cao: để câu báo nằm trên chân bảng, không che dải “đang đứng trên thửa”
 }
 // Xếp các thứ nằm trên mặt bản vẽ theo phần còn thấy: hai cột nút nằm ngay trên bảng dưới (--cov), data-room là số nút còn đủ chỗ ở cột phải, ô dẫn đường nằm dưới băng “đang đứng trên thửa”;
 // lớp tight khi hai ô đó chạm tới cột nút: thu hẹp lại, chừa cột nút ra
 function arrange() {
-  const st = $('stage'), cov = cover(), sd = $('stand'), g = $('guide'), full = document.body.classList.contains('full'), y = sd.hidden ? 8 : sd.offsetTop + sd.offsetHeight + 6;
-  st.classList.toggle('kin', hid(cov)); st.style.setProperty('--cov', cov + 'px'); st.dataset.room = Math.max(1, Math.min(9, Math.floor((RH - cov - 24) / 44))); st.classList.toggle('roomy', RH - cov >= 330); st.classList.toggle('wide', RW >= 480);
+  edges();
+  const st = $('stage'), cv0 = cover(), cov = Math.max(cv0, mb), sd = $('stand'), g = $('guide'), full = document.body.classList.contains('full'), y = sd.hidden ? mt + 8 : sd.offsetTop + sd.offsetHeight + 6;
+  st.classList.toggle('kin', hid(cv0)); st.style.setProperty('--cov', cov + 'px'); st.dataset.room = Math.max(1, Math.min(9, Math.floor((RH - mt - cov - 24) / 50))); st.classList.toggle('roomy', RH - mt - cov >= 330); st.classList.toggle('wide', RW >= 480);
   g.style.top = y + 'px';
   const hi = $('hello'), end = sd.hidden && g.hidden ? hi.offsetTop + hi.offsetHeight : g.hidden ? y : y + g.offsetHeight + 4;
   st.classList.toggle('tight', end > document.querySelector('.tools').offsetTop);
   // cột trái: thiếu chỗ thì bớt nút, giữ nút cần nhất; đang mở bảng thì style.css chỉ để lại nút về hướng Bắc
-  const n = sheetKind ? 5 : Math.floor((RH - 38 - (RW >= 480 ? 6 : end)) / 45), keep = (view.a ? ['btnNorth'] : []).concat(full ? ['btnFull'] : [], ['btnIn', 'btnOut', 'btnFit', 'btnNorth', 'btnFull']).filter((x, i, l) => l.indexOf(x) === i).slice(0, Math.max(view.a || full ? 1 : 0, n));
+  const n = sheetKind ? 5 : Math.floor((RH - mb - 68 - (RW >= 480 ? mt + 2 : end)) / (document.body.dataset.ten ? 45 : 44)), keep = (view.a ? ['btnNorth'] : []).concat(full ? ['btnFull'] : [], ['btnIn', 'btnOut', 'btnFit', 'btnNorth', 'btnFull']).filter((x, i, l) => l.indexOf(x) === i).slice(0, Math.max(view.a || full ? 1 : 0, n));
   for (const b of document.querySelectorAll('.tools2 button')) b.classList.toggle('no', !keep.includes(b.id)); document.querySelector('.tools2').classList.toggle('no', !keep.length);
 }
 function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.hidden = false; placeToast(); clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; dirty = true; }, ms || 3200); }
@@ -9404,7 +9649,7 @@ function legible(v) {
   const l = (two.length ? two : one).sort((a, b) => a - b), h = l.length ? l[l.length >> 1] : 0;
   return { h, s: (h ? Math.min(Math.max(4, 11 / h), 16) : 4) / D.kf };
 }
-function centerOn(vx, vy, minS) { if (minS) view.s = Math.max(view.s, minS); place(vx, vy, visibleH()); }
+function centerOn(vx, vy, minS) { if (minS) view.s = Math.max(view.s, minS); const c = cover(); place(vx, vy, visibleH() + (c && !aims() ? mt : 0)); }          // đang mở bảng: giữa khoảng từ thanh tên tới mép bảng
 // Chọn một đối tượng và đưa nó vào giữa phần bản vẽ còn nhìn thấy
 function selectEnt(e, pt) {
   if (mode === 'measure') setMode('pick');
@@ -10575,7 +10820,7 @@ function start() {
   new MutationObserver(readTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTheme);
   new ResizeObserver(() => { resize(); arrange(); }).observe($('stage'));
-  let due = false; const ro = new ResizeObserver(() => { if (!due) { due = true; requestAnimationFrame(() => { due = false; placeToast(); }); } }); for (const id of ['sheet', 'stand', 'guide']) ro.observe($(id));
+  let due = false; const ro = new ResizeObserver(() => { if (!due) { due = true; requestAnimationFrame(() => { due = false; placeToast(); }); } }); for (const id of ['sheet', 'stand', 'guide', 'bar', 'readout']) ro.observe($(id));
   $('btnKiemke').hidden = typeof Kiemke === 'undefined'; $('btnGhichu').hidden = typeof Ghichu === 'undefined'; readoutUi();
   resize(); arrange();
   show([mkDoc(sample())]);
@@ -20340,15 +20585,80 @@ for (const [k, cls, name] of [['l', '.tools2', 'bên trái'], ['r', '.tools', 'b
 const mini = v => { if (sheet.classList.contains('mini') === v) return false; sheet.classList.toggle('mini', v); m.setAttribute('aria-expanded', String(!v)); m.setAttribute('aria-label', v ? 'Kéo bảng lên' : 'Thu gọn bảng'); again(); return true; }, m = document.createElement('button');
 m.type = 'button'; m.id = 'sheetMin'; m.className = 'an'; m.innerHTML = CHEV; m.setAttribute('aria-label', 'Thu gọn bảng'); m.setAttribute('aria-expanded', 'true'); head.insertBefore(m, $('sheetClose'));
 m.onclick = () => mini(!sheet.classList.contains('mini')); $('sheetTitle').addEventListener('click', () => { if (sheet.classList.contains('mini')) mini(false); });
-swipe(head, () => true, d => d === 'd' ? mini(true) : d === 'u' && mini(false));
 A.hooks.open.push((kind, old) => { if (sheet.classList.contains('mini') && !(kind === old && (kind === 'sel' || kind === 'measure'))) { sheet.classList.remove('mini'); m.setAttribute('aria-expanded', 'true'); m.setAttribute('aria-label', 'Thu gọn bảng'); } });
 
 // ---------- Dải tọa độ ----------
 const ro = $('readout'), t = document.createElement('button'); t.type = 'button'; t.id = 'roThin'; t.setAttribute('aria-label', 'Hiện dải tọa độ'); ro.insertBefore(t, ro.firstChild);
-const thin = v => { if (!!st.d === v) return false; if (v && !$('roMore').hidden) $('roHead').click(); st.d = v; save(); ro.classList.toggle('thin', v); window.dispatchEvent(new Event('resize')); return true; };
+const thin = v => { if (!!st.d === v) return false; if (v && !$('roMore').hidden) $('roHead').click(); st.d = v; save(); ro.classList.toggle('thin', v); window.dispatchEvent(new Event('resize')); again(); return true; };
 t.onclick = () => thin(false); swipe($('roHead'), () => true, d => { if (d === 'u') { if ($('roMore').hidden) { $('roHead').click(); return true; } return false; } if (d !== 'd') return false; if (!$('roMore').hidden) { $('roHead').click(); return true; } return thin(true); }); swipe(t, () => true, d => d === 'u' && thin(false));
 const hide = document.createElement('div'); hide.className = 'ro-btn'; hide.innerHTML = '<button type="button" class="btn sm" data-act="ro-an">Ẩn dải tọa độ</button>'; $('roMore').appendChild(hide); hide.firstChild.onclick = () => thin(true); if (st.d) ro.classList.add('thin');
-return { mini, thin, get state() { return Object.assign({}, st); } };
+return { mini, thin, eat: () => { eat = Date.now() + 400; }, get state() { return Object.assign({}, st); } };
+})();
+</script>
+<script>
+'use strict';
+// Phần giao diện cần mã (hình dáng nằm ở kieu.css): trang lớn phủ hết màn hình, chia nhóm trang Dữ liệu và Cài đặt, làm tối bản đồ khi chọn việc, kéo đầu bảng theo ngón tay để đóng.
+const Kieu = (() => {
+const A = App, $ = A.$, X = A.acts, sheet = $('sheet'), body = $('sheetBody'), head = sheet.querySelector('header'), KEY = 'mocranh.ten';
+// Trang đọc, trang chọn phủ hết màn hình; bảng cần thấy bản đồ (thửa, đo, lớp, khảo sát, ranh) giữ nửa dưới. Phần lập phiếu của bản cũ để như trước
+const page = k => /^(files?|file-(dir|th)|settings|mer|help|may|moi|ge)$/.test(k) || (!A.phieu && /^kk/.test(k)), dim = k => k === 'gc-tools';
+const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+// ---------- Tên dưới nút ----------
+const names = on => { if (on) document.body.dataset.ten = '1'; else delete document.body.dataset.ten; A.arrange(); }; let ten = false; try { ten = localStorage.getItem(KEY) === '1'; } catch (e) { /* nơi không cho đọc */ }
+if (ten) names(true); for (const b of document.querySelectorAll('.tools button, .tools2 button, .acts button')) if (!b.title && b.lastElementChild) b.title = b.getAttribute('aria-label') || b.lastElementChild.textContent;
+A.hooks.set.unshift(() => '<h3 class="sec">Nút trên bản đồ</h3><label class="chk"><input type="checkbox" id="sTen"' + (ten ? ' checked' : '') + '> Hiện tên dưới nút</label>');
+A.changes.sTen = el => { ten = el.checked; try { localStorage.setItem(KEY, ten ? '1' : ''); } catch (e) { /* nơi không cho lưu */ } names(ten); };
+
+// ---------- Chia nhóm ----------
+// Mỗi tiêu đề và phần dưới nó thành một nhóm; phần đứng trước tiêu đề đầu tiên để nguyên. Chỉ dời chỗ các phần tử có sẵn, không tạo lại
+function group() {
+  const isHead = e => e.matches('.sec, .sech'); let box = null;
+  for (const e of Array.from(body.children)) { if (isHead(e)) { box = document.createElement('div'); box.className = 'nhom'; e.after(box); } else if (box) box.appendChild(e); }
+  for (const b of body.querySelectorAll('.nhom')) if (!b.children.length) b.remove();
+  if (A.sheetKind === 'files') files();
+  for (const f of body.querySelectorAll('.nhom .field')) if (f.querySelector('input[type=search], input[type=text]')) f.classList.add('tim');
+  // lời dặn dài thu còn hai dòng, chạm vào là hiện đủ; câu báo do mã khác ghi vào (có id) và câu có đường dẫn thì luôn để đủ
+  for (const n of body.querySelectorAll('.nhom > .note, #sheetBody > .note')) if (!n.id && !n.querySelector('a, [id]') && n.textContent.length > 110) { n.classList.add('dai'); n.setAttribute('role', 'button'); n.title = 'Chạm để xem đủ'; }
+}
+// Trang Dữ liệu: tệp đang mở và tệp gần đây đứng đầu; các mục còn lại gộp vào một nhóm, tiêu đề từng mục chỉ còn cho máy đọc màn hình
+function files() {
+  const l = Array.from(body.children).filter(e => e.matches('.nhom')).map(b => [b.previousElementSibling, b]), own = x => /^(Đang mở|Đã mở gần đây)/.test(x[0].textContent), rest = l.filter(x => !own(x)), mine = l.filter(own); if (!rest.length || !mine.length) return;
+  const g = document.createElement('div'), h = document.createElement('h3'); g.className = 'nhom gop'; h.className = 'sec'; h.textContent = 'Kèm theo bản đồ'; const at = rest[0][0];
+  for (const x of mine) { body.insertBefore(x[0], at); body.insertBefore(x[1], at); }
+  body.insertBefore(h, at); body.insertBefore(g, at); for (const x of rest) { x[0].className = 'an-chu'; g.appendChild(x[0]); while (x[1].firstChild) g.appendChild(x[1].firstChild); x[1].remove(); }
+}
+body.addEventListener('click', ev => { const n = ev.target.closest('.note.dai'); if (n) n.classList.remove('dai'); });
+
+// ---------- Mở bảng ----------
+const shade = document.createElement('div'); shade.id = 'toi'; sheet.parentNode.insertBefore(shade, sheet); shade.onclick = () => A.closeSheet();
+const foot = $('sheetFoot'), footOn = () => sheet.classList.toggle('chanb', !foot.hidden); new MutationObserver(footOn).observe(foot, { attributes: true, attributeFilter: ['hidden'] });
+A.hooks.open.push((kind, old) => {
+  const was = sheet.classList.contains('trang'), now = page(kind); sheet.classList.toggle('trang', now); if (now) sheet.classList.remove('mini'); footOn();
+  if (dim(kind)) document.body.dataset.toi = '1'; else delete document.body.dataset.toi;
+  if (kind === 'settings' || kind === 'files') group();
+  if (!old || old === kind || calm() || !body.animate) return;
+  // sang bảng khác khi đang mở: nội dung mới hiện dần, không nháy
+  body.animate([{ opacity: 0, transform: was && now ? 'translateX(10px)' : 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'cubic-bezier(.3,.7,.2,1)' });
+});
+A.hooks.close.push(() => { if (!A.sheetKind) delete document.body.dataset.toi; });
+
+// ---------- Kéo đầu bảng ----------
+// Bảng đi theo ngón tay. Thả ra: kéo sâu hoặc hất nhanh thì đóng, kéo ít thì thu còn tiêu đề (js/gon.js), chưa đủ thì bật về chỗ cũ
+let d = null; const side = () => sheet.offsetLeft > 0;
+head.addEventListener('pointerdown', ev => { d = ev.isPrimary && !side() && !ev.target.closest('input') ? { y: ev.clientY, x: ev.clientX, id: ev.pointerId, t: performance.now(), v: 0, ly: ev.clientY, on: false } : null; });
+document.addEventListener('pointermove', ev => {
+  if (!d || ev.pointerId !== d.id) return; const dy = ev.clientY - d.y, t = performance.now(); if (!d.on) { if (Math.abs(dy) < 6 || Math.abs(ev.clientX - d.x) > Math.abs(dy)) return; d.on = true; sheet.classList.add('keo'); }
+  d.v = d.v * 0.6 + (ev.clientY - d.ly) / Math.max(1, t - d.t) * 0.4; d.ly = ev.clientY; d.t = t; sheet.style.transform = 'translateY(' + (dy > 0 ? dy : dy / 6) + 'px)';
+});
+function drop(ev) {
+  if (!d || ev.pointerId !== d.id) return; const q = d, dy = ev.clientY - q.y; d = null; if (!q.on) return;
+  const h = sheet.offsetHeight, mini = sheet.classList.contains('mini'), go = ev.type === 'pointerup' ? dy > (mini ? 24 : Math.min(260, h * 0.45)) || (q.v > 0.9 && dy > 60) ? 'x' : dy > 40 ? 'd' : dy < -20 ? 'u' : '' : '';
+  sheet.classList.remove('keo'); void sheet.offsetWidth; sheet.style.transform = ''; if (go) Gon.eat();
+  if (go === 'x' || (go === 'd' && sheet.classList.contains('trang') && !/^kk/.test(A.sheetKind))) A.closeSheet(); else if (go === 'd') Gon.mini(true); else if (go === 'u') Gon.mini(false);
+}
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, drop);
+return { page, dim };
 })();
 </script>
 <script>
@@ -20829,6 +21139,13 @@ const Capnhat = (() => {
 const NODE = typeof App === 'undefined';
 // Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
 const NEWS = [
+  { so: 48, ngay: '31/12/2026', ds: [
+    'Giao diện mới: bản đồ tràn hết màn hình, nút tròn và thanh mục nằm nổi bên trên, thấy được nhiều thửa hơn.',
+    'Bảng trượt lên, trượt xuống theo tay: kéo đầu bảng xuống ít thì thu gọn, kéo sâu hoặc vuốt nhanh thì đóng.',
+    'Trang Dữ liệu và Cài đặt chia thành từng nhóm gọn; tệp đang mở nằm trên đầu, câu dặn dài chạm vào mới hiện đủ.',
+    'Nút trên bản đồ chỉ còn hình cho thoáng. Muốn thấy tên nút thì vào Cài đặt, bật Hiện tên dưới nút.',
+    'Bấm Toàn bộ thì bản vẽ nằm trọn trong phần nhìn thấy, không bị thanh trên, thanh dưới che.'
+  ] },
   { so: 47, ngay: '31/12/2026', ds: [
     'Xem ranh thửa trên ảnh Google không cần khóa: vào Dữ liệu, chọn Xem trên Google Earth, xuất cả bản đồ ra tệp KML rồi mở bằng Google Earth.',
     'Xem ảnh Google mới ngay trong ứng dụng, không cần khóa: bấm Lớp, chọn Xem ảnh Google mới. Màn hình chia đôi, kéo bản đồ thửa tới đâu thì ảnh Google chạy theo tới đó.',
@@ -21079,7 +21396,7 @@ function installHtml() {
 function html() {
   return '<p class="note">Chạm một mục để xem cách làm.</p>' +
     sec('di', 'Một buổi đi kiểm kê', ol(['Còn ở nhà có mạng: vào <b>Dữ liệu</b>, chọn <b>Mở bản vẽ</b> để thêm bản đồ. Kiểm tra <b>Kinh tuyến trục</b> trong <b>Cài đặt</b>, và chạy <b>Kiểm tra máy trước khi đi</b> ở cùng chỗ đó.', 'Vào <b>Kiểm kê</b>, lập danh sách thửa từ bảng thu hồi, từ số thửa trên bản đồ hoặc từ tệp Excel. Có phương án đất thì nạp ở nút <b>Phương án đất</b> để tra tên chủ; phụ lục giá cây trồng, nhà, công trình, mồ mả (VBHN 2935, VBHN 01) đã có sẵn ở nút <b>Tra cứu cây, nhà, công trình</b>. Bước này có thể bỏ qua.', 'Ra thực địa, chạm <b>GPS</b>. Dải trên cùng báo bạn đang đứng trên thửa nào.', 'Chạm <b>Kiểm kê</b> ngay trên dải ấy, ghi chủ sử dụng, tài sản, chụp ảnh, quay video. Bấm tên cây rồi <b>Chọn cỡ</b>, gõ đường kính hoặc chu vi vừa đo là ra đúng cỡ trong phụ lục. Ghi tới đâu lưu tới đó.', 'Cần viết biên bản giấy: chạm <b>Chép biên bản</b>, các số liệu của thửa hiện chữ to theo đúng thứ tự trên biên bản. Cần đọc mô tả nhà, công trình, cỡ cây trong phụ lục thì chạm <b>Tra cứu mô tả</b>.', 'Làm xong thì đánh dấu <b>Đã xong</b>; thửa đổi màu trên bản đồ để biết còn sót chỗ nào.', 'Cuối ngày vào <b>Kiểm kê</b>, chọn xuất Excel, lập biên bản Word từng hộ nếu cần, lấy ảnh, video sang máy tính, và <b>Sao lưu</b>.'])) +
-    sec('mo', 'Mở bản vẽ', ol(['Vào <b>Dữ liệu</b> ở hàng nút dưới cùng (hoặc chạm tên bản vẽ ở góc trên bên trái), chọn <b>Mở bản vẽ</b>.', 'Chọn tệp trong máy, Zalo, Google Drive… Dữ liệu chỉ đọc trên máy này, không gửi đi đâu.', 'Vuốt để di chuyển, chụm hai ngón để phóng to thu nhỏ. Lạc mất bản vẽ thì chạm <b>Toàn bộ</b>.']) +
+    sec('mo', 'Mở bản vẽ', ol(['Vào <b>Dữ liệu</b> ở hàng nút dưới cùng (hoặc chạm tên bản vẽ ở góc trên bên trái), chọn <b>Mở bản vẽ</b>.', 'Chọn tệp trong máy, Zalo, Google Drive… Dữ liệu chỉ đọc trên máy này, không gửi đi đâu.', 'Vuốt để di chuyển, chụm hai ngón để phóng to thu nhỏ. Lạc mất bản vẽ thì chạm nút <b>Toàn bộ</b> (khung có dấu cộng) ở cột bên trái.', 'Nút trên bản đồ chỉ có hình. Muốn hiện tên từng nút: vào <b>Cài đặt</b>, bật <b>Hiện tên dưới nút</b>.', 'Kéo đầu bảng xuống một chút để thu gọn, kéo sâu để đóng.']) +
       '<p>Phóng to sâu, có nơi nguồn ảnh vệ tinh không có ảnh rõ hơn. Khi đó ứng dụng phóng to ảnh gần nhất đang có, góc dưới bản đồ ghi <b>Ảnh hết mức rõ</b>: ảnh nền mờ dần nhưng vẫn đúng vị trí, nét bản vẽ và số thửa vẫn rõ.</p>' +
       (ios ? '<p>Tệp nằm trong Zalo: mở tệp, chạm nút <b>Chia sẻ</b>, chọn <b>Lưu vào Tệp</b>; sau đó quay lại đây chọn <b>Mở bản vẽ</b> và tìm tệp trong mục Tệp.</p>'
         : '<p>Tệp nằm trong Zalo: lưu tệp về máy rồi chọn <b>Mở bản vẽ</b>. Nếu đã cài ứng dụng lên màn hình chính, có thể chạm <b>Chia sẻ</b> trên tệp và chọn thẳng Mốc Ranh.</p>') +
