@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-376afd930e">
+<meta name="ban" content="mocranh-9147a28074">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://api.tomtom.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://services.arcgisonline.com https://api.anthropic.com https://nominatim.openstreetmap.org; frame-src https://maps.google.com https://www.google.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -1232,6 +1232,14 @@ body[data-toi] #toi { opacity: 1; pointer-events: auto; }
 #roMer { font-size: 10px; } .pc-g > div > b { font-size: 20px; line-height: 1.35; } .qv-top b { font-size: 16px; } .nt-ts h3 { font-size: 17px; }
 @media (max-width: 380px) { .pc-g > div > b { font-size: 16.5px; line-height: 1.6; letter-spacing: -.02em; } .th-g b { font-size: 17px; } }
 .pc-g > div > b.s { font-size: 16px; letter-spacing: -.02em; } @media (max-width: 380px) { .pc-g > div > b.s { font-size: 14.5px; } }
+/* Nút quay lại nằm cạnh tên bảng */
+#sheet.lui #sheetTitle { padding-left: 38px; }
+#sheet .btn.ve { position: absolute; left: 6px; top: var(--lt, 8px); z-index: 2; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: none !important; box-shadow: none; font-size: 0; }
+#sheet .btn.ve::before { content: ''; position: absolute; left: 18px; top: 16px; width: 11px; height: 11px; border: solid var(--ink); border-width: 0 0 2.2px 2.2px; transform: rotate(45deg); }
+#sheet .btn.ve:active::before { opacity: .5; }
+.row.trong { margin: 0 !important; min-height: 0; height: 0; }
+#sheet[data-kind="sv-c"] #sheetBody { padding-bottom: 10px; }
+@media (max-height: 600px) { #sheet[data-kind="sv-c"] #sheetBody p { font-size: 13.5px; line-height: 1.4; margin: 0 0 4px; } }
 </style>
 </head>
 <body>
@@ -11738,10 +11746,16 @@ A_['sv-photos'] = async () => {
   A.busy(false); const d = new Date();
   await A.save('anh-hien-trang-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.zip', pack, 'application/zip'); if (miss) A.toast('Gói ảnh thiếu ' + miss + ' ảnh không đọc được; xem cột “Tệp ảnh” trong bảng Excel.', 9000);
 };
+// Ghi điểm theo tâm ngắm: bảng khảo sát cao, che mất tâm ngắm, nên thu còn một bảng thấp để ngắm trước rồi mới ghi. Gần góc thửa thì bắt đúng góc; chạm thẳng vào bản đồ cũng được
 A_['sv-center'] = () => {
-  const w = Geo.fromMerc(A.view.cx, A.view.cy), it = add('P', [w[1], w[0]], Object.assign({ src: 'map' }, origin()));
-  said('Đã ghi ' + it.name + ' tại tâm ngắm.'); showItem(it);
+  A.openSheet('sv-c', 'Ghi điểm', '<div class="row"><button type="button" class="btn sm" data-act="sv-list">‹ Danh sách khảo sát</button></div><p>Kéo bản đồ cho tâm ngắm tới đúng chỗ, hoặc chạm thẳng vào chỗ đó. Gần góc thửa thì tự bắt đúng góc.</p><div class="mgo"><button type="button" class="btn pri" data-act="sv-c-ok">Ghi điểm ở đây</button></div>'); A.redraw();
 };
+A_['sv-c-ok'] = () => {
+  const q = A.aimPt(), w = Geo.fromMerc(q.v[0], q.v[1]), it = add('P', [w[1], w[0]], Object.assign({ src: 'map' }, origin()));
+  said('Đã ghi ' + it.name + (q.snapped ? ' đúng điểm bắt được' : '') + ' tại tâm ngắm.'); showItem(it);
+};
+A.hooks.aim.push(() => A.sheetKind === 'sv-c' ? { from: null } : null);
+A.hooks.tap.unshift((vx, vy) => { if (A.sheetKind !== 'sv-c') return false; A.aimTo(A.snapPt(vx, vy)); return true; });
 A_['sv-photo'] = () => { if (!A.gpsOn) A.gpsStart(); $('cam').click(); };          // bật GPS trước để chụp xong là có vị trí
 A_['sv-lib'] = () => lib.click();
 A_['sv-track'] = () => {
@@ -18746,7 +18760,7 @@ A.hooks.files.push(() => {
 });
 function rows() {
   const w = plain(q), seen = new Set(), l = all().sort((a, b) => b.t - a.t).filter(r => { const k = r.kt ? 'kt' : K.keyOf(r); if (seen.has(k)) return false; seen.add(k); return !w || K.hit(r, q) || plain(r.cts || '').includes(w); });
-  return l.length ? '<ul class="list th-d">' + l.slice(0, 200).map(r => { const hs = holders(r), m = mediaIds(hs).slice(-1)[0], t = nIt(hs); return '<li><button type="button" data-act="th-mo" data-r="' + r.id + '"><span class="th-n' + (m ? '" data-id="' + m.id : ' gs-n') + '">' + (!m ? int(t) : K.smallOf(m.id) ? '<img alt="" src="' + K.smallOf(m.id) + '">' : '') + '</span><span><b>' + esc(titleOf(r)) + '</b>' + (r.own ? ' · ' + esc(r.own) : '') + '<br><span class="sub2">' + [t && int(t) + ' tài sản', count(hs).t, r.cts && 'chủ tài sản: ' + esc(r.cts), 'cập nhật ' + K.when(r.t)].filter(Boolean).join(' · ') + '</span></span></button></li>'; }).join('') + '</ul>' + (l.length > 200 ? '<p class="note">Còn ' + int(l.length - 200) + ' chỗ nữa, gõ số thửa hoặc tên để tìm.</p>' : '') : '<p class="note">' + (w ? 'Không có thửa nào khớp.' : 'Chạm vào thửa trên bản đồ rồi bấm Kiểm kê tài sản, Chụp ảnh hoặc Quay video. Tất cả được lưu theo từng thửa và hiện ở đây.') + '</p>';
+  return l.length ? '<ul class="list th-d">' + l.slice(0, 200).map(r => { const hs = holders(r), m = mediaIds(hs).slice(-1)[0], t = nIt(hs); return '<li><button type="button" data-act="th-mo" data-r="' + r.id + '"><span class="th-n' + (m ? '" data-id="' + m.id : ' gs-n') + '">' + (!m ? int(t) : K.smallOf(m.id) ? '<img alt="" src="' + K.smallOf(m.id) + '">' : '') + '</span><span><b>' + esc(titleOf(r)) + '</b>' + (r.own ? ' · ' + esc(r.own) : '') + '<br><span class="sub2">' + [t && int(t) + ' tài sản', count(hs).t, r.cts && 'chủ tài sản: ' + esc(r.cts), 'cập nhật ' + K.when(r.t)].filter(Boolean).join(' · ') + '</span></span></button></li>'; }).join('') + '</ul>' + (l.length > 200 ? '<p class="note">Còn ' + int(l.length - 200) + ' chỗ nữa, gõ số thửa hoặc tên để tìm.</p>' : '') : '<p class="note">' + (w ? 'Không có thửa nào khớp.' : 'Chạm vào thửa trên bản đồ rồi bấm Nhập tài sản, Chụp ảnh hoặc Quay video. Tất cả được lưu theo từng thửa và hiện ở đây.') + '</p>';
 }
 async function minis() { for (const b of Array.from($('sheetBody').querySelectorAll('.th-n[data-id]'))) { if (b.firstChild) continue; const r = K.recs.find(x => x.vd.indexOf(b.dataset.id) >= 0), u = await K.mini(b.dataset.id, !!r); if (!b.isConnected) return; if (u && !b.firstChild) b.innerHTML = '<img alt="" src="' + u + '">'; } }
 function list() {
@@ -20639,9 +20653,20 @@ A.hooks.open.push((kind, old) => {
   if (kind === 'settings' || kind === 'files') group();
   if (!old || old === kind || calm() || !body.animate) return;
   // sang bảng khác khi đang mở: nội dung mới hiện dần, không nháy
-  body.animate([{ opacity: 0, transform: was && now ? 'translateX(10px)' : 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 170, easing: 'cubic-bezier(.3,.7,.2,1)' });
 });
 A.hooks.close.push(() => { if (!A.sheetKind) delete document.body.dataset.toi; });
+
+// ---------- Nút quay lại ----------
+// Nút “‹ …” đứng đầu bảng được đặt lên cạnh tên bảng (vẫn là chính nút ấy, chỉ đổi chỗ bằng CSS): đỡ một dòng, và cuộn xuống dưới vẫn bấm được
+function back() {
+  const b = A.phieu ? null : body.querySelector('.row .btn'), on = !!b && /^‹ ./.test(b.textContent) && !b.closest('.tc-ke, .dm-top'); sheet.classList.toggle('lui', on);
+  if (!on) return; level(); if (b.classList.contains('ve')) return; b.classList.add('ve'); b.title = b.textContent.slice(2); if (b.parentNode.children.length === 1) b.parentNode.classList.add('trong');
+}
+// ngang giữa dòng tên bảng: tên dài hai dòng, máy có tai thỏ thì chỗ ấy khác nhau
+function level() { const t = $('sheetTitle').getBoundingClientRect(), s = sheet.getBoundingClientRect(); if (t.height) sheet.style.setProperty('--lt', Math.round(t.top - s.top - sheet.clientTop + t.height / 2 - 22) + 'px'); }
+if (window.ResizeObserver) new ResizeObserver(level).observe(head);
+new MutationObserver(back).observe(body, { childList: true, subtree: true });
 
 // ---------- Kéo đầu bảng ----------
 // Bảng đi theo ngón tay. Thả ra: kéo sâu hoặc hất nhanh thì đóng, kéo ít thì thu còn tiêu đề (js/gon.js), chưa đủ thì bật về chỗ cũ
@@ -21139,6 +21164,11 @@ const Capnhat = (() => {
 const NODE = typeof App === 'undefined';
 // Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
 const NEWS = [
+  { so: 49, ngay: '31/12/2026', ds: [
+    'Khảo sát, Điểm tại tâm ngắm: bảng thu thấp lại để thấy tâm ngắm, tự bắt đúng góc thửa, rồi mới bấm Ghi điểm ở đây.',
+    'Nút quay lại nằm ngay cạnh tên bảng, cuộn xuống dưới vẫn bấm được, bảng gọn hơn một dòng.',
+    'Chữ thống nhất một kiểu; ô diện tích lớn vẫn nằm trên một dòng ở máy màn hình hẹp.'
+  ] },
   { so: 48, ngay: '31/12/2026', ds: [
     'Giao diện mới: bản đồ tràn hết màn hình, nút tròn và thanh mục nằm nổi bên trên, thấy được nhiều thửa hơn.',
     'Bảng trượt lên, trượt xuống theo tay: kéo đầu bảng xuống ít thì thu gọn, kéo sâu hoặc vuốt nhanh thì đóng.',
