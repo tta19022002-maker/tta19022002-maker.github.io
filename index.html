@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-bfa6aa0aa6">
+<meta name="ban" content="mocranh-10158b95cf">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://api.tomtom.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://services.arcgisonline.com https://api.anthropic.com https://nominatim.openstreetmap.org; frame-src https://maps.google.com https://www.google.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -997,6 +997,10 @@ span#dmB { display: contents; }
 .ab-n { align-items: stretch; }
 .ab-n .btn { flex: 1 1 48px; min-width: 44px; font-size: 22px; }
 .ab-n select { flex: 1 1 84px; min-height: 48px; }
+/* Tiến độ kiểm kê */
+.td-n { margin: 4px 0 8px; } .td-n b { font: 700 26px/1 var(--f-num); }
+.td-l em { float: right; margin-left: 10px; font-style: normal; font-weight: 600; color: var(--ok); }
+.td-k { margin: 8px 0; }
 </style>
 <style>
 /* Kiểu giao diện từ bản 48: bản đồ tràn hết màn hình, nút tròn và các thanh nằm nổi trên bản đồ, trang dữ liệu và cài đặt chia thành từng nhóm.
@@ -15597,6 +15601,7 @@ const HELP = [
 const HELP2 = [
   'Nạp phương án đất: vào “Dữ liệu”, bấm “Nạp phương án đất”, chọn tệp Excel hoặc Word. Mỗi phương án có thể khác cột, ứng dụng tự nhận cột theo tiêu đề; chỗ nào đoán thì nói rõ là đoán.',
   'Chạm vào thửa trên bản đồ: hiện tờ bản đồ, thửa số, chủ sử dụng đất, chủ theo nguồn gốc đất, diện tích đo vẽ, thu hồi, còn lại, loại đất, nguồn gốc, địa chỉ. Chỗ phương án không ghi thì để dấu chấm.',
+  'Biết còn thửa nào chưa kiểm kê: nạp phương án đất rồi vào “Dữ liệu”, bấm “Tiến độ”. Bật GPS thì thửa còn lại gần chỗ bạn đứng nằm trên cùng, chạm vào là tới thửa ấy. Đánh dấu “Đánh dấu trên bản đồ” để thấy thửa còn lại (vòng cam), thửa đã xong (chấm xanh). Chỉ mới có ảnh thì vẫn tính là còn lại; thửa không có gì để ghi thì bấm “Không có tài sản” trên thẻ.',
   'Chu vi, tọa độ góc thửa, xuất tệp, dẫn tới nằm trong mục “Số đo, tọa độ, xuất tệp” ở cuối thẻ.',
   'Chụp ảnh: trên thẻ của thửa, hoặc trên dải báo GPS khi đang đứng trong thửa, bấm “Chụp ảnh”. Bấm nút trắng liên tiếp, ảnh được lưu ngay, không phải xác nhận từng ảnh. Bấm “Xong” khi chụp đủ.',
   'Chụp hoặc quay xong thì điền tên chủ tài sản, xem lại địa chỉ nơi chụp rồi gửi qua Zalo, thư điện tử hoặc tải về máy tính. Tên và địa chỉ được in vào dải chữ dưới ảnh.',
@@ -18259,7 +18264,7 @@ A.hooks.found.push(s => { if (!plans.length || !one(s)) return ''; const r = sea
 // Đi cùng bản sao lưu: máy nhận thêm các phương án chưa có
 A.hooks.bkPut.push(async z => { await ready; if (plans.length) z.add('phuong-an.json', JSON.stringify({ app: 'Mốc Ranh', version: 1, l: flatP() })); return 0; });
 A.hooks.bkGet.push(async (pack1, by) => { const e = by.get('phuong-an.json'); await ready; if (!e) return ''; try { const d = JSON.parse(new TextDecoder('utf-8').decode(await pack1.get(e, 60 * 1048576))), l = loadP(d && d.l).filter(p => !plans.some(x => x.id === p.id || (x.name === p.name && x.t >= p.t))); if (!l.length) return ''; use(l.concat(plans.filter(x => !l.some(p => p.name === x.name))).sort((a, b) => b.t - a.t)); await keep(); return 'Đã lấy ' + l.length + ' phương án đất, ' + int(l.reduce((n, p) => n + p.n, 0)) + ' thửa.'; } catch (x) { return ''; } });
-Object.assign(Core, { find, say, box, openSee: e => { leave(); see(e); }, take, planIn, isPlan, ready, show, see, landOf, doubts, dataOf, row: item, sub1, folded, nayOf, seen: l => { seen = l; } }); Object.defineProperties(Core, { size: { get: size }, plans: { get: () => plans }, imp: { get: () => imp } });
+Object.assign(Core, { goTo, find, say, box, openSee: e => { leave(); see(e); }, take, planIn, isPlan, ready, show, see, landOf, doubts, dataOf, row: item, sub1, folded, nayOf, seen: l => { seen = l; } }); Object.defineProperties(Core, { size: { get: size }, plans: { get: () => plans }, imp: { get: () => imp } });
 return Core;
 })();
 if (typeof module !== 'undefined') module.exports = Phuongan;
@@ -18648,7 +18653,7 @@ A.hooks.card.push((e, ar, title) => {
   const extra = [['Thửa cũ (tờ/thửa)', L.old.join(', ')], ['Số thửa đã chỉnh lý', L.nay.length ? P.nayOf(L.nay) : ''], ['Địa chỉ chủ sử dụng', ad && ad.own && row ? one(row.adr) : ''], ['Điện thoại', row ? one(row.tel) : ''], ['Giấy tờ về đất', row ? one(row.gcn) : '']].concat((row && row.them || []).filter(t => !ad || one(t[0]) !== ad.by)).filter(x => one(x[1])), note = d.innerHTML;
   const c = count(many), top = back + '<div class="th"><div class="th-g">' + cell('Tờ bản đồ', L.to.v) + cell('Thửa số', L.no.v) + cell('Loại đất', L.ld.v, ldS) + '</div>' + own +
     '<div class="th-g th-a">' + area('Đo vẽ', L.dt) + area('Thu hồi', L.th, 'thu') + area('Còn lại', L.cl) + '</div><dl class="th-l">' + line('Nguồn gốc đất', ng || (L.lg && !lg ? L.lg : ''), esc(lg)) + line('Địa chỉ thửa đất', ad ? ad.v : '', ad && !ad.own ? 'theo cột địa chỉ của phương án' : '') + '</dl>' + warn +
-    Gan.ask4(r0) + '<button type="button" class="btn pri th-ts" data-act="gs-tra">' + ICON.ts + '<span>Nhập tài sản<small>Cây, nhà, công trình, vật kiến trúc, mồ mả</small></span></button><div class="th-b">' + btn('th-chup', ICON.cam + 'Chụp ảnh') + btn('th-quay', ICON.vid + 'Quay video') + btn('th-kho', ICON.pic + (c.n ? c.t : 'Ảnh, video')) + '</div>' + (c.n ? '<div class="th-s" id="thS">' + strip(mediaIds(many).reverse().slice(0, 12)) + '</div>' : '') + Gan.card(r0) +
+    Gan.ask4(r0) + '<button type="button" class="btn pri th-ts" data-act="gs-tra">' + ICON.ts + '<span>Nhập tài sản<small>Cây, nhà, công trình, vật kiến trúc, mồ mả</small></span></button>' + Tiendo.card(l) + '<div class="th-b">' + btn('th-chup', ICON.cam + 'Chụp ảnh') + btn('th-quay', ICON.vid + 'Quay video') + btn('th-kho', ICON.pic + (c.n ? c.t : 'Ảnh, video')) + '</div>' + (c.n ? '<div class="th-s" id="thS">' + strip(mediaIds(many).reverse().slice(0, 12)) + '</div>' : '') + Gan.card(r0) +
     (extra.length || note ? '<details class="hd"><summary>Thông tin khác trong phương án</summary><div>' + (extra.length ? '<table class="attrs">' + extra.map(x => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td></tr>').join('') + '</table>' : '') + note + '</div></details>' : '') + (box.innerHTML.trim() ? '<div class="th-x">' + box.innerHTML + '</div>' : '') + '</div>';
   return { title: titleOf({ to: L.to.v, no: L.no.v }), top, open: openMore, after: () => fill($('thS')) };
 });
@@ -18757,7 +18762,7 @@ let q = '';
 const kept = () => K.recs.filter(r => r.ph.length + r.vd.length > 0), all = () => K.recs.filter(r => r.ph.length + r.vd.length + r.items.length > 0), old = () => K.recs.filter(r => !r.kt && (r.note || r.ln || r.st > 1 || r.hs !== null || (r.items.length && r.t0 < Date.UTC(2026, 11, 26, 17)))).length,          // từ bản 40 (26/12/2026) không lập phiếu nữa: tài sản ghi trước ngày ấy là của phiếu cũ
   nIt = l => l.reduce((n, r) => n + r.items.length, 0);
 A.hooks.files.push(() => {
-  const c = count(kept()), n = P.size; return '<h3 class="sec">Phương án đất</h3><ul class="list"><li><button type="button" data-act="pa-open"><b>' + (n ? int(n) + ' thửa trong phương án' : 'Nạp phương án đất') + '</b><br><span class="sub2">' + (n ? 'Tra tên chủ, nạp thêm hoặc xóa phương án' : 'Excel, Word. Chạm vào thửa là ra tên chủ, diện tích thu hồi, còn lại') + '</span></button></li></ul>' +
+  const c = count(kept()), n = P.size; return '<h3 class="sec">Phương án đất</h3><ul class="list"><li><button type="button" data-act="pa-open"><b>' + (n ? int(n) + ' thửa trong phương án' : 'Nạp phương án đất') + '</b><br><span class="sub2">' + (n ? 'Tra tên chủ, nạp thêm hoặc xóa phương án' : 'Excel, Word. Chạm vào thửa là ra tên chủ, diện tích thu hồi, còn lại') + '</span></button></li>' + (n ? Tiendo.line() : '') + '</ul>' +
     '<h3 class="sec">Kiểm kê, ảnh, video theo thửa</h3><ul class="list"><li><button type="button" data-act="th-ds"><b>' + ([nIt(all()) && int(nIt(all())) + ' dòng tài sản', c.t].filter(Boolean).join(', ') || 'Chưa có tài sản, ảnh, video') + (all().length ? ' ở ' + int(new Set(all().map(r => K.keyOf(r))).size) + ' chỗ' : '') + '</b><br><span class="sub2">Xem theo thửa, xuất PDF, Excel, gửi ảnh, video</span></button></li>' + (old() ? '<li><button type="button" data-act="kk-list"><b>Phiếu kiểm kê đã lập trước đây</b><br><span class="sub2">' + int(old()) + ' phiếu, mở để xem và xuất Excel</span></button></li>' : '') + '</ul>';
 });
 function rows() {
@@ -19291,6 +19296,93 @@ A.hooks.draw.push(c => {
 return Object.assign(Core, { to, aim, ask4, card, cell, under, mark, bar, barHtml, leave, list, withItems, sheetOf, get dirty() { return !!wait || (typeof Tracuu !== 'undefined' && typed(page()).length > 0); } });
 })();
 if (typeof module !== 'undefined') module.exports = Gan;
+</script>
+<script>
+'use strict';
+// Tiến độ kiểm kê theo phương án đất: thửa nào đã ghi tài sản, thửa nào còn lại, thửa nào đi xem rồi mà không có tài sản. Danh sách còn lại xếp theo thửa gần chỗ đang đứng.
+// Nửa đầu chạy được trong Node (test/tiendo.test.js).
+const Tiendo = (() => {
+const NODE = typeof App === 'undefined', K = typeof Kiemke !== 'undefined' ? Kiemke : require('./kiemke.js'), { plain, one, keyNo } = K;
+const keyP = e => keyNo(e.to) + '|' + keyNo(e.no);
+// Các thửa của những phương án đang dùng, cái nạp sau đứng trước; mỗi tờ, thửa một mục { k, to, no, l: các dòng của thửa }. Thửa đã có ở phương án nạp sau thì không lấy lại ở phương án trước
+function group(plans) {
+  const m = new Map(); for (const p of plans) { const mine = new Map(); for (const e of p.list) { const k = keyP(e); if (!keyNo(e.no) || m.has(k)) continue; const g = mine.get(k); if (g) g.l.push(e); else mine.set(k, { k, to: e.to, no: e.no, l: [e] }); } mine.forEach((g, k) => m.set(k, g)); } return m;
+}
+// Các mục tra được (kể cả tra theo số thửa trước chỉnh lý) là những thửa nào của phương án
+const keysOf = l => { const s = new Set(); for (const e of l) if (e.cu) for (const [to, no] of e.nay) s.add(keyNo(to) + '|' + keyNo(no)); else s.add(keyP(e)); return Array.from(s); };
+// Dấu “không có tài sản” đi theo tờ, thửa và tên chủ: nạp lại phương án vẫn còn, sang dự án khác trùng số thửa thì không dính
+const markOf = g => g.k + '|' + g.l.map(e => one(plain(e.own))).sort().join(';').slice(0, 200);
+// got: Map khóa thửa -> { ts: số dòng tài sản, anh: số ảnh, video }. Trả về st: 1 đã ghi, 2 không có tài sản, 0 còn lại
+function status(m, got, none) { const n = [0, 0, 0], st = new Map(); m.forEach((g, k) => { const x = got.get(k), s = x && x.ts ? 1 : none.has(markOf(g)) ? 2 : 0; st.set(k, s); n[s]++; }); return { st, n, all: m.size }; }
+const Core = { group, keysOf, keyP, markOf, status };
+if (NODE) return Core;
+
+const A = App, P = Phuongan, $ = A.$, esc = A.esc, X = A.acts, int = v => v.toLocaleString('vi-VN'), LS = 'mocranh.tiendo.';
+const get = k => { try { return localStorage.getItem(LS + k) || ''; } catch (e) { return ''; } }, put = (k, v) => { try { if (v) localStorage.setItem(LS + k, v); else localStorage.removeItem(LS + k); return true; } catch (e) { return false; } };
+const strs = v => Array.isArray(v) ? v.filter(s => typeof s === 'string' && s.length < 400).slice(0, 20000) : []; let none = new Set(); try { none = new Set(strs(JSON.parse(get('khong') || '[]'))); } catch (e) { none = new Set(); }
+const btn = (a, t, c, more) => '<button type="button" class="btn ' + (c || '') + '" data-act="' + a + '"' + (more || '') + '>' + t + '</button>';
+let shown = get('dau') === '1', tab = 0, q = '', max = 100, rowsNow = [];
+const PAGE = 100;
+
+// ---------- Số liệu, chỉ tính lại khi phương án hoặc phiếu thay đổi ----------
+let plots = new Map(), plotsOf = null, nowK = '', now = null;
+function state() {
+  if (plotsOf !== P.plans) { plotsOf = P.plans; plots = group(P.plans); nowK = ''; } const rs = K.recs.filter(r => !r.kt && (r.items.length || r.ph.length || r.vd.length)); let t = 0; for (const r of rs) t += r.t % 1e7 + r.items.length + r.ph.length + r.vd.length; const k = rs.length + '|' + t + '|' + none.size; if (k === nowK) return now;
+  const got = new Map(); for (const r of rs) for (const x of keysOf(P.landOf(r).l)) { const o = got.get(x) || { ts: 0, anh: 0 }; o.ts += r.items.length; o.anh += r.ph.length + r.vd.length; got.set(x, o); }
+  nowK = k; return now = Object.assign(status(plots, got, none), { got });
+}
+// Chỗ ghi số của từng thửa trên bản vẽ đang mở: Map khóa thửa -> [x, y] trên khung nhìn. Số lấy ở lớp có nhiều số nhất trước
+// Số ghi bằng chữ: lấy giữa mép trên của chữ để dấu không đè lên số
+const spot = x => { const b = x.s && x.s.k === 1 && (x.s.tb || x.s.bb); return b && b[2] > b[0] ? [(b[0] + b[2]) / 2, b[3]] : x.v; };
+let at = new Map(), atD = null, atK = '';
+function places() {
+  const D = A.D; if (!D || !D.geo || !P.plans.length) return new Map(); const S = A.S, k = [S.lon0, S.zone, S.datum, P.plans.map(p => p.id).join(), JSON.stringify(K.set.tos || {}), D.layers.map(l => l.visible === false ? 0 : 1).join('')].join('|'); if (atD === D && atK === k) return at;
+  state(); atD = D; atK = k; at = new Map(); for (const l of K.numbers()) { const mine = new Map(); for (const x of l.list) { const a = P.find({ to: x.to, no: x.no, ar: null, pr: null }); if (!a.l.length) continue; for (const key of keysOf(a.l)) if (!at.has(key) && !mine.has(key) && plots.has(key)) mine.set(key, spot(x)); } mine.forEach((v, key) => at.set(key, v)); } return at;
+}
+const gps = () => A.gps && !A.gps.lost && A.gps.v && A.D && A.D.geo ? A.gps.v : null, far = m => m >= 1000 ? (m / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' km' : Math.round(m) + ' m';
+
+// ---------- Danh sách ----------
+const TAB = ['Còn lại', 'Đã ghi', 'Không có tài sản'];
+function pick() {
+  const s = state(), w = plain(q), g = gps(), pl = places(), kf = A.D && A.D.kf || 1, m = w.match(/^(\S+)\s*\/\s*(\S+)$/), l = []; plots.forEach((p, k) => { if (s.st.get(k) !== tab) return; if (w && !(m ? keyNo(p.to) === keyNo(m[1]) && keyNo(p.no) === keyNo(m[2]) : keyNo(p.no) === keyNo(w) || p.l.some(e => plain(e.own).includes(w) || plain(e.own2 || '').includes(w)))) return; const v = pl.get(k); l.push({ p, d: g && v ? Math.hypot(v[0] - g[0], v[1] - g[1]) / kf : null, x: s.got.get(k) }); });
+  const by = new Map(K.sortNo(l.map(o => ({ to: o.p.to, no: o.p.no, t0: 0, o }))).map((r, i) => [r.o, i])); return l.sort((a, b) => tab === 0 && a.d !== b.d ? (a.d === null ? 1 : b.d === null ? -1 : a.d - b.d) : by.get(a) - by.get(b));
+}
+function rowsHtml() {
+  rowsNow = pick(); if (!rowsNow.length) return '<p class="note">' + (q ? 'Không có thửa nào khớp.' : ['Đã ghi hết các thửa trong phương án.', 'Chưa ghi tài sản cho thửa nào. Chạm vào thửa trên bản đồ rồi bấm Nhập tài sản.', 'Chưa có thửa nào. Thửa đi xem rồi mà không có gì thì chạm vào thửa, bấm Không có tài sản.'][tab]) + '</p>';
+  return '<ul class="list td-l">' + rowsNow.slice(0, max).map((o, i) => { const e = o.p.l[0], n = o.p.l.length, th = o.p.l.every(x => x.th !== null) ? o.p.l.reduce((s, x) => s + x.th, 0) : null; return '<li><button type="button" data-act="td-toi" data-i="' + i + '"><b>' + (o.p.to ? 'Tờ ' + esc(o.p.to) + ' · Thửa ' : 'Thửa ') + esc(o.p.no) + '</b>' + (o.d !== null ? '<em>' + far(o.d) + '</em>' : '') + '<br><span class="sub2">' + [esc(e.own || 'chưa ghi tên chủ') + (n > 1 ? ' và ' + (n - 1) + ' chủ khác' : ''), e.ld && esc(e.ld), th !== null && 'thu hồi ' + P.vn(th) + ' m²', o.x && o.x.ts && int(o.x.ts) + ' tài sản', o.x && o.x.anh && int(o.x.anh) + ' ảnh, video'].filter(Boolean).join(' · ') + '</span></button></li>'; }).join('') + '</ul>' + (rowsNow.length > max ? '<div class="row">' + btn('td-nua', 'Xem thêm ' + int(Math.min(PAGE, rowsNow.length - max)) + ' thửa') + '</div>' : '');
+}
+const tabs = () => { const s = state(); return TAB.map((t, i) => '<button type="button" class="chip" data-act="td-tab" data-i="' + i + '" aria-pressed="' + (i === tab) + '">' + t + ' ' + int(s.n[i]) + '</button>').join(''); };
+function show() {
+  const s = state(), w = n => s.all ? n / s.all * 100 : 0; if (!s.all) { A.showFiles(); return; } const near1 = tab === 0 && gps() && places().size;
+  A.openSheet('file-td', 'Tiến độ kiểm kê', '<div class="row">' + btn('th-dl', '‹ Dữ liệu', 'sm') + '</div><p class="td-n"><b>' + int(s.n[1] + s.n[2]) + '</b> / ' + int(s.all) + ' thửa trong phương án đã xong</p><div class="kk-bar" aria-hidden="true"><i style="width:' + w(s.n[1]) + '%;background:var(--ok, #0b6e4f)"></i><i style="width:' + w(s.n[2]) + '%;background:var(--mute)"></i></div>' +
+    '<div class="chips" id="tdT">' + tabs() + '</div><div class="dm-top"><input id="tdQ" type="search" autocomplete="off" placeholder="Số thửa, tờ/thửa hoặc tên chủ" value="' + esc(q) + '"></div>' + (near1 && !q ? '<p class="note">Thửa gần chỗ bạn đứng nằm trên cùng.</p>' : '') + '<div id="tdR">' + rowsHtml() + '</div><label class="chk"><input type="checkbox" id="tdDau"' + (shown ? ' checked' : '') + '> Đánh dấu trên bản đồ: vòng cam là còn lại, chấm xanh là đã xong</label>');
+}
+const redo = () => { $('tdR').innerHTML = rowsHtml(); $('tdT').innerHTML = tabs(); };
+X['td-mo'] = () => { q = ''; tab = 0; max = PAGE; show(); }; X['td-tab'] = el => { tab = +el.dataset.i; max = PAGE; show(); }; X['td-nua'] = () => { max += PAGE; redo(); };
+X['td-toi'] = el => { const o = rowsNow[+el.dataset.i]; if (o) P.goTo(o.p.l[0], (h, v) => A.selectEnt(h, v)); };
+A.changes.tdDau = t => { shown = t.checked; put('dau', shown ? '1' : ''); A.redraw(); };
+$('sheetBody').addEventListener('input', ev => { if (ev.target.id !== 'tdQ') return; q = ev.target.value; max = PAGE; redo(); });
+// Dòng tiến độ ở mục Dữ liệu
+const line = () => { const s = state(); return s.all ? '<li><button type="button" data-act="td-mo"><b>Tiến độ: ' + int(s.n[1] + s.n[2]) + '/' + int(s.all) + ' thửa</b><br><span class="sub2">' + (s.n[0] ? 'Còn ' + int(s.n[0]) + ' thửa chưa ghi, xem thửa nào gần nhất' : 'Đã xong hết các thửa trong phương án') + '</span></button></li>' : ''; };
+
+// ---------- Trên thẻ thửa ----------
+// l: các mục phương án của thửa. Thửa đã ghi tài sản thì thôi
+const mine = l => { state(); return keysOf(l).map(k => plots.get(k)).filter(Boolean); }; let onCard = [];
+function card(l) { onCard = l.length ? mine(l) : []; if (!onCard.length || onCard.some(g => state().st.get(g.k) === 1)) return ''; const on = onCard.every(g => none.has(markOf(g))); return '<div class="row td-k">' + btn('td-khong', on ? '✓ Không có tài sản' : 'Không có tài sản', 'sm', ' aria-pressed="' + on + '"') + '</div>'; }
+X['td-khong'] = () => { if (!onCard.length) return; const on = !onCard.every(g => none.has(markOf(g))); for (const g of onCard) if (on) none.add(markOf(g)); else none.delete(markOf(g)); nowK = ''; const ok = put('khong', none.size ? JSON.stringify(Array.from(none)) : ''); A.showSel(); A.redraw(); if (!ok) A.toast('Máy không cho lưu dấu này, đóng ứng dụng là mất.', 5000); else if (on) A.toast('Đã đánh dấu. Còn ' + int(state().n[0]) + ' thửa chưa ghi.', 3000); };
+
+// ---------- Dấu trên bản đồ ----------
+A.hooks.draw.push(c => {
+  if (!shown || !P.plans.length || !A.D || !A.D.geo) return; const s = state(), tight = plots.size > 1 && A.view.s * (A.D.kf || 1) < 0.6, r = tight ? 3 : 6, up = tight ? 0 : 11; c.save(); c.lineWidth = tight ? 1.5 : 3;
+  places().forEach((v, k) => { const x = A.sx(v[0]), y = A.sy(v[1]) - up; if (x < -9 || x > A.W + 9 || y < -9 || y > A.H + 9) return; const done = s.st.get(k) > 0; c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = done ? '#0b6e4f' : '#fff'; c.fill(); c.strokeStyle = done ? '#fff' : '#d9660a'; c.stroke(); }); c.restore();
+});
+
+// ---------- Sao lưu ----------
+A.hooks.bkPut.push(async z => { if (none.size) z.add('tien-do.json', JSON.stringify({ app: 'Mốc Ranh', version: 1, khong: Array.from(none) })); return 0; });
+A.hooks.bkGet.push(async (pack, by) => { const e = by.get('tien-do.json'); if (!e) return ''; try { const l = strs(JSON.parse(new TextDecoder('utf-8').decode(await pack.get(e, 10485760))).khong).filter(k => !none.has(k)); if (!l.length) return ''; for (const k of l) none.add(k); nowK = ''; put('khong', JSON.stringify(Array.from(none))); return 'Đã lấy dấu “không có tài sản” của ' + int(l.length) + ' thửa.'; } catch (x) { return ''; } });
+return Object.assign(Core, { state, places, line, card, show });
+})();
+if (typeof module !== 'undefined') module.exports = Tiendo;
 </script>
 <script>
 'use strict';
@@ -21166,6 +21258,11 @@ const Capnhat = (() => {
 const NODE = typeof App === 'undefined';
 // Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
 const NEWS = [
+  { so: 51, ngay: '31/12/2026', ds: [
+    'Dữ liệu có thêm Tiến độ: phương án còn bao nhiêu thửa chưa ghi tài sản, thửa gần chỗ bạn đứng nằm trên cùng, chạm vào là tới thửa ấy.',
+    'Đánh dấu tiến độ ngay trên bản đồ: vòng cam là thửa còn lại, chấm xanh là thửa đã xong.',
+    'Thửa đi xem rồi mà không có gì thì bấm Không có tài sản ở thẻ thửa để tính là đã xong.'
+  ] },
   { so: 50, ngay: '31/12/2026', ds: [
     'Nhập tài sản nhanh hơn: đầu trang Tra cứu có sẵn ô nhập cho các loại vừa ghi, sang thửa khác gõ số là xong, không phải tìm lại.',
     'Bấm Thêm thì dòng mới hiện ngay trong danh sách ở chân trang, không còn câu báo che tên trang.',
