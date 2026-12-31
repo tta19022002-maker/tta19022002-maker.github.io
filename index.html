@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-9147a28074">
+<meta name="ban" content="mocranh-bfa6aa0aa6">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://api.tomtom.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://services.arcgisonline.com https://api.anthropic.com https://nominatim.openstreetmap.org; frame-src https://maps.google.com https://www.google.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -798,7 +798,7 @@ body #toast.hi { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 3px)
 .th-do { margin-top: 10px; }
 
 /* ---------- Tra cứu bản gọn ---------- */
-#dmB { display: contents; }
+span#dmB { display: contents; }
 .tc-vb { margin: 4px 0 16px; }
 .tc-vb h3 { margin: 6px 0 0; font: 700 19px/1.2 var(--f-label); }
 .tc-vb .note { margin: 2px 0 8px; }
@@ -1240,6 +1240,7 @@ body[data-toi] #toi { opacity: 1; pointer-events: auto; }
 .row.trong { margin: 0 !important; min-height: 0; height: 0; }
 #sheet[data-kind="sv-c"] #sheetBody { padding-bottom: 10px; }
 @media (max-height: 600px) { #sheet[data-kind="sv-c"] #sheetBody p { font-size: 13.5px; line-height: 1.4; margin: 0 0 4px; } }
+#dmB { margin: 0; }
 </style>
 </head>
 <body>
@@ -17416,8 +17417,9 @@ const LIB = e => !!(e.b && e.b.lib), size1 = l => l.some(e => /Φ|φ|D ?1[.,]3|�
    now = () => nav[nav.length - 1], docName = d => d.lib || D.docs.length > 1 ? d.name : '', where = e => [docName(e.b), e.s].filter(Boolean).join(SEP), tell = l => l.filter(Boolean).join(' · '), unit = e => e.u ? esc(e.u) : 'chưa rõ đơn vị', code = e => e.m && (LIB(e) ? '' : 'mã ') + esc(e.m);
 
 // ---------- Trang gốc: gõ để tìm, hoặc xem theo phụ lục ----------
+const cu = new Map();          // mục của phụ lục -> dòng tài sản đã ghi gần nhất theo mục ấy
 // Các mục vừa dùng ở những phiếu mới sửa, để chọn lại không phải gõ: trong phiếu chỉ nhóm đang mở, ở trang tìm thì mọi nhóm
-function recent(all) { const l = [], had = new Set(), g = K.group, max = all ? 12 : 6; for (const r of K.recs.slice().sort((a, b) => b.t - a.t).slice(0, 80)) for (let i = r.items.length - 1; i >= 0; i--) { const it = r.items[i], e = it.m || it.q ? D.find(it) : null, k = e ? D.keyOf(it) : ''; if (!e || had.has(k) || (!all && e.g && e.g !== g)) continue; had.add(k); l.push(e); if (l.length >= max) return l; } return l; }
+function recent(all) { const l = [], had = new Set(), g = K.group, max = all ? 12 : 6; for (const r of K.recs.slice().sort((a, b) => b.t - a.t).slice(0, 80)) for (let i = r.items.length - 1; i >= 0; i--) { const it = r.items[i], e = it.m || it.q ? D.find(it) : null, k = e ? D.keyOf(it) : ''; if (!e || had.has(k) || (!all && e.g && e.g !== g)) continue; had.add(k); l.push(e); cu.set(e, it); if (l.length >= max) return l; } return l; }
 const again = () => { const t = e => { const x = LIB(e) ? e.w : e.q, s = e.n + (x ? ', ' + x : ''); return s.length > 46 ? s.slice(0, 45).trim() + '…' : s; }; return seen.length ? '<p class="note">Vừa dùng:</p><div class="chips">' + seen.map((e, i) => '<button type="button" class="chip kk-add" data-act="dm-add" data-i="' + i + '">' + esc(t(e)) + '</button>').join('') + '</div>' : ''; };
 const libOn = () => D.docs.some(d => d.lib), HINT = () => !A.phieu ? 'Gõ tên cây, nhà, công trình…' : libOn() ? 'Tên hoặc số thứ tự' : 'Tên hoặc mã';
 function box() {          // trong phiếu: nút tìm và các mục vừa dùng của nhóm đang mở
@@ -17427,7 +17429,7 @@ function box() {          // trong phiếu: nút tìm và các mục vừa dùng
 const memo = new WeakMap(), treeOf = d => { if (!memo.has(d)) memo.set(d, tree(d)); return memo.get(d); };
 function rootHtml() {
   seen = adding ? recent(true) : []; list = []; if (!D.docs.length) return '<p>Chưa có bảng nào để tra. Nạp phụ lục về cây trồng, nhà, công trình, vật kiến trúc (Excel hoặc Word), rồi gõ tên là ra mô tả, đơn vị tính, mã.</p><div class="row">' + btn('dm-open', 'Nạp bảng, phụ lục', 'pri') + '</div>';
-  const by = K.GROUPS.map(g => [g.g, D.ix.filter(x => x.e.g === g.g).length]).filter(x => x[1]); let h = '<p class="note">' + (!libOn() ? 'Gõ tên hoặc mã, không cần gõ dấu. Danh mục có ' : 'Gõ tên hoặc số thứ tự, không cần gõ dấu. ' + (D.own.length ? 'Phụ lục và bảng tự nạp có ' : 'Phụ lục có ')) + int(D.size) + ' mục.</p>' + (adding ? again() : ''); if (!A.phieu) { h = ''; if (Gan.to()) { seen = recent(true); if (seen.length) h = '<p class="note">Vừa ghi:</p><div class="chips">' + seen.map((e, i) => '<button type="button" class="chip" data-act="tc-doc" data-i="' + i + '">' + esc(D.cut(e.n + (LIB(e) && e.o ? ', ' + e.o : ''), 44)) + '</button>').join('') + '</div>'; } }
+  const by = K.GROUPS.map(g => [g.g, D.ix.filter(x => x.e.g === g.g).length]).filter(x => x[1]); let h = '<p class="note">' + (!libOn() ? 'Gõ tên hoặc mã, không cần gõ dấu. Danh mục có ' : 'Gõ tên hoặc số thứ tự, không cần gõ dấu. ' + (D.own.length ? 'Phụ lục và bảng tự nạp có ' : 'Phụ lục có ')) + int(D.size) + ' mục.</p>' + (adding ? again() : ''); if (!A.phieu) { h = ''; if (Gan.to()) { seen = recent(true); const p = now(), m = Math.min(seen.length, 4); if (m) h = '<p class="tc-a">Vừa ghi</p><ul class="list tc-v tc-r gs">' + seen.slice(0, m).map((e, i) => { const it = cu.get(e); return '<li><button type="button" data-act="tc-doc" data-i="' + i + '"><span><b>' + esc(it.n) + '</b></span><small>' + esc(D.cut(it.q || '', 60)) + '</small></button>' + gsO(p, e, i) + gsM(i) + '</li>'; }).join('') + '</ul>' + (seen.length > m ? '<div class="chips">' + seen.slice(m).map((e, i) => '<button type="button" class="chip" data-act="tc-doc" data-i="' + (i + m) + '">' + esc(D.cut(e.n + (LIB(e) && e.o ? ', ' + e.o : ''), 44)) + '</button>').join('') + '</div>' : ''); } }
   if (by.length > 1 && (A.phieu || D.own.length)) h += '<div class="chips" role="group" aria-label="Xem theo nhóm">' + by.map(x => { list.push({ g: x[0] }); return '<button type="button" class="chip" data-act="tc-muc" data-i="' + (list.length - 1) + '">' + esc(x[0]) + ' ' + int(x[1]) + '</button>'; }).join('') + '</div>';
   for (const d of D.docs) if (d.lib) h += libRoot(d); else {
     const t = treeOf(d), row = (a, b, n, name, k) => { list.push({ d, a, b }); return '<li><button type="button" data-act="tc-muc" data-i="' + (list.length - 1) + '"><b>' + esc(name) + '</b><br><span class="sub2">' + tell([n && int(n) + ' mục', k && int(k) + (b === null ? ' đoạn' : ' đoạn ghi chú, hướng dẫn')]) + '</span></button></li>'; }, open = t.reduce((n, x) => n + x.secs.length, 0) <= 24;          // ít phần thì bày luôn tên phần, chạm một lần là tới
@@ -17620,11 +17622,11 @@ X['tc-tay'] = () => { const n = q; if (!K.cur && from && from.form) from.form();
 // ---------- Mở, đi tới, quay lại ----------
 const body = () => { const p = now(); return p.v === 'loai' ? (LIB(p.z.l[0]) ? libHtml(p) : oneHtml(p)) : p.v === 'anh' ? Nhanta.html(p) : p.v === 'dt' ? Dacthu.html(p) : p.v === 'muc' ? partHtml(p) : q ? hitsHtml() : rootHtml(); }, label = () => nav.length > 1 ? '‹ Quay lại' : from ? from.t : A.phieu ? '‹ Danh sách' : '', topBtn = () => label() ? btn('dm-back', label(), 'sm') : '';
 function draw() {
-  A.openSheet('kk-s', !adding ? A.phieu ? 'Tra cứu cây, nhà, công trình' : 'Tra cứu' : libOn() ? 'Tìm trong phụ lục' : 'Tìm trong danh mục', '<div class="dm-top"><span id="dmB">' + topBtn() + '</span><input id="dmQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="' + (A.phieu ? HINT() + ' tài sản' : 'Tìm trong phụ lục đơn giá') + '" placeholder="' + HINT() + '" value="' + esc(q) + '">' + (GS ? '<div id="gsBar"' + (Gan.barHtml() ? '' : ' hidden') + '>' + Gan.barHtml() + '</div>' : '') + '</div><div id="dmR">' + body() + '</div>'); $('sheetBody').scrollTop = now().top || 0; if (now().v === 'anh') Nhanta.fill();
+  A.openSheet('kk-s', !adding ? A.phieu ? 'Tra cứu cây, nhà, công trình' : 'Tra cứu' : libOn() ? 'Tìm trong phụ lục' : 'Tìm trong danh mục', (GS ? '<div class="row" id="dmB">' + topBtn() + '</div><div class="dm-top">' : '<div class="dm-top"><span id="dmB">' + topBtn() + '</span>') + '<input id="dmQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="' + (A.phieu ? HINT() + ' tài sản' : 'Tìm trong phụ lục đơn giá') + '" placeholder="' + HINT() + '" value="' + esc(q) + '">' + (GS ? '<div id="gsBar"' + (Gan.barHtml() ? '' : ' hidden') + '>' + Gan.barHtml() + '</div>' : '') + '</div><div id="dmR">' + body() + '</div>'); $('sheetBody').scrollTop = now().top || 0; if (now().v === 'anh') Nhanta.fill();
 }
 const redraw = () => { const t = $('sheetBody').scrollTop; $('dmR').innerHTML = body(); $('sheetBody').scrollTop = t; };
 A.hooks.close.push(k => { if (k === 'kk-s' && $('dmR') && !A.phieu) now().top = $('sheetBody').scrollTop; });
-const off = () => { if (GS && /^(loai|anh|dt)$/.test(now().v)) Gan.leave(now()); };
+const off = () => { if (GS && /^(goc|loai|anh|dt)$/.test(now().v)) Gan.leave(now()); };
 const go = p => { off(); now().top = $('sheetBody').scrollTop; nav.push(p); draw(); };
 // Đọc một mục: mở đúng loại, đúng cỡ. alone: không qua trang gốc, quay lại là về thẳng chỗ cũ
 function pageOf(e) { const z = kindOf(e.b.list, e), x = e.row || (e.many > 1 ? null : e.of || e); return { v: 'loai', z, at: x ? z.l.indexOf(x) : -1, as: e.as || (e.of && e.n !== e.of.n ? e.n : ''), ten: e.ten || null, d: '', h: '', top: 0 }; }
@@ -17650,9 +17652,9 @@ A.hooks.found.push(s => { const t = one(s); if (!D.size || !/\p{L}{2}/u.test(t))
 X['tc-hit'] = el => { const e = hit[+el.dataset.i]; if (!e) return; open(false, one(($('q') || {}).value)); read(e); }; X['tc-hits'] = el => open(false, el.dataset.q);
 D.ready.then(() => { if ($('dmBox')) $('dmBox').outerHTML = box(); if (A.sheetKind === 'kk-s') draw(); });
 // Cho js/gan.js: trang đang xem, các dòng trên trang, tài sản ứng với một dòng, mở lại mô tả của một tài sản đã ghi
-const itemFor = (e, quiet) => { const p = now(); if (LIB(e)) { const x = chosen(e); if (x.must && !x.of) { if (!quiet) { p.need = true; p.all = true; p.at = p.z.l.indexOf(e); redraw(); ready(e); } return null; } return itemOf(e); } const o = { g: e.g || 'Khác', n: e.n, q: e.q.slice(0, K.QMAX), u: e.u || '' }; if (e.m) o.m = e.m; return o; };
+const itemFor = (e, quiet) => { const p = now(), o0 = p.v === 'goc' ? cu.get(e) : null; if (o0) { const o = { g: o0.g, n: o0.n, q: o0.q, u: o0.u }; if (o0.m) o.m = o0.m; return o; } if (LIB(e)) { const x = chosen(e); if (x.must && !x.of) { if (!quiet) { p.need = true; p.all = true; p.at = p.z.l.indexOf(e); redraw(); ready(e); } return null; } return itemOf(e); } const o = { g: e.g || 'Khác', n: e.n, q: e.q.slice(0, K.QMAX), u: e.u || '' }; if (e.m) o.m = e.m; return o; };
 const show = it => { const e = D.find(it) || PL.first(it.m); if (!e) { A.toast('Không tìm thấy mục này trong phụ lục đang dùng.', 3500); return; } root(); read(e); };
-return Object.assign(Core, { page: now, rows: () => now().v === 'loai' ? now().z.l : now().v === 'anh' ? Nhanta.rows() : now().v === 'dt' ? Dacthu.rows() : [], itemFor, go, read, show, redraw, box, draw, back, open, offer, verb, tab, root });
+return Object.assign(Core, { page: now, rows: () => now().v === 'loai' ? now().z.l : now().v === 'anh' ? Nhanta.rows() : now().v === 'dt' ? Dacthu.rows() : now().v === 'goc' && !q ? seen : [], itemFor, go, read, show, redraw, box, draw, back, open, offer, verb, tab, root });
 })();
 if (typeof module !== 'undefined') module.exports = Tracuu;
 </script>
@@ -19207,10 +19209,10 @@ function gather(p, quiet) {
     const it = Tracuu.itemFor(e, quiet); if (!it) return null; l.push(Object.assign(it, { e: o.e, v: o.v }));
   } return l;
 }
-function put(l) { const d = to(); let n = 0; moi = []; K.jot(d.r, r => { for (const o of l) { const x = add(r.items, Object.assign({}, o)); if (x.cong) { n++; r.items.splice(r.items.indexOf(x.it), 1); r.items.push(x.it); } moi.push(x.it); } }); A.redraw(); A.toast('Đã thêm ' + (l.length === 1 ? l[0].n + ': ' + amount(l[0]) : int(l.length) + ' dòng tài sản') + ' vào ' + titleOf(d.r) + (n ? ', cộng vào dòng cùng cỡ đã có' : '') + '.', 3500); }
+function put(l, yen) { const d = to(); let n = 0; moi = []; K.jot(d.r, r => { for (const o of l) { const x = add(r.items, Object.assign({}, o)); if (x.cong) { n++; r.items.splice(r.items.indexOf(x.it), 1); r.items.push(x.it); } moi.push(x.it); } }); A.redraw(); if (!yen || thu || n) A.toast('Đã thêm ' + (l.length === 1 ? l[0].n + ': ' + amount(l[0]) : int(l.length) + ' dòng tài sản') + ' vào ' + titleOf(d.r) + (n ? ', cộng vào dòng cùng cỡ đã có' : '') + '.', 3500); }
 X['gs-gan'] = () => {
   const p = page(), l = gather(p); if (!l || !l.length) return; const el = document.activeElement; if (el && $('sheetBody').contains(el)) el.blur(); p.sl = {}; p.dq = {};
-  if (to()) { put(l); p.d = p.h = ''; Tracuu.redraw(); bar(); return; } wait = l; Tracuu.redraw(); bar(); A.closeSheet(); A.toast('Chạm vào thửa trên bản đồ để ghi ' + (l.length === 1 ? l[0].n + ': ' + amount(l[0]) : int(l.length) + ' dòng tài sản') + '.', 7000);
+  if (to()) { put(l, true); p.d = p.h = ''; Tracuu.redraw(); bar(); return; } wait = l; Tracuu.redraw(); bar(); A.closeSheet(); A.toast('Chạm vào thửa trên bản đồ để ghi ' + (l.length === 1 ? l[0].n + ': ' + amount(l[0]) : int(l.length) + ' dòng tài sản') + '.', 7000);
 };
 // Rời trang khi còn số đã gõ: có thửa thì gắn luôn, không thì nói là đã bỏ, không để mất trong im lặng
 function leave(p) { if (!typed(p).length) return; const l = gather(p, true); p.sl = {}; if (l && l.length && to()) put(l); else A.toast(to() ? 'Số vừa gõ chưa đủ rõ nên chưa ghi vào thửa.' : 'Số vừa gõ chưa ghi vào thửa nào.', 4000); }
@@ -19239,7 +19241,7 @@ function sayEd() { const t = $('gsSl'), it = ed, s = $('gsSay'); if (!t || !it |
 function list(r, keep) {
   if (r) { const d = to(); aim(r, d && same1(d, r) ? d.e : null); } const d = to(); if (!d) return; r = d.r; const g = houses(r), top = keep ? $('sheetBody').scrollTop : 0, many = g.length > 1, it = r.items, back = undo && undo.r === r ? undo : null; if (it.indexOf(ed) < 0) ed = null;
   const gr = K.GROUPS.map(x => x.g).concat(Array.from(new Set(it.map(x => x.g)))).filter((x, i, a) => a.indexOf(x) === i && it.some(y => y.g === x)), names = Thua.names(r), who = many ? r.own : r.cts;
-  A.openSheet('th-k', titleOf(r), '<div class="row">' + (via ? btn('gs-tro', '‹ Tra cứu tiếp', 'sm') : '') + btn('gs-ve', d.e ? '‹ Thông tin thửa' : '‹ Danh sách', 'sm') + '</div>' + (many ? '<div class="chips" role="group" aria-label="Hộ trên thửa">' + g.map((x, i) => '<button type="button" class="chip" data-act="gs-ho" data-r="' + x.id + '" aria-pressed="' + (x === r) + '">' + esc(nameOf(x)) + ' (' + x.items.length + ')</button>').join('') + '</div>' : nameOf(r) ? '<p class="th-t">' + esc(nameOf(r)) + '</p>' : '') +
+  A.openSheet('th-k', titleOf(r), '<div class="row">' + (via ? btn('gs-tro', '‹ Tra cứu tiếp', 'sm') : '') + btn('gs-ve', (via ? '' : '‹ ') + (d.e ? 'Thông tin thửa' : 'Danh sách'), 'sm') + '</div>' + (many ? '<div class="chips" role="group" aria-label="Hộ trên thửa">' + g.map((x, i) => '<button type="button" class="chip" data-act="gs-ho" data-r="' + x.id + '" aria-pressed="' + (x === r) + '">' + esc(nameOf(x)) + ' (' + x.items.length + ')</button>').join('') + '</div>' : nameOf(r) ? '<p class="th-t">' + esc(nameOf(r)) + '</p>' : '') +
     '<div class="gs-b">' + btn('gs-tra', 'Nhập tiếp<small>Chọn ở Tra cứu</small>', 'pri') + btn('gs-tay', 'Ngoài phụ lục<small>Tự ghi tên, đơn vị</small>') + '</div>' + (back ? '<div class="kk-undo"><span>Đã xóa ' + esc(back.it.n || 'một dòng') + '</span>' + btn('gs-lai', 'Lấy lại', 'sm') + '</div>' : '') +
     (it.length ? gr.map(x => '<p class="tc-b">' + esc(x) + '</p><ul class="list gs-l">' + it.map((y, i) => y.g !== x ? '' : '<li' + (y === ed ? ' class="on"' : '') + '>' + (y === ed ? edHtml(y) : '<button type="button" data-act="gs-sua" data-i="' + i + '">' + rowText(y) + '</button>') + '</li>').join('') + '</ul>').join('') : '<p>Chưa có tài sản nào. Bấm <b>Nhập tiếp</b>, tìm loại cây, nhà, công trình rồi gõ số lượng hoặc diện tích.</p>') +
     (it.length ? '<div class="row th-k">' + btn('gs-pdf', 'Xuất PDF', 'pri') + btn('gs-xls', 'Tệp Excel') + btn('gs-chep', 'Chép chữ') + '</div>' + (it.some(longOf) ? '<label class="chk"><input type="checkbox" id="gsMota"' + (mota ? ' checked' : '') + '> PDF ghi đủ mô tả nhà, công trình như trong văn bản</label>' : '') : '') +
@@ -21164,6 +21166,11 @@ const Capnhat = (() => {
 const NODE = typeof App === 'undefined';
 // Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
 const NEWS = [
+  { so: 50, ngay: '31/12/2026', ds: [
+    'Nhập tài sản nhanh hơn: đầu trang Tra cứu có sẵn ô nhập cho các loại vừa ghi, sang thửa khác gõ số là xong, không phải tìm lại.',
+    'Bấm Thêm thì dòng mới hiện ngay trong danh sách ở chân trang, không còn câu báo che tên trang.',
+    'Trang Tra cứu gọn hơn: nút quay lại nằm cạnh tên trang, ô tìm rộng hết hàng.'
+  ] },
   { so: 49, ngay: '31/12/2026', ds: [
     'Khảo sát, Điểm tại tâm ngắm: bảng thu thấp lại để thấy tâm ngắm, tự bắt đúng góc thửa, rồi mới bấm Ghi điểm ở đây.',
     'Nút quay lại nằm ngay cạnh tên bảng, cuộn xuống dưới vẫn bấm được, bảng gọn hơn một dòng.',
