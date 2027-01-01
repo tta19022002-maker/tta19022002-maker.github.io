@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-2fde8c8b98">
+<meta name="ban" content="mocranh-0cae077a61">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://api.tomtom.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://services.arcgisonline.com https://api.anthropic.com https://nominatim.openstreetmap.org; frame-src https://maps.google.com https://www.google.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -15602,6 +15602,7 @@ const HELP2 = [
   'Nạp phương án đất: vào “Dữ liệu”, bấm “Nạp phương án đất”, chọn tệp Excel hoặc Word. Mỗi phương án có thể khác cột, ứng dụng tự nhận cột theo tiêu đề; chỗ nào đoán thì nói rõ là đoán.',
   'Chạm vào thửa trên bản đồ: hiện tờ bản đồ, thửa số, chủ sử dụng đất, chủ theo nguồn gốc đất, diện tích đo vẽ, thu hồi, còn lại, loại đất, nguồn gốc, địa chỉ. Chỗ phương án không ghi thì để dấu chấm.',
   'Biết còn thửa nào chưa kiểm kê: nạp phương án đất rồi vào “Dữ liệu”, bấm “Tiến độ”. Bật GPS thì thửa còn lại gần chỗ bạn đứng nằm trên cùng, chạm vào là tới thửa ấy. Đánh dấu “Đánh dấu trên bản đồ” để thấy thửa còn lại (vòng cam), thửa đã xong (chấm xanh). Chỉ mới có ảnh thì vẫn tính là còn lại; thửa nhiều chủ thì phải ghi đủ từng chủ (tên hộ trùng tên trong phương án) hoặc bấm “Đã ghi xong cả thửa”; thửa không có gì để ghi thì bấm “Không có tài sản” trên thẻ.',
+  'Thửa nhiều chủ trong phương án: bấm “Nhập tài sản” thì chọn hộ trước, hộ nào đã ghi có số tài sản bên cạnh. Ghi xong một hộ thì bấm “Đổi hộ” ở dải tên thửa, hoặc “Ghi hộ khác” trong danh sách tài sản. Tờ PDF in tài sản riêng từng hộ.',
   'Chu vi, tọa độ góc thửa, xuất tệp, dẫn tới nằm trong mục “Số đo, tọa độ, xuất tệp” ở cuối thẻ.',
   'Chụp ảnh: trên thẻ của thửa, hoặc trên dải báo GPS khi đang đứng trong thửa, bấm “Chụp ảnh”. Bấm nút trắng liên tiếp, ảnh được lưu ngay, không phải xác nhận từng ảnh. Bấm “Xong” khi chụp đủ.',
   'Chụp hoặc quay xong thì điền tên chủ tài sản, xem lại địa chỉ nơi chụp rồi gửi qua Zalo, thư điện tử hoặc tải về máy tính. Tên và địa chỉ được in vào dải chữ dưới ảnh.',
@@ -19143,9 +19144,9 @@ const btn = (act, t, cls, more) => '<button type="button" class="btn' + (cls ? '
 const titleOf = r => [r.to && 'Tờ ' + r.to, r.no ? 'Thửa ' + r.no : 'Thửa chưa có số'].filter(Boolean).join(' · '), empty = r => !r.items.length && !r.ph.length && !r.vd.length && !K.hasNote(r);
 
 // ---------- Thửa đang ghi ----------
-// dich: { r: chỗ giữ số liệu, e: thửa trên bản vẽ, D: bản vẽ lúc chọn }. Là thửa vừa chạm trên bản đồ, hoặc thửa mở từ mục Dữ liệu
+// dich: { r: chỗ giữ số liệu, e: thửa trên bản vẽ, D: bản vẽ lúc chọn, moi: hộ vừa chọn mà chưa ghi gì nên chưa nằm trong kho }. Là thửa vừa chạm trên bản đồ, hoặc thửa mở từ mục Dữ liệu
 let dich = null, wait = null;          // wait: các dòng đã gõ ở Tra cứu mà chưa chọn thửa
-const to = () => { const d = dich; if (!d) return null; if (K.live(d.r)) return d; if (d.e) { if (d.D !== A.D) { dich = null; return null; } d.r = K.keepOf(d.e) || d.r; } return d; };
+const to = () => { const d = dich; if (!d) return null; if (K.live(d.r)) { d.moi = false; return d; } if (d.moi) { if (!d.e || d.D === A.D) return d; dich = null; return null; } if (d.e) { if (d.D !== A.D) { dich = null; return null; } d.r = K.keepOf(d.e) || d.r; } return d; };
 const aim = (r, e) => { dich = r ? { r, e: e || null, D: A.D } : null; };
 const houses = r => K.houses(r).filter(x => !x.kt);
 const planOwner = r => { const L = r.no ? P.landOf(Object.assign({}, r, { own: '' })) : null; return L && L.l.length ? L.l.map(e => Thua.owners(e).cs || Thua.owners(e).og).filter(Boolean).join('; ') : ''; };
@@ -19185,7 +19186,7 @@ A.hooks.enter.push(t => { if (t.dataset.gs === undefined) return false; X['gs-ga
 // ---------- Dải dưới ô tìm: đang ghi vào thửa nào ----------
 function barHtml() {
   const d = to(), n = typed(page()).length; if (!d) return n ? '<span>Chưa chọn thửa để ghi</span>' + btn('gs-gan', 'Chọn thửa', 'sm pri') : ''; const w = nameOf(d.r);
-  return '<span><small>Đang nhập tài sản cho</small><b>' + esc(titleOf(d.r)) + '</b>' + (w ? '<em>' + esc(w) + '</em>' : '') + '</span>' + (n ? btn('gs-gan', 'Thêm' + (n > 1 ? ' ' + n + ' dòng' : ''), 'sm pri') : '<button type="button" class="gs-x" data-act="gs-thoi" aria-label="Thôi ghi vào thửa này">×</button>');
+  return '<span><small>Đang nhập tài sản cho</small><b>' + esc(titleOf(d.r)) + '</b>' + (w ? '<em>' + esc(w) + '</em>' : '') + '</span>' + (!n && planHo(d.r).length > 1 ? btn('gs-chonho', 'Đổi hộ', 'sm') : '') + (n ? btn('gs-gan', 'Thêm' + (n > 1 ? ' ' + n + ' dòng' : ''), 'sm pri') : '<button type="button" class="gs-x" data-act="gs-thoi" aria-label="Thôi ghi vào thửa này">×</button>');
 }
 function bar() { const b = $('gsBar'); if (b) { b.innerHTML = barHtml(); b.hidden = !b.innerHTML; } tray(); }
 // ---------- Khay “Đã nhập” neo ở chân trang Tra cứu ----------
@@ -19231,7 +19232,30 @@ function card(r0) {
   const all = [].concat(...houses(r0).map(r => r.items)), n = all.length; return !n ? '' : '<div class="gs-c"><p class="tc-a">Tài sản kiểm kê (' + int(n) + ')</p><ul class="list gs-l">' + all.slice(0, 4).map(it => '<li><button type="button" data-act="gs-xem">' + rowText(it) + '</button></li>').join('') + '</ul><div class="row">' + btn('gs-xem', n > 4 ? 'Xem cả ' + int(n) + ' dòng' : 'Xem, sửa') + btn('gs-pdf', 'Xuất PDF') + '</div></div>';
 }
 const here = () => { const e = A.sheetKind === 'sel' ? A.sel : null; if (e && K.okEnt(e)) { const r = K.keepOf(K.inPlot(e)); if (!same1(to(), r)) aim(r, K.inPlot(e)); } return to(); };
-X['gs-tra'] = () => { if (!here()) return; if (via) { X['gs-tro'](); return; } Tracuu.root(); }; X['gs-cho'] = () => { const l = wait; if (!l || !here()) return; wait = null; put(l); if (A.sheetKind === 'sel') A.showSel(); }; X['gs-bo'] = () => { wait = null; if (A.sheetKind === 'sel') A.showSel(); };
+X['gs-tra'] = () => { if (!here()) return; if (A.sheetKind === 'sel' && planHo(to().r).length > 1) { chon(); return; } if (via) { X['gs-tro'](); return; } Tracuu.root(); }; X['gs-cho'] = () => { const l = wait; if (!l || !here()) return; wait = null; put(l); if (A.sheetKind === 'sel') A.showSel(); }; X['gs-bo'] = () => { wait = null; if (A.sheetKind === 'sel') A.showSel(); };
+
+// ---------- Thửa nhiều chủ: chọn hộ rồi mới ghi ----------
+// Các chủ của thửa theo phương án, mỗi chủ một mục; h: hộ đã có trong kho trùng tên
+const ten = s => one(plain(s)), tenOf = h => [h.own].concat((h.cts || '').split(';')).map(ten).filter(Boolean);
+function planHo(r) { const L = r.no && P.plans.length ? P.landOf(Object.assign({}, r, { own: '' })) : null; if (!L || L.l.length < 2) return []; const g = houses(r).filter(K.live); return Tiendo.ownersOf({ l: L.l }).filter(o => o.own).map(o => { const ns = [].concat(...o.l.map(e => [e.own, e.own2])).map(s => ten(s || '')).filter(Boolean); return Object.assign(o, { h: g.find(h => h.items.length && tenOf(h).some(n => ns.indexOf(n) >= 0)) || g.find(h => tenOf(h).some(n => ns.indexOf(n) >= 0)) || null }); }); }
+let hoL = [], hoQ = '';
+function hoRows() {
+  const w = ten(hoQ), l = hoL.map((o, i) => [o, i]).filter(x => !w || ten(x[0].own).includes(w) || x[0].l.some(e => ten(e.own2 || '').includes(w))).sort((a, b) => (a[0].n ? 1 : 0) - (b[0].n ? 1 : 0) || a[1] - b[1]);
+  return l.length ? '<ul class="list gs-hl">' + l.map(([o, i]) => { const th = o.l.every(e => e.th !== null && e.th !== undefined) ? o.l.reduce((s, e) => s + e.th, 0) : null, ld = Array.from(new Set(o.l.map(e => one(e.ld)).filter(Boolean))).join(', '); return '<li><button type="button" data-act="gs-vaoho" data-i="' + i + '"><b>' + esc(o.own) + '</b><br><span class="sub2">' + [o.n ? '<b>đã ghi ' + int(o.n) + ' tài sản</b>' : o.plan ? 'chưa ghi' : '', ld && esc(ld), th !== null && o.plan && 'thu hồi ' + P.vn(th) + ' m²', !o.plan && 'hộ tự thêm, không có trong phương án'].filter(Boolean).join(' · ') + '</span></button></li>'; }).join('') + '</ul>' : '<p class="note">Không có hộ nào khớp.</p>';
+}
+function chon() {
+  const d = to(); if (!d) return; const l = planHo(d.r), used = l.map(o => o.h); hoQ = ''; hoL = l.map(o => ({ own: o.own, l: o.l, h: o.h, n: o.h ? o.h.items.length : 0, plan: true })).concat(houses(d.r).filter(h => K.live(h) && used.indexOf(h) < 0 && h.own).map(h => ({ own: h.own, l: [], h, n: h.items.length, plan: false })));
+  A.openSheet('th-h', 'Ghi cho hộ nào?', '<div class="row">' + btn('gs-ve', '‹ ' + (d.e ? 'Thông tin thửa' : 'Danh sách'), 'sm') + '</div><p class="th-t">' + esc(titleOf(d.r)) + ' · đã ghi ' + int(l.filter(o => o.h && o.h.items.length).length) + '/' + int(l.length) + ' chủ</p>' + (hoL.length > 8 ? '<div class="dm-top"><input id="gsHoQ" type="search" autocomplete="off" placeholder="Tên chủ"></div>' : '') + '<div id="gsHoR">' + hoRows() + '</div><div class="row">' + btn('gs-chung', 'Ghi chung cả thửa', 'sm') + btn('gs-them', 'Hộ không có trong phương án', 'sm') + '</div>');
+}
+$('sheetBody').addEventListener('input', ev => { if (ev.target.id === 'gsHoQ') { hoQ = ev.target.value; $('gsHoR').innerHTML = hoRows(); } });
+const vao = (r, moi) => { const e = dich && dich.e; aim(r, e); dich.moi = !!moi; via = false; Tracuu.root(); };
+// Hộ chưa ghi gì thì chỉ nhớ tạm, ghi dòng đầu tiên mới nằm trong kho: chọn rồi bỏ không để lại hộ trống
+X['gs-vaoho'] = el => {
+  const o = hoL[+el.dataset.i], d = to(); if (!o || !d) return; if (o.h) { vao(o.h); return; } const own = o.own.slice(0, 120), g = houses(d.r).filter(K.live), nil = g.find(h => empty(h) && !h.own && !h.cts);
+  if (nil) { K.jot(nil, r => { r.own = own; }, true); vao(nil); } else if (g.length) vao(Object.assign(K.ui.newHo(g[0]), { own }), true); else vao(Object.assign({}, d.r, { own, items: [], ph: [], vd: [] }), true);
+};
+X['gs-chung'] = () => { const d = to(); if (!d) return; const g = houses(d.r).filter(K.live), r = g.find(h => !h.own && !h.cts); if (r) vao(r); else if (g.length) vao(K.ui.newHo(g[0]), true); else vao(d.r); };
+X['gs-chonho'] = () => { if (!store()) return; ed = undo = null; if (to()) chon(); };
 
 // ---------- Danh sách kiểm kê của thửa ----------
 let ed = null, undo = null;          // ed: dòng đang sửa; undo: { it, i, r } dòng vừa xóa
@@ -19250,7 +19274,7 @@ function list(r, keep) {
     '<div class="gs-b">' + btn('gs-tra', 'Nhập tiếp<small>Chọn ở Tra cứu</small>', 'pri') + btn('gs-tay', 'Ngoài phụ lục<small>Tự ghi tên, đơn vị</small>') + '</div>' + (back ? '<div class="kk-undo"><span>Đã xóa ' + esc(back.it.n || 'một dòng') + '</span>' + btn('gs-lai', 'Lấy lại', 'sm') + '</div>' : '') +
     (it.length ? gr.map(x => '<p class="tc-b">' + esc(x) + '</p><ul class="list gs-l">' + it.map((y, i) => y.g !== x ? '' : '<li' + (y === ed ? ' class="on"' : '') + '>' + (y === ed ? edHtml(y) : '<button type="button" data-act="gs-sua" data-i="' + i + '">' + rowText(y) + '</button>') + '</li>').join('') + '</ul>').join('') : '<p>Chưa có tài sản nào. Bấm <b>Nhập tiếp</b>, tìm loại cây, nhà, công trình rồi gõ số lượng hoặc diện tích.</p>') +
     (it.length ? '<div class="row th-k">' + btn('gs-pdf', 'Xuất PDF', 'pri') + btn('gs-xls', 'Tệp Excel') + btn('gs-chep', 'Chép chữ') + '</div>' + (it.some(longOf) ? '<label class="chk"><input type="checkbox" id="gsMota"' + (mota ? ' checked' : '') + '> PDF ghi đủ mô tả nhà, công trình như trong văn bản</label>' : '') + Tiendo.after(r) : '') +
-    '<div class="gs-ho">' + field('gsCt', many ? 'Tên hộ' : 'Chủ tài sản', who, 120, ' autocapitalize="words" placeholder="' + (many ? 'Họ tên chủ hộ' : 'Ghi khi khác chủ sử dụng đất') + '"') + (names.length && !who ? '<div class="chips">' + names.map(s => '<button type="button" class="chip" data-act="gs-ten" data-n="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' : '') + '<div class="row">' + (K.live(r) && !empty(r) ? btn('gs-them', 'Thêm hộ khác trên thửa', 'sm') : '') + (many && empty(r) ? btn('gs-boho', 'Bỏ hộ này', 'sm danger') : '') + '</div></div><p class="note">Đã lưu trên máy, cùng chỗ với ảnh, video của thửa.</p>');
+    '<div class="gs-ho">' + field('gsCt', many ? 'Tên hộ' : 'Chủ tài sản', who, 120, ' autocapitalize="words" placeholder="' + (many ? 'Họ tên chủ hộ' : 'Ghi khi khác chủ sử dụng đất') + '"') + (names.length && !who && !(r.own && planHo(r).length > 1) ? '<div class="chips">' + names.map(s => '<button type="button" class="chip" data-act="gs-ten" data-n="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' : '') + '<div class="row">' + (K.live(r) && !empty(r) ? btn('gs-them', 'Thêm hộ khác trên thửa', 'sm') : '') + (many && empty(r) ? btn('gs-boho', 'Bỏ hộ này', 'sm danger') : '') + '</div></div><p class="note">Đã lưu trên máy, cùng chỗ với ảnh, video của thửa.</p>');
   $('sheetBody').scrollTop = top; if (ed) { sayEd(); const li = $('sheetBody').querySelector('.gs-l .on'); if (li && !keep) li.scrollIntoView({ block: 'center' }); }
 }
 const again = () => list(null, true), change = fn => { const d = to(); if (d) { K.jot(d.r, fn, true); A.redraw(); } };
@@ -19373,7 +19397,7 @@ function next(ks) {
 }
 let nextG = null; const nextBtn = ks => { const x = next(ks); nextG = x && x.g; return !x ? '' : btn('td-tiep', 'Sang thửa ' + esc(x.g.no) + ', cách ' + far(x.d), 'sm'); }; X['td-tiep'] = () => { if (nextG) go(nextG); };
 // Nút ở cuối danh sách tài sản của thửa r
-const after = r => { if (!P.plans.length) return ''; state(); const ks = keysOf(P.landOf(r).l).filter(k => plots.has(k)); if (!ks.length) return ''; const s = state(), p = ks.map(k => s.part.get(k)).find(Boolean), left = ks.some(k => !s.st.get(k)), b = nextBtn(ks); return (left && p ? '<p class="note">Thửa này đã ghi ' + p.join('/') + ' chủ theo phương án.</p>' : '') + (b ? '<div class="row td-k">' + b + '</div>' : ''); };
+const after = r => { if (!P.plans.length) return ''; state(); const ks = keysOf(P.landOf(r).l).filter(k => plots.has(k)); if (!ks.length) return ''; const s = state(), p = ks.map(k => s.part.get(k)).find(Boolean), left = ks.some(k => !s.st.get(k)), b = nextBtn(ks); return (left && p ? '<p class="note">Thửa này đã ghi ' + p.join('/') + ' chủ theo phương án.</p>' : '') + (b || (left && p) ? '<div class="row td-k">' + (left && p ? btn('gs-chonho', 'Ghi hộ khác', 'sm pri') : '') + b + '</div>' : ''); };
 // Bảng tiến độ: mỗi chủ trên mỗi thửa một dòng
 function sheet(m, s) {
   const T = (v, k) => ({ v, s: k || 'text' }), num = v => /^\d{1,9}$/.test(v) ? T(+v, 'int') : T(v), sum = (l, f) => l.every(e => e[f] !== null && e[f] !== undefined) ? T(K.round(l.reduce((t, e) => t + e[f], 0), 1), 'n1') : T(''), C = [['STT', 6], ['Tờ', 7], ['Thửa', 9], ['Chủ sử dụng đất', 32], ['Loại đất', 10], ['Diện tích thu hồi (m²)', 14], ['Tình trạng', 20], ['Dòng tài sản của thửa', 12], ['Ảnh, video của thửa', 12]], out = []; let i = 0;
@@ -21282,6 +21306,11 @@ const Capnhat = (() => {
 const NODE = typeof App === 'undefined';
 // Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
 const NEWS = [
+  { so: 53, ngay: '01/01/2027', ds: [
+    'Thửa nhiều chủ: bấm Nhập tài sản thì chọn hộ ngay từ danh sách trong phương án, tài sản ghi riêng cho hộ đó, không phải gõ tên.',
+    'Danh sách hộ cho thấy hộ nào đã ghi, hộ nào chưa, tìm được theo tên khi thửa có nhiều hộ.',
+    'Đang nhập mà sang hộ bên cạnh thì bấm Đổi hộ ở dải tên thửa, không phải quay ra bản đồ.'
+  ] },
   { so: 52, ngay: '31/12/2026', ds: [
     'Tiến độ tính đúng thửa nhiều chủ: ghi đủ từng chủ trong phương án thì thửa mới được tính là xong, thiếu thì ghi rõ đã ghi mấy chủ.',
     'Ghi xong một thửa có nút sang thẳng thửa còn lại gần nhất, kèm khoảng cách, không phải quay lại danh sách.',
