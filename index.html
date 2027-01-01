@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-0cae077a61">
+<meta name="ban" content="mocranh-69e1eb0f9d">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://api.tomtom.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://services.arcgisonline.com https://api.anthropic.com https://nominatim.openstreetmap.org; frame-src https://maps.google.com https://www.google.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -1245,6 +1245,85 @@ body[data-toi] #toi { opacity: 1; pointer-events: auto; }
 #sheet[data-kind="sv-c"] #sheetBody { padding-bottom: 10px; }
 @media (max-height: 600px) { #sheet[data-kind="sv-c"] #sheetBody p { font-size: 13.5px; line-height: 1.4; margin: 0 0 4px; } }
 #dmB { margin: 0; }
+</style>
+<style>
+/* Bố cục máy tính. Luật nào đụng tới phần có sẵn đều bắt đầu bằng body.pc (js/pc.js gắn khi cửa sổ đủ rộng và dùng chuột), nạp sau style.css và kieu.css; các mục #pc… chỉ có ở bố cục này. Điện thoại không đổi gì.
+   Trên: tên bản vẽ và thanh công cụ có tên nút. Trái: thanh mục. Phải: bảng (#sheet) cao hết cửa sổ. Dưới: thanh trạng thái */
+body.pc { --tabs: 0px; --rail: 64px; --bh: 54px; --st: 30px; padding: 0 0 var(--st) var(--rail); }
+body.pc[data-sheet] { padding-right: var(--pw, 400px); }
+body.pc.full { padding-left: 0; padding-bottom: 0; }
+
+/* ---------- Thanh trên ---------- */
+body.pc #bar { flex: none; height: var(--bh); padding: 4px 8px; border-bottom: 1px solid var(--line); background: var(--panel); pointer-events: auto; }
+body.pc .file { max-width: 228px; min-height: 42px; padding: 4px 14px 4px 10px; border-radius: 8px; background: none; box-shadow: none; }
+body.pc #fileMeta { font-size: 12px; }
+body.pc .acts { gap: 2px; }
+/* các nút công cụ vẫn nằm trong #stage như cũ (mã khác nghe chạm qua #stage), chỉ đặt lên thanh trên */
+body.pc #stage .tools, body.pc #stage .tools.cat { position: fixed; top: 4px; left: calc(var(--rail) + 244px); right: auto; bottom: auto; width: auto; z-index: 4; display: flex; flex-direction: row; gap: 2px; visibility: visible; }          /* display: bảng thống kê trên điện thoại ẩn cột này (style.css), ở đây không vướng bảng nên vẫn để */
+body.pc.full #stage .tools, body.pc.full #stage .tools.cat { display: none; }
+body.pc #stage .tools > button:not(.an):not([hidden]), body.pc #bar .acts button { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 62px; min-width: 0; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; box-shadow: none; }
+body.pc #stage .tools > button[hidden] { display: none !important; }
+body.pc #stage .tools > button svg, body.pc #bar .acts button svg { width: 21px; height: 21px; flex: none; }
+body.pc #stage .tools > button span, body.pc #bar .acts button span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: 12px; font-weight: 400; line-height: 1.1; white-space: nowrap; }
+body.pc #stage .an { display: none; }
+body.pc #stage .tools > button[aria-pressed="true"]:not(.an):not([hidden]) { background: var(--ink); } body.pc #stage .tools > #btnGps.on[aria-pressed="true"]:not(.an) { background: var(--fix); }
+body.pc #bar .acts button:hover, body.pc #stage .tools > button:not([aria-pressed="true"]):hover, body.pc #tabs button:hover, body.pc .file:hover { background: var(--o); }
+body.pc[data-pchep] .file { max-width: 196px; } body.pc[data-pchep] #stage .tools { left: calc(var(--rail) + 206px); }
+body.pc[data-pchep] #stage .tools > button:not(.an):not([hidden]), body.pc[data-pchep] #bar .acts button { width: 40px; }
+body.pc[data-pchep] #stage .tools > button span, body.pc[data-pchep] #bar .acts button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- Bản đồ ---------- */
+body.pc:not([data-doi]) #stage { position: relative; inset: auto; }
+body.pc #cv { cursor: default; } body.pc[data-pcngam] #cv { cursor: crosshair; }
+body.pc #reticle { display: none; }
+body.pc[data-gc] #reticle, body.pc[data-sheet="gc-goc"] #reticle, body.pc[data-sheet="gc-td"] #reticle, body.pc[data-sheet="gps-c"] #reticle { display: block; }
+body.pc #mTake { display: none; }
+body.pc:not([data-gc]) #stage .tools2, body.pc:not([data-gc]) #stage .tools2.cat { display: flex; left: 10px; bottom: 38px; width: auto; border-radius: 12px; }
+body.pc:not([data-gc]) #stage .tools2 button:not(.an):not(.no) { display: flex !important; width: 38px; min-width: 0; height: 38px; }
+body.pc #stage .tools2 button:hover { background: var(--o); }
+body.pc #stand, body.pc #guide, body.pc #hello { left: 12px; right: auto; max-width: min(560px, calc(100% - 24px)); margin: 0; } body.pc #hello { width: 400px; }
+body.pc #gcBar { left: 50%; right: auto; width: min(640px, calc(100% - 24px)); transform: translateX(-50%); }
+body.pc #toast, body.pc #toast.hi { position: absolute; left: 0; right: 0; width: fit-content; max-width: min(620px, calc(100% - 24px)); margin: 0 auto; }
+
+/* ---------- Thanh mục ---------- */
+body.pc #tabs { position: absolute; left: 0; top: 0; bottom: var(--st); width: var(--rail); height: auto; margin: 0; padding: 0; flex-direction: column; justify-content: flex-start; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: var(--panel); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.pc #tabs::before { display: none; }
+body.pc #tabs button { flex: none; height: 60px; border: 0; } body.pc #tabs span { font-size: 12px; font-weight: 400; }
+body.pc #tabs button[aria-current] { background: var(--o); box-shadow: inset 3px 0 0 var(--stake); }
+
+/* ---------- Thanh trạng thái ---------- */
+body.pc #readout, body.pc #readout.open, body.pc #readout.thin { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; width: auto; max-width: none; height: var(--st); margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--panel); box-shadow: none; }
+body.pc #roHead, body.pc #roThin { display: none; }
+body.pc #pcTt { display: flex; align-items: center; gap: 20px; height: 100%; padding: 0 8px 0 12px; font: 400 12.5px/1 var(--f-body); white-space: nowrap; overflow: hidden; }
+#pcTt[hidden] { display: none; }
+body.pc #pcXy, body.pc #pcTl { font-family: var(--f-num); font-variant-numeric: tabular-nums; white-space: pre; }
+body.pc #pcXy { min-width: 218px; } body.pc #pcViec { color: var(--stake); } body.pc #pcTt .r { margin-left: auto; color: var(--mute); }
+body.pc #pcTt button { height: 24px; padding: 0 8px; margin: 0 -8px; border-radius: 6px; font-size: 12.5px; } body.pc #pcTt button:hover { background: var(--o); } body.pc #pcTt .co { font-weight: 600; } body.pc #pcGps.co { color: var(--fix); }
+body.pc #roMore { position: absolute; right: 8px; bottom: calc(var(--st) + 6px); width: 380px; max-height: 50vh; padding: 10px 14px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--vien), var(--lun); } body.pc #roMore [data-act="ro-an"] { display: none; }
+
+/* ---------- Bảng bên phải ---------- */
+body.pc #sheet, body.pc #sheet[data-kind], body.pc #sheet[data-kind].trang:not(.mini) { left: auto; right: 0; top: 0; bottom: var(--st); width: var(--pw, 400px); height: auto; max-height: none; padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0; box-shadow: none; transform: none; transition: none; }
+body.pc.full #sheet, body.pc.full #sheet[data-kind], body.pc.full #sheet[data-kind].trang:not(.mini) { bottom: 0; }
+body.pc #sheet > header, body.pc #sheet.trang:not(.mini) > header { flex: none; min-height: var(--bh); padding: 6px 8px 6px 16px; } body.pc #sheet > header::before, body.pc #sheetMin { display: none !important; }
+body.pc #sheet h2, body.pc #sheet.trang:not(.mini) h2 { font-size: 18px; }
+body.pc #sheet #sheetBody, body.pc #sheet.trang:not(.mini) #sheetBody { flex: 1; min-height: 0; padding-bottom: 16px; }
+body.pc #sheet #sheetFoot, body.pc #sheet.trang #sheetFoot { flex: none; padding-bottom: 8px; }
+body.pc #toi { display: none; }
+body.pc #sheetClose:hover, body.pc #sheet .btn:not(.pri):not(.ve):hover { filter: brightness(.96); }
+#pcKeo { display: none; } body.pc #pcKeo { display: block; position: absolute; left: -4px; top: 0; bottom: 0; z-index: 3; width: 8px; cursor: col-resize; touch-action: none; }
+body.pc #pcKeo:hover, body.pc #pcKeo.on, body.pc #pcKeo:focus-visible { outline: 0; background: linear-gradient(90deg, transparent 2px, var(--stake) 2px, var(--stake) 5px, transparent 5px); }
+/* chuột nhắm chính xác hơn ngón tay: nút, ô nhập thấp lại để thấy được nhiều dòng */
+body.pc #sheet .btn:not(.ve) { min-height: 36px; } body.pc #sheet .btn.sm:not(.ve) { min-height: 32px; } body.pc #sheet .seg button, body.pc #sheet .chip { min-height: 34px; }
+body.pc #sheet .gs-o input { min-height: 36px; font-size: 16px; }
+body.pc #sheetBody input:not([type=checkbox]):not([type=range]):not([type=radio]), body.pc #sheetBody select, body.pc #sheetBody textarea { font-size: 15px; } body.pc #sheetBody .gs-o input { font-size: 16px; }
+.pc-ph { width: 100%; table-layout: fixed; } body.pc .pc-ph td { padding: 7px 4px; text-align: left; font-family: var(--f-body); font-size: 13.5px; } .pc-ph td:first-child { width: 44%; } .pc-ph kbd { font: 600 12.5px/1.3 var(--f-body); }
+
+/* ---------- Bảng lệnh chuột phải, khung thả tệp ---------- */
+#pcMenu { position: fixed; z-index: 20; min-width: 210px; padding: 5px; border-radius: 10px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--vien), 0 8px 26px rgb(0 0 0 / .28); }
+#pcMenu button { display: block; width: 100%; padding: 8px 12px; border-radius: 6px; font-size: 14px; text-align: left; } #pcMenu button:hover, #pcMenu button:focus { outline: 0; background: var(--o); } #pcMenu small { display: block; margin-top: 2px; font: 400 12px/1.3 var(--f-num); color: var(--mute); white-space: pre; }
+#pcTha { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; background: rgb(0 0 0 / .45); } #pcTha[hidden] { display: none; }
+#pcTha.mot { grid-template-columns: 1fr; } #pcTha.mot [data-tha="them"], #pcTha.mot [data-tha="moi"] span { display: none; }
+#pcTha > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 2px dashed var(--mute); border-radius: 16px; background: var(--panel); } #pcTha > div > * { pointer-events: none; } #pcTha b { font-size: 22px; } #pcTha span { color: var(--mute); } #pcTha .on { border-color: var(--stake); background: color-mix(in srgb, var(--stake) 9%, var(--panel)); }
 </style>
 </head>
 <body>
@@ -9074,7 +9153,9 @@ function onLines(ring, segs) {
 const CATCH = [['goc', 'Góc, điểm'], ['giao', 'Giao nhau'], ['keo', 'Giao kéo dài'], ['canh', 'Trên cạnh'], ['vuong', 'Vuông góc'], ['giua', 'Giữa cạnh'], ['tam', 'Tâm tròn']], CATCH0 = 'goc giao keo canh vuong tam', FIRM = { goc: 1, diem: 1, tam: 1, giao: 1, keo: 1 };
 const REACH = { aim: [22, 14], tap: [24, 14], mouse: [15, 10] }, SIDE = 30, DENSE = 4000;          // tầm bắt tới điểm, tới cạnh (điểm ảnh) của tâm ngắm, ngón tay, chuột; tầm chọn cả cạnh; quanh chỗ ngắm nhiều đối tượng hơn DENSE thì phải phóng to
 const batOn = () => S.bat !== 0, batK = () => (typeof S.batK === 'string' ? S.batK : CATCH0).split(' ').filter(Boolean);
-let mWay = 'diem', tug = null, shown = null, trail = [], aimUsed = false, panned = false, hover = null, byMouse = false, dense = false, inDraw = false, aimQ = null, sideQ = null, sideMemo = {}, swapAt = null;
+let mWay = 'diem', tug = null, shown = null, trail = [], aimUsed = false, panned = false, hover = null, byMouse = false, dense = false, inDraw = false, aimQ = null, sideQ = null, sideMemo = {}, swapAt = null, catNow = null;
+// Đang dùng bố cục máy tính (js/pc.js gắn lớp pc); catNow: điểm đang bắt ở chỗ con trỏ, cho thanh trạng thái
+const pcOn = () => document.body.classList.contains('pc');
 // mWay: cách đo đang chọn (diem: chấm điểm, canh: lấy cả cạnh, thua: lấy cả thửa). tug: điểm mà tâm ngắm vừa được hút vào. shown: điểm vừa lấy bằng cách chạm, dấu vàng giữ lại vài giây. aimUsed: đang ngắm bằng tâm ngắm chứ không chạm trực tiếp. swapAt: { m: điểm vừa lấy bằng cách chạm, l: nó và các góc sát bên, i: đang ở góc nào }
 // Công cụ đang mở có chấm điểm không: null là không; from: điểm chấm trước đó, pts: các điểm đã chấm
 function aims() {
@@ -9114,7 +9195,7 @@ function tugTo(q, l, i) {
 }
 // Kéo xong, nhấc tay: hút vào điểm đang bắt. Nhấc ngón hay làm bản đồ nhích thêm vài điểm ảnh, nên lấy điểm đã thấy trên màn hình trước đó một chút
 function pull() {
-  if (!aims() || !dotWay() || !batOn() || follow || anim) return; const t = performance.now() - 70; let k = null; for (const f of trail) if (f.t <= t) k = f;
+  if (!aims() || !dotWay() || !batOn() || follow || anim || (byMouse && pcOn())) return; const t = performance.now() - 70; let k = null; for (const f of trail) if (f.t <= t) k = f;
   const q = k && k.q.snapped && k.s === view.s && Math.hypot(k.cx - view.cx, k.cy - view.cy) * view.s < 8 ? k.q : aimPt(); if (q.snapped) tugTo(q);
 }
 // Các góc khác sát bên điểm đang bắt (nét đôi, góc hai thửa kề nhau): bấm Đổi góc để chuyển lần lượt
@@ -9186,13 +9267,16 @@ function drawSide(b, thin) {
   for (const v of b.ring || thin ? [] : [p[0], p[p.length - 1]]) { const x = sx(v[0]), y = sy(v[1]); level(x, y, () => { ctx.fillStyle = AIM; ctx.fillRect(x - 5, y - 5, 10, 10); ctx.strokeStyle = RIM; ctx.lineWidth = 1.5; ctx.strokeRect(x - 5, y - 5, 10, 10); }); }
 }
 function drawAim() {
-  const a = aims(); let hit = false; sideQ = null;
+  const a = aims(); let hit = false; sideQ = null; catNow = null;
   if (a) {
     const h = hover ? inV(hover[0], hover[1]) : null, at = h ? [ux(h[0]), uy(h[1])] : null, last = measure.length && mode === 'measure' ? measure[measure.length - 1] : null;
     const say = q => { const k = q.snapped && mode === 'measure' ? takenAs(q) : -1; return [q.snapped ? kdSay(q) : '', k >= 0 ? 'điểm ' + (k + 1) : last ? fx(gapPt(last, q), 2) + ' ' + unit() : ''].filter(Boolean).join(' · '); };
     if (dotWay()) {
       drawNear(); const q = aimPt(), now = performance.now(); hit = q.snapped; if (pts.size) { trail.push({ t: now, cx: view.cx, cy: view.cy, s: view.s, q }); while (trail.length > 2 && trail[1].t < now - 400) trail.shift(); }
-      const m = h && catchAt(at[0], at[1], REACH.mouse, a); if (shown && now - shown.t > 2500) shown = null;
+      const m = h && catchAt(at[0], at[1], REACH.mouse, a); if (shown && now - shown.t > 2500) shown = null; catNow = m || null;
+      if (h && last && !pts.size && !(m && takenAs(m) >= 0)) {          // chuột: dây nối từ điểm vừa lấy tới con trỏ, kèm chiều dài
+        const e = m ? m.v : at, x = sx(e[0]), y = sy(e[1]); ctx.beginPath(); ctx.setLineDash([7, 6]); ctx.moveTo(sx(last.v[0]), sy(last.v[1])); ctx.lineTo(x, y); strokes(2); ctx.setLineDash([]); if (!m) level(x, y, () => pill(fx(gapPt(last, freePt(at[0], at[1])), 2) + ' ' + unit(), x, y + above(e)));
+      }
       if (m) drawCatch(m, say(m), true); else if (!h && shown && !aimUsed) drawCatch(shown.q, kdSay(shown.q), true);
       else if (!h && aimUsed) {
         if (last && (!q.snapped || takenAs(q) < 0)) { ctx.beginPath(); ctx.setLineDash([7, 6]); ctx.moveTo(sx(last.v[0]), sy(last.v[1])); ctx.lineTo(sx(q.v[0]), sy(q.v[1])); strokes(2); ctx.setLineDash([]); }
@@ -9326,7 +9410,7 @@ function exactSay() {
   const who = l => l.length === n ? n > 1 ? 'Cả ' + n + ' điểm' : 'Điểm 1' : (l.length > 1 ? 'Các điểm ' : 'Điểm ') + l.slice(0, 6).join(', ') + (l.length > 6 ? '…' : ''), t = ['đúng tọa độ ghi trong bản vẽ', 'nằm đúng trên nét vẽ, tọa độ do ứng dụng tính', 'chấm tự do, không bắt vào nét nào', 'lấy từ GPS'];
   return by.map((l, i) => l.length ? who(l) + ' ' + t[i] + '.' : '').concat(measure.some(m => m.gap) ? 'Nét đứt là đoạn nối thẳng tạm giữa hai cạnh rời.' : '').filter(Boolean).join(' ');
 }
-const measureGuide = () => mWay === 'canh' ? 'Chạm lần lượt vào các cạnh cần đo. Đủ vòng thì ra diện tích.' : mWay === 'thua' ? 'Chạm vào giữa thửa để lấy đủ mọi góc của thửa.'
+const measureGuide = () => pcOn() ? (mWay === 'canh' ? 'Bấm lần lượt vào các cạnh cần đo.' : mWay === 'thua' ? 'Bấm vào giữa thửa để lấy đủ mọi góc.' : 'Bấm vào từng điểm cần đo.' + (batOn() ? ' Dấu vàng là điểm được bắt.' : ' Bắt điểm đang tắt, bấm F3 để bật.')) + ' Ctrl+Z bỏ điểm cuối, Enter là xong.' : mWay === 'canh' ? 'Chạm lần lượt vào các cạnh cần đo. Đủ vòng thì ra diện tích.' : mWay === 'thua' ? 'Chạm vào giữa thửa để lấy đủ mọi góc của thửa.'
   : batOn() ? 'Kéo bản đồ cho tâm ngắm tới gần góc thửa rồi nhấc tay, hoặc chạm thẳng vào góc. Dấu vàng là điểm được bắt.' : 'Chạm vào bản vẽ để đặt điểm đo. Bắt điểm đang tắt nên điểm nằm đúng chỗ chạm.';
 // Chữ trên nút lấy điểm và dòng dưới nút đổi theo chỗ tâm ngắm đang bắt
 function live() {
@@ -9334,6 +9418,10 @@ function live() {
   if (mWay === 'thua') { t = 'Lấy cả thửa ở tâm ngắm'; s = 'Hoặc chạm vào giữa thửa trên bản đồ.'; }
   else if (mWay === 'canh') { const u = aimUsed || hover ? null : lastStep(), w = u && u.alt; t = sideQ ? 'Lấy cạnh ' + sideSay(sideQ) : 'Lấy cạnh ở tâm ngắm'; more = !!w; if (w) k = 'Vừa lấy cạnh ' + sideSay(w.l[w.i]); s = w ? 'Sát bên còn cạnh khác. Lấy nhầm thì bấm Đổi cạnh.' : dense ? 'Chỗ này quá nhiều nét, phóng to thêm.' : sideQ ? 'Cạnh tô vàng trên bản đồ. Hoặc chạm thẳng vào cạnh.' : 'Kéo bản đồ cho tâm ngắm tới gần cạnh, hoặc chạm vào cạnh.'; }
   else { const q = aimPt(); t = q.snapped ? TAKE[q.kd] : 'Thêm điểm ở tâm ngắm'; if (last) { k = 'Điểm ' + n + ' vừa lấy: ' + (last.nm ? kdSay(last).toLowerCase() : tagOf(last)); s = at(last); more = !!c; } else { k = 'Tâm ngắm: ' + (q.snapped ? kdSay(q).toLowerCase() : !batOn() ? 'bắt điểm đang tắt' : dense ? 'phóng to thêm để bắt điểm' : 'chưa bắt vào nét nào'); s = at(q); more = q.snapped && altsOf(q).length > 1; } }
+  if (pcOn()) {          // máy tính: lấy điểm bằng con trỏ, không dùng tâm ngắm
+    const h = hover ? inV(hover[0], hover[1]) : null, w = h && !catNow ? freePt(ux(h[0]), uy(h[1])) : catNow;
+    if (mWay === 'thua') s = 'Bấm vào giữa thửa trên bản đồ.'; else if (mWay === 'canh') { if (!k) s = 'Bấm vào cạnh cần đo.'; } else if (!last) { k = w ? 'Con trỏ: ' + (catNow ? kdSay(catNow).toLowerCase() : !batOn() ? 'bắt điểm đang tắt' : dense ? 'phóng to thêm để bắt điểm' : 'chưa bắt vào nét nào') : ''; s = w ? at(w) : ''; more = false; }
+  }
   put(b, t); put($('mKd'), k); put($('mLive'), s); $('mLive').className = mWay === 'diem' ? '' : 'txt'; $('mAlt').hidden = !more; put($('mAlt'), mWay === 'canh' ? 'Đổi cạnh' : 'Đổi góc');
 }
 function showMeasure() {
@@ -10533,7 +10621,7 @@ const up = e => {
   if (!pts.size && moving) { moving = false; dirty = true; }
   if (turned && view.a && Math.abs(view.a) < SNAP) turnTo(0);
   if (!pts.size && panned) { panned = false; if (e.type === 'pointerup') pull(); }
-  if (tap && !tap.moved && e.type === 'pointerup' && performance.now() - tap.t < 450) {
+  if (tap && !tap.moved && e.type === 'pointerup' && (byMouse ? e.button === 0 : performance.now() - tap.t < 450)) {          // chuột: chỉ nút trái mới chọn, bấm chậm cũng được
     const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); keepTyped();      // đang gõ dở mà chạm bản đồ: ghi chữ vừa gõ, cất bàn phím
     onTap(tap.x, tap.y);
   }
@@ -10551,12 +10639,13 @@ document.addEventListener('pointerdown', e => { downAt = e.target; }, true);
 cv.addEventListener('pointerup', () => { cvUp = performance.now(); }, true);
 for (const t of ['mousedown', 'mouseup', 'click']) document.addEventListener(t, e => { if (e.isTrusted && downAt === cv && e.target !== cv && performance.now() - cvUp < 700) { e.preventDefault(); e.stopPropagation(); } }, true);
 cv.addEventListener('wheel', e => {
-  e.preventDefault(); halt(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0016)); moving = true; dirty = true;
+  e.preventDefault(); halt(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1) * 0.0016));          // deltaMode 1, 2: trình duyệt báo theo dòng, theo trang
+  moving = true; dirty = true;
   clearTimeout(wheelT); wheelT = setTimeout(() => { moving = false; dirty = true; }, 160);
 }, { passive: false });
 function zoomAt(px, py, k) {
   const r = inV(px, py), vx = ux(r[0]), vy = uy(r[1]), ext = Math.max(D.bb[2] - D.bb[0], D.bb[3] - D.bb[1], 1e-6);
-  view.s = Math.max(Math.min(RW, RH) / ext / 400, Math.min(view.s * k, 20000));
+  view.s = Math.max(Math.min(RW, RH) / (pcOn() ? Math.min(ext * 400, Math.max(ext * 20, 50000 / D.kf)) : ext * 400), Math.min(view.s * k, 20000));
   view.cx = vx - (r[0] - W / 2) / view.s; view.cy = vy + (r[1] - H / 2) / view.s;
 }
 // Nét hở e ở sát chỗ chạm là cạnh của vùng a, hoặc nằm gọn trong a (nét nhà, nét chia nhỏ). Nét chạy qua nhiều thửa (đường điện, tim đường, ranh dự án) thì không
@@ -10847,7 +10936,15 @@ function start() {
   if ('serviceWorker' in navigator && window.self === window.top && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   loop();
 }
+// Ảnh khung nhìn hiện tại, vẽ lại ở mật độ k điểm ảnh một điểm màn hình (js/pc.js in ra PDF)
+function shot(k) {
+  const d0 = dpr, h0 = hover, out = document.createElement('canvas'), size = () => { cv.width = Math.round(RW * dpr); cv.height = Math.round(RH * dpr); snap.ok = false; };
+  try { dpr = k; hover = null; moving = false; size(); draw(); out.width = cv.width; out.height = cv.height; out.getContext('2d').drawImage(cv, 0, 0); } finally { dpr = d0; hover = h0; size(); dirty = true; }
+  return out;
+}
 const api = {
+  // cho bố cục máy tính (js/pc.js)
+  openFiles, resize, shot, tapAt: onTap, get aiming() { return aims(); }, get mode() { return mode; }, get batOn() { return batOn(); }, get catching() { return catNow; }, kdSay, get dragging() { return pts.size > 0; }, catchAt: (vx, vy) => catchAt(vx, vy, REACH.mouse, aims()),
   phieu, TILE, BASES, KEEP, tiles, arrange, askSave, share, get tilesOK() { return tilesOK; }, get inClaude() { return inClaude; },
   $, esc, round, fx, vn, dms, dateVN, fold, merLabel, S, saveS, zone, unit, acts, changes, hooks, view,
   gridName, toView, fromView, toLL, fromLL, geomStats, ringArea, fromNorth, unitName, oddNote, centroid, inside, textsIn, entsInBox, selGroup, innerOf, innerEnt, docUnder, layName, col, pick, areaAt, traceAt,
@@ -14802,7 +14899,7 @@ function table() {
     res.layers.map(s => opt(s.id, 'Lớp ' + s.name + ' (' + int(s.no) + '/' + int(s.n) + ' vùng có số)')).join('') + (typeof tkMode === 'number' && !res.layers.some(s => s.id === tkMode) ? opt(tkMode, 'Lớp ' + A.D.layers[tkMode].name) : '') + opt('all', 'Tất cả vùng khép kín') + opt('trace', 'Dò từ các đoạn ranh rời') + '</select></div>' +
     kv([['Tổng số thửa', int(n)], ['Trong ranh', fx(res.tot.I, 1), u], ['Ngoài ranh', fx(res.tot.O, 1), u], ['Diện tích các thửa', fx(res.tot.T, 1), u]]) + (A.D.mp ? '<p class="note">' + esc(TKM()) + '</p>' : A.oddNote()) + (n ? '<p class="note">' + int(full) + ' thửa thu hồi hết, ' + int(n - full) + ' thửa thu hồi một phần.</p>' : '') +
     rem.filter(r => r.w).map(r => '<p class="warn">' + esc(r.t) + '</p>').join('') +
-    '<div class="row">' + btn('gp-xlsx', 'Xuất Excel', 'pri', n ? '' : ' disabled') + btn('gp-dxf', 'Xuất DXF', '', n ? '' : ' disabled') + btn('gp-tsv', 'Sao chép bảng', '', n ? '' : ' disabled') + btn('gp-main', 'Ranh') + '</div>' +
+    '<div class="row">' + btn('gp-xlsx', 'Xuất Excel', 'pri', n ? '' : ' disabled') + btn('gp-dxf', 'Xuất DXF', '', n ? '' : ' disabled') + btn('gp-tsv', 'Sao chép bảng', '', n ? '' : ' disabled') + btn('gp-main', 'Ranh') + '</div>' + (n && typeof Doichieu !== 'undefined' ? Doichieu.line() : '') +
     (n ? '<div class="tblwrap"><table class="gp-t' + (wide ? ' gp-w' : '') + (n > 999 ? ' gp-4' : '') + '"><thead><tr>' + ['STT', 'Số thửa', 'Loại đất', 'Diện tích', 'Trong ranh', 'Ngoài ranh', 'Ghi chú'].map(t => '<th>' + t + '</th>').join('') + '</tr></thead><tbody id="gpRows">' + res.rows.slice(0, shown).map(rowHtml).join('') +
       '</tbody><tfoot><tr' + (!wide && long(res.tot.T) ? ' class="gp-w"' : '') + '><td></td><td>Cộng</td><td></td><td>' + fx(res.tot.T, 1) + '</td><td>' + fx(res.tot.I, 1) + '</td><td>' + fx(res.tot.O, 1) + '</td><td>' + int(n) + ' thửa</td></tr></tfoot></table></div>' +
       (shown < n ? '<div class="row" id="gpMore">' + btn('gp-more', 'Hiện thêm') + '</div><p class="note" id="gpCount">Đang hiện ' + int(shown) + ' trên ' + int(n) + ' thửa. Tệp Excel, DXF và bảng sao chép có đủ tất cả.</p>' : '') : '<p>Không có thửa nào trong ranh theo cách lấy ranh thửa đang chọn. Thử đổi mục “Lấy ranh thửa từ”.</p>') +
@@ -16564,7 +16661,7 @@ const keepLater = r => { forget(r); wait.set('kk:' + r.id, { s: 'kk', id: r.id, 
   el.onclick = () => { if (/^kk/.test(A.sheetKind || '')) A.closeSheet(); else { if (A.sheetKind === 'measure') A.setMode('pick'); showList(); } };
 })();
 const ready1 = new Promise(ok => setTimeout(() => loadAll().then(ok, ok), 0));
-Object.assign(Core, { ui: { F, badge, stHtml, hoName, failHtml, ambHtml, mayHtml, areaSay, photosHtml, thumbs, saidSave, telHtml, face, flip, newHo, closeEd }, mediaOf, videoBlob, addItem, swapItem, again, planOf, locate, openEnt, fillCur, unfill, splitHo, seekNo, numbers, enter, blankRec, landQ, live, said, take: setPages, ready1, showList, showX, showXv, shoot, noteMedia, dropMedia, jot, saveBook, saveSet, outMedia, outSet, hasNote, keepOf, looseRec, okEnt, inPlot, mini, smallOf: id => small.get(id) || '', durOf: id => durs.get(id) || '', srcText, takeFiles: (r, done) => { shotFor = r; gotAll = done; hurry(); lib.click(); }, scoped, scopeText, houses, insideOf, viewOf, enOf, openRec, photoOf, factsOf, lookup, flush, hurry, make, set }); Object.defineProperties(Core, { recs: { get: () => recs }, cur: { get: () => cur }, group: { get: () => grpSel }, edit: { get: () => cur && ed >= 0 ? cur.items[ed] || null : null }, ready: { get: () => loaded }, marks: { get: () => marks }, making: { get: () => making }, fail: { get: () => fail }, seeking: { get: () => seeking }, info: { get: () => info }, importing: { get: () => imp }, made: { get: () => made } });
+Object.assign(Core, { ui: { F, badge, stHtml, hoName, failHtml, ambHtml, mayHtml, areaSay, photosHtml, thumbs, saidSave, telHtml, face, flip, newHo, closeEd }, mediaOf, videoBlob, addItem, swapItem, again, planOf, locate, openEnt, fillCur, unfill, splitHo, seekNo, numbers, enter, blankRec, landQ, live, said, take: setPages, ready1, showList, showX, showXv, shoot, noteMedia, dropMedia, jot, saveBook, saveSet, outMedia, outSet, hasNote, keepOf, looseRec, toOf: d => toOf(docLabel(d)), okEnt, inPlot, mini, smallOf: id => small.get(id) || '', durOf: id => durs.get(id) || '', srcText, takeFiles: (r, done) => { shotFor = r; gotAll = done; hurry(); lib.click(); }, scoped, scopeText, houses, insideOf, viewOf, enOf, openRec, photoOf, factsOf, lookup, flush, hurry, make, set }); Object.defineProperties(Core, { recs: { get: () => recs }, cur: { get: () => cur }, group: { get: () => grpSel }, edit: { get: () => cur && ed >= 0 ? cur.items[ed] || null : null }, ready: { get: () => loaded }, marks: { get: () => marks }, making: { get: () => making }, fail: { get: () => fail }, seeking: { get: () => seeking }, info: { get: () => info }, importing: { get: () => imp }, made: { get: () => made } });
 return Core;
 })();
 if (typeof module !== 'undefined') module.exports = Kiemke;
@@ -19181,7 +19278,17 @@ $('sheetBody').addEventListener('input', ev => {
   for (const q of $('sheetBody').querySelectorAll('input[data-gs="' + t.dataset.gs + '"]')) if (q !== t) q.value = t.value; bar();          // cùng một cỡ hiện ở hai chỗ thì hai ô như nhau
 });
 X['gs-op'] = el => { const t = hot; if (!t || !t.isConnected) return; const o = el.dataset.o, a = t.selectionStart === null ? t.value.length : t.selectionStart, b = t.selectionEnd === null ? a : t.selectionEnd, s = o === '(' || o === ')' ? o : ' ' + o + ' '; t.value = (t.value.slice(0, a) + s + t.value.slice(b)).slice(0, 200); t.focus({ preventScroll: true }); t.setSelectionRange(a + s.length, a + s.length); t.dispatchEvent(new Event('input', { bubbles: true })); };
-A.hooks.enter.push(t => { if (t.dataset.gs === undefined) return false; X['gs-gan'](); return true; });
+// Máy tính: Tab, Enter đi thẳng từ ô số lượng này sang ô kế tiếp, khỏi qua các nút phép tính. Dấu cộng, nhân thì gõ ngay trong ô
+const pc = () => document.body.classList.contains('pc');
+function ke(i, d) {          // ô đứng sau (d = 1) hoặc trước (d = -1) ô của dòng i; một dòng hiện ở hai chỗ thì tính một lần
+  const l = Array.from($('sheetBody').querySelectorAll('input[data-gs]')).filter(t => t.offsetParent), k = l.map(t => t.dataset.gs === i), at = d > 0 ? k.lastIndexOf(true) : k.indexOf(true); return at < 0 ? null : l[at + d] || null;
+}
+const sangO = t => { t.focus({ preventScroll: true }); t.select(); t.scrollIntoView({ block: 'nearest' }); };
+$('sheetBody').addEventListener('keydown', ev => { const t = ev.target; if (ev.key !== 'Tab' || ev.ctrlKey || ev.altKey || t.dataset.gs === undefined || !pc()) return; const n = ke(t.dataset.gs, ev.shiftKey ? -1 : 1); if (n) { ev.preventDefault(); sangO(n); } });
+A.hooks.enter.push(t => {
+  if (t.dataset.gs === undefined) return false; const i = t.dataset.gs; X['gs-gan'](); if (!pc() || A.sheetKind !== 'kk-s' || typed(page()).length) return true;          // còn số chưa ghi được: con trỏ đã nằm ở ô cần sửa
+  const n = ke(i, 1) || $('sheetBody').querySelector('input[data-gs="' + i + '"]'); if (n) sangO(n); return true;
+});
 
 // ---------- Dải dưới ô tìm: đang ghi vào thửa nào ----------
 function barHtml() {
@@ -19431,6 +19538,79 @@ A.hooks.bkGet.push(async (pack, by) => { const e = by.get('tien-do.json'); if (!
 return Object.assign(Core, { state, places, line, card, after, sheet, show });
 })();
 if (typeof module !== 'undefined') module.exports = Tiendo;
+</script>
+<script>
+'use strict';
+// Đối chiếu phần thu hồi tính trên bản vẽ với phương án đất: thửa nào của ai, lệch bao nhiêu m², thửa nào thiếu một bên; xuất Excel mỗi chủ một dòng.
+// Nửa đầu tính toán thuần, chạy được trong Node (test/doichieu.test.js).
+const Doichieu = (() => {
+const NODE = typeof App === 'undefined', T0 = NODE ? require('./tiendo.js') : Tiendo;
+const one = s => String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim(), r1 = v => Math.round((v + Math.sign(v) * 2e-7) * 10) / 10, sumOf = (l, f) => l.length && l.every(e => typeof e[f] === 'number' && isFinite(e[f])) ? r1(l.reduce((s, e) => s + e[f], 0)) : null;
+// Lệch đáng xem: quá 1 m² và quá 1%. Đây là mức để lọc cho dễ nhìn, không phải sai số cho phép theo quy định
+const LECH = (a, b) => Math.abs(a - b) > Math.max(1, 0.01 * Math.abs(b)) + 1e-6;
+// rows: [{ no, to, land, rT, rI, rO }] m² đã làm tròn; find(row): { l, by, other } như Phuongan.find; plots: các thửa của phương án (Tiendo.group)
+// Một thửa của phương án có thể ứng với nhiều hình trên bản vẽ (thửa bị đường chia đôi): cộng lại rồi mới so
+function match(rows, find, plots) {
+  const by = new Map(), out = []; let tos = new Set();
+  rows.forEach((r, i) => {
+    const a = r.no ? find(r) : null, l = a ? a.l : [], ks = T0.keysOf(l).filter(k => plots.has(k));
+    if (ks.length !== 1 || a.cu) { out.push({ st: r.no ? (ks.length || (a && a.cu) ? 'cu' : a && a.other && a.other.length ? 'to' : 'thieu') : 'so', rows: [r], ix: [i], l, g: null }); return; }
+    const k = ks[0]; let o = by.get(k); if (!o) { by.set(k, o = { st: '', rows: [], ix: [], l: plots.get(k).l, g: plots.get(k), chung: a.by === 'số' }); out.push(o); } o.rows.push(r); o.ix.push(i); if (o.g.to) tos.add(o.g.to);
+  });
+  for (const o of out) { o.T = r1(o.rows.reduce((s, r) => s + r.rT, 0)); o.I = r1(o.rows.reduce((s, r) => s + r.rI, 0)); o.O = r1(o.T - o.I); if (!o.g) continue; o.th = sumOf(o.l, 'th'); o.d = o.th === null ? null : r1(o.I - o.th); o.st = o.th === null ? 'trong' : LECH(o.I, o.th) ? 'lech' : 'khop'; }
+  // thửa phương án có thu hồi mà trong ranh trên bản vẽ không thấy; chỉ xét các tờ có trên bản vẽ này
+  plots.forEach((g, k) => { if (by.has(k) || (g.to && tos.size && !tos.has(g.to)) || !tos.size) return; const th = sumOf(g.l, 'th'); if (th === 0) return; out.push({ st: 'vang', rows: [], ix: [], l: g.l, g, T: null, I: null, O: null, th, d: null }); });
+  return out;
+}
+const TEN = { lech: 'Lệch', vang: 'Có trong phương án, chưa thấy trong ranh', thieu: 'Không có trong phương án', to: 'Chưa rõ tờ', cu: 'Số thửa cũ', so: 'Chưa đọc được số thửa', trong: 'Phương án chưa ghi thu hồi', khop: 'Khớp' }, THU = ['lech', 'vang', 'thieu', 'to', 'cu', 'so', 'trong', 'khop'];
+const count = l => { const n = {}; for (const k of THU) n[k] = 0; for (const o of l) n[o.st]++; return n; };
+function say(o) {
+  const a = []; if (o.rows.length > 1) a.push('thửa gồm ' + o.rows.length + ' phần trên bản vẽ, đã cộng lại'); if (o.chung) a.push('khớp theo số thửa, chưa rõ số tờ của bản vẽ');
+  if (o.st === 'lech') a.push('bản vẽ ' + (o.d > 0 ? 'nhiều' : 'ít') + ' hơn phương án'); else if (o.st !== 'khop') a.push(TEN[o.st].toLowerCase()); return a.join('; ');
+}
+const HEAD = [['STT', 6], ['Tờ', 7], ['Thửa', 9], ['Chủ sử dụng đất', 32], ['Loại đất', 10], ['Diện tích thửa trên bản vẽ (m²)', 14], ['Trong ranh trên bản vẽ (m²)', 14], ['Ngoài ranh trên bản vẽ (m²)', 14], ['Diện tích đo vẽ theo phương án (m²)', 14], ['Thu hồi theo phương án (m²)', 14], ['Còn lại theo phương án (m²)', 14], ['Chênh lệch thu hồi (m²)', 13], ['Kết quả', 20], ['Ghi chú', 44]];
+// Mỗi chủ một dòng; số của bản vẽ và chênh lệch là của cả thửa nên chỉ ghi ở dòng đầu, dòng sau để trống, cộng cột không bị đếm hai lần
+function sheet(list, sub) {
+  const T = (v, s) => ({ v, s: s || 'text' }), num = v => /^[1-9]\d{0,8}$/.test(v) ? T(+v, 'int') : T(v), n1 = v => v === null || v === undefined ? T('') : T(v, 'n1'), out = []; let i = 0; const tot = [0, 0, 0, 0, 0];
+  for (const o of list) {
+    const os = o.l.length ? T0.ownersOf({ l: o.l }) : [{ own: '', l: [] }], r = o.rows[0] || {}, to = o.g ? o.g.to : one(r.to), no = o.g ? o.g.no : r.no || '......';
+    os.forEach((w, k) => { const f = k === 0, L = o.g ? w.l : [], v = ['dt', 'th', 'cl'].map(x => sumOf(L, x)); if (f) { tot[0] += o.T || 0; tot[1] += o.I || 0; tot[2] += o.O || 0; } tot[3] += v[1] || 0; tot[4] += v[2] || 0;
+      out.push([T(++i, 'int'), num(to), num(no), T(w.own || (o.g ? 'chưa ghi tên chủ' : '')), T(L.length ? one(L.map(e => e.ld).filter((x, j, a) => one(x) && a.indexOf(x) === j).join(', ')) : r.land || ''), f ? n1(o.T) : T(''), f ? n1(o.I) : T(''), f ? n1(o.O) : T(''), n1(v[0]), n1(v[1]), n1(v[2]), f ? n1(o.d) : T(''), T(f ? TEN[o.st] : ''), T(f ? [os.length > 1 ? 'thửa ' + os.length + ' chủ' : '', say(o)].filter(Boolean).join('; ') : '')]); });
+  }
+  const C = HEAD.length, e = s => HEAD.map(() => T('', s)), rows = [], merges = [], line = (v, s) => { const r = e(s); r[0] = T(v, s); rows.push(r); merges.push('A' + rows.length + ':N' + rows.length); };
+  line('ĐỐI CHIẾU DIỆN TÍCH THU HỒI GIỮA BẢN VẼ VÀ PHƯƠNG ÁN ĐẤT', 'title'); for (const s of sub || []) line(s, 'sub'); rows.push(HEAD.map(() => null)); rows.push(HEAD.map(c => T(c[0], 'head'))); const freeze = rows.length;
+  const t = e('total'); t[0] = T('Tổng cộng', 'total'); [[5, 0], [6, 1], [7, 2], [9, 3], [10, 4]].forEach(x => { t[x[0]] = T(r1(tot[x[1]]), 'total1'); }); const all = rows.concat(out, [t]); merges.push('A' + all.length + ':E' + all.length);
+  all.push(HEAD.map(() => null)); for (const s of ['Chênh lệch = trong ranh trên bản vẽ − thu hồi theo phương án, tính cho cả thửa, ghi ở dòng chủ đầu tiên.', '“Lệch” là chênh quá 1 m² và quá 1% so với phương án; mức này chỉ để lọc cho dễ xem, không phải sai số cho phép theo quy định.', 'Số liệu tính từ bản vẽ số, dùng để tham khảo và đối chiếu; không thay thế kết quả đo đạc, trích đo địa chính.']) { const r = e('note'); r[0] = T(s, 'note'); all.push(r); merges.push('A' + all.length + ':N' + all.length); }
+  return { name: 'Đối chiếu phương án', widths: HEAD.map(c => c[1]), rows: all, merges, freeze, landscape: true, cols: C };
+}
+const Core = { match, count, sheet, say, TEN, THU, LECH };
+if (NODE) return Core;
+
+const A = App, P = Phuongan, K = Kiemke, $ = A.$, esc = A.esc, X = A.acts, int = v => v.toLocaleString('vi-VN'), m1 = v => P.vn(v), btn = (a, t, c, more) => '<button type="button" class="btn ' + (c || '') + '" data-act="' + a + '"' + (more || '') + '>' + t + '</button>';
+let list = [], tab = '', max = 200, top = 0, memo = null;
+function take() {
+  const res = Gpmb.result; if (!res || !P.plans.length) return null; if (memo && memo.res === res && memo.ps === P.plans && memo.tos === JSON.stringify(K.set.tos || {})) return memo.l;
+  const plots = T0.group(P.plans), toR = r => { const e = r.f && r.f.e; return one(r.sheet) || K.toOf(e ? A.docOf(e) : A.docs.length === 1 ? A.docs[0] : null); };
+  const l = match(res.rows.map(r => ({ no: one(r.no), to: toR(r), land: r.land, rT: +r.rT.toFixed(1), rI: +r.rI.toFixed(1), rO: +r.rO.toFixed(1), r })), r => P.find({ to: r.to, no: r.no, ar: r.r.T, pr: null }), plots); memo = { res, ps: P.plans, tos: JSON.stringify(K.set.tos || {}), l }; return l;
+}
+// Dòng ở bảng thống kê
+function line() { const l = take(); if (!l) return ''; const n = count(l), bad = l.length - n.khop; return '<ul class="list"><li><button type="button" data-act="dc-mo"><b>Đối chiếu với phương án đất</b><br><span class="sub2">' + (bad ? int(n.khop) + ' thửa khớp, ' + int(bad) + ' thửa cần xem' : 'Cả ' + int(n.khop) + ' thửa đều khớp') + '</span></button></li></ul>'; }
+const names = o => { const w = o.l.length ? T0.ownersOf({ l: o.l }) : []; return w.length ? (w[0].own || 'chưa ghi tên chủ') + (w.length > 1 ? ' và ' + (w.length - 1) + ' chủ khác' : '') : ''; };
+function rowsHtml() {
+  const l = list.map((o, i) => [o, i]).filter(x => x[0].st === tab); if (tab === 'lech') l.sort((a, b) => Math.abs(b[0].d) - Math.abs(a[0].d));
+  return '<ul class="list td-l dc-l">' + l.slice(0, max).map(([o, i]) => { const r = o.rows[0] || {}, to = o.g ? o.g.to : r.to, no = o.g ? o.g.no : r.no; return '<li><button type="button" data-act="dc-toi" data-i="' + i + '"><b>' + esc([to && 'Tờ ' + to, no ? 'Thửa ' + no : 'Chưa có số thửa'].filter(Boolean).join(' · ')) + '</b>' + (o.d !== null && o.d !== undefined && o.st !== 'khop' ? '<em>' + (o.d > 0 ? '+' : '−') + m1(Math.abs(o.d)) + ' m²</em>' : '') + (names(o) ? '<br><span class="sub2">' + esc(names(o)) + '</span>' : '') + '<br><span class="sub2">' + esc([o.I !== null && 'bản vẽ ' + m1(o.I), o.th !== null && o.th !== undefined && 'phương án ' + m1(o.th)].filter(Boolean).join(' · ') + ' m²') + (o.rows.length > 1 || o.chung ? '<br>' + esc(say(o)) : '') + '</span></button></li>'; }).join('') + '</ul>' + (l.length > max ? '<div class="row">' + btn('dc-nua', 'Hiện thêm') + '</div>' : '');
+}
+function show() {
+  const l = take(); if (!l) { X['gp-tk'](); return; } list = l; const n = count(l), on = THU.filter(k => n[k]); if (!n[tab]) tab = on[0];
+  A.openSheet('gpmb-dc', 'Đối chiếu với phương án đất', '<div class="row">' + btn('gp-tk', '‹ Thống kê', 'sm') + '</div><p class="td-n"><b>' + int(n.khop) + '</b> / ' + int(l.length) + ' thửa khớp diện tích thu hồi</p><div class="chips">' + on.map(k => '<button type="button" class="chip" data-act="dc-tab" data-k="' + k + '" aria-pressed="' + (k === tab) + '">' + TEN[k] + ' ' + int(n[k]) + '</button>').join('') + '</div><div id="dcR">' + rowsHtml() + '</div><div class="row">' + btn('dc-xls', 'Xuất Excel', 'pri') + '</div><p class="note">“Lệch” là chênh quá 1 m² và quá 1%. Mức này để lọc cho dễ xem, không phải sai số cho phép theo quy định.</p>');
+  if (top) { $('sheetBody').scrollTop = top; top = 0; }
+}
+X['dc-mo'] = () => { tab = ''; max = 200; show(); }; X['dc-tab'] = el => { tab = el.dataset.k; max = 200; show(); }; X['dc-nua'] = () => { max += 200; $('dcR').innerHTML = rowsHtml(); };
+X['dc-toi'] = el => { const o = list[+el.dataset.i]; if (!o) return; top = $('sheetBody').scrollTop; if (o.ix.length) X['gp-row']({ dataset: { i: String(o.ix[0]) } }); else P.goTo(o.l[0], (h, v) => A.selectEnt(h, v)); };
+X['dc-xls'] = async () => { let u = null; try { u = Xlsx.write([sheet(list, ['Bản vẽ: ' + A.docs.map(d => d.name).slice(0, 4).join(', '), 'Phương án: ' + P.plans.map(p => p.name).join(', '), 'Lập ' + A.dateVN(new Date())])], { title: 'Đối chiếu diện tích thu hồi' }); } catch (e) { A.toast('Không lập được tệp: ' + (e && e.message ? e.message : 'lỗi không rõ') + '.', 6000); return; } const d = new Date(), p2 = v => (v < 10 ? '0' : '') + v; await A.save('doi-chieu-thu-hoi-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '.xlsx', u, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); };
+return Object.assign(Core, { line, show, take });
+})();
+if (typeof module !== 'undefined') module.exports = Doichieu;
 </script>
 <script>
 'use strict';
@@ -21299,6 +21479,166 @@ if (typeof module !== 'undefined') module.exports = Doiman;
 </script>
 <script>
 'use strict';
+// Bố cục máy tính (hình dáng ở pc.css): thanh mục dọc bên trái, bảng bên phải kéo đổi được bề rộng, thanh trạng thái theo con trỏ, phím tắt, bảng lệnh chuột phải, khung thả tệp, in khung nhìn ra PDF.
+// Chỉ chạy khi cửa sổ đủ rộng và dùng chuột; điện thoại, cửa sổ hẹp không gắn lớp pc nên giữ nguyên như cũ
+const Pc = (() => {
+const A = App, $ = A.$, X = A.acts, esc = A.esc, KEY = 'mocranh.pc', root = document.documentElement, body = document.body, cv = $('cv'), sheet = $('sheet'), tools = document.querySelector('.tools');
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }          // st.w: bề rộng bảng phải; st.che: '' tự động, '1' luôn bật, '0' tắt
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* nơi không cho lưu */ } };
+const TU = matchMedia('(min-width: 1000px) and (min-height: 521px) and (hover: hover) and (pointer: fine)'), EP = matchMedia('(min-width: 1000px) and (min-height: 521px)'), CHUOT = matchMedia('(any-pointer: fine)');
+let on = false;
+
+// ---------- Bề rộng bảng phải ----------
+const RAIL = 64, MIN = 340, MAP = 560, most = () => Math.max(MIN, Math.min(900, innerWidth - RAIL - MAP)), base = () => Math.max(360, Math.min(440, Math.round(innerWidth * 0.29))), wide = () => Math.max(MIN, Math.min(most(), st.w || base()));
+const keo = document.createElement('div'); keo.id = 'pcKeo'; keo.tabIndex = 0; keo.setAttribute('role', 'separator'); keo.setAttribute('aria-orientation', 'vertical'); keo.setAttribute('aria-label', 'Bề rộng bảng'); keo.title = 'Kéo để đổi bề rộng, bấm đúp để về như cũ';
+// Mặt bản đồ vừa rộng ra hay hẹp lại vì bảng: giữ nguyên mép trái, thửa đang xem không nhảy chỗ. Tính ngay lúc mở bảng nên phần đưa thửa vào chỗ thấy được (reveal) biết đúng bề rộng mới
+let w0 = 0, win = '';
+function shift() {
+  const w = cv.clientWidth, k = innerWidth + 'x' + innerHeight; if (w === w0) { win = k; return; }
+  const d = on && w0 && k === win && !A.follow ? (w - w0) / 2 / A.view.s : 0; w0 = w; win = k; A.resize(); hep();
+  if (d) { A.view.cx += d * Math.cos(A.view.a || 0); A.view.cy += d * Math.sin(A.view.a || 0); } A.arrange(); A.redraw();
+}
+const hep = () => body.toggleAttribute('data-pchep', on && $('bar').clientWidth < 770);
+function size() { const w = wide(); root.style.setProperty('--pw', w + 'px'); keo.setAttribute('aria-valuenow', w); keo.setAttribute('aria-valuemin', MIN); keo.setAttribute('aria-valuemax', most()); shift(); }
+let kd = null; keo.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); kd = { x: ev.clientX, w: wide() }; keo.setPointerCapture(ev.pointerId); keo.classList.add('on'); });
+keo.addEventListener('pointermove', ev => { if (!kd) return; st.w = Math.round(Math.max(MIN, Math.min(most(), kd.w + kd.x - ev.clientX))); size(); });
+for (const t of ['pointerup', 'pointercancel']) keo.addEventListener(t, () => { if (!kd) return; kd = null; keo.classList.remove('on'); save(); });
+keo.addEventListener('dblclick', () => { delete st.w; save(); size(); });
+keo.addEventListener('keydown', ev => { const d = ev.key === 'ArrowLeft' ? 24 : ev.key === 'ArrowRight' ? -24 : 0; if (!d) return; ev.preventDefault(); ev.stopPropagation(); st.w = Math.max(MIN, Math.min(most(), wide() + d)); save(); size(); });
+A.hooks.open.push(() => { if (on) shift(); }); A.hooks.close.push(() => { if (on) shift(); });
+
+// ---------- Thanh trạng thái ----------
+const tt = document.createElement('div'); tt.id = 'pcTt'; tt.hidden = true;
+tt.innerHTML = '<span id="pcXy" title="Tọa độ ở con trỏ chuột"></span><span id="pcTl" title="Tỷ lệ đang xem trên màn hình"></span><button type="button" id="pcBat" title="Bật, tắt bắt điểm (F3)"></button><span id="pcViec"></span><span class="r" id="pcHe"></span><button type="button" id="pcGps" title="Số đọc GPS, tọa độ tâm màn hình">GPS</button><button type="button" id="pcPhim" title="Xem các phím tắt (?)">Phím tắt</button>';
+$('readout').appendChild(tt); let px = null, last = '';
+const put = (id, t) => { const e = $(id); if (e._t !== t) { e._t = t; e.textContent = t; } }, so = v => A.fx(v, 3);
+cv.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') px = { offsetX: ev.offsetX, offsetY: ev.offsetY }; });
+function status() {
+  const D = A.D; if (!D) return; const v = A.view, aim = A.aiming, c = aim ? A.catching : null, p = px || { offsetX: cv.clientWidth / 2, offsetY: cv.clientHeight / 2 }, k = [v.cx, v.cy, v.s, v.a, p.offsetX, p.offsetY, c && c.s[0], c && c.s[1], !!aim, A.mode, A.batOn, D.geo, $('roMer').textContent, A.gpsOn].join(); if (k === last) return; last = k;
+  const q = A.at(p), s = c ? c.s : A.fromView(q[0], q[1]), o = A.xy(s[0], s[1]), ax = A.axes(), m = (D.mp || 1) / (v.s * D.kf) / (0.0254 / 96), r = Math.pow(10, Math.max(0, Math.floor(Math.log10(m)) - 2));
+  put('pcXy', ax[0].charAt(0) + ' ' + so(o[0]) + '   ' + ax[1].charAt(0) + ' ' + so(o[1])); put('pcTl', 'Tỷ lệ 1:' + (Math.round(m / r) * r).toLocaleString('vi-VN'));
+  put('pcBat', 'Bắt điểm: ' + (!A.batOn ? 'tắt' : c ? A.kdSay(c) : 'bật')); $('pcBat').classList.toggle('co', !!c); put('pcViec', A.mode === 'measure' ? 'Đang đo, Esc để thoát' : ''); put('pcHe', D.geo ? A.gridName() + ' · ' + $('roMer').textContent : 'Tọa độ bản vẽ');
+  $('pcGps').classList.toggle('co', A.gpsOn); body.toggleAttribute('data-pcngam', !!aim);
+}
+let chay = false; function loop() { if (!on) { chay = false; return; } status(); requestAnimationFrame(loop); }
+$('pcGps').onclick = () => $('roHead').click(); $('pcPhim').onclick = () => A.sheetKind === 'phim' ? A.closeSheet() : phim();
+const bat = () => { if (A.sheetKind === 'measure' || A.sheetKind === 'settings') X.bat(); else { A.S.bat = A.batOn ? 0 : 1; A.saveS(); A.redraw(); } A.toast(A.batOn ? 'Đã bật bắt điểm.' : 'Đã tắt bắt điểm.', 1800); }; $('pcBat').onclick = bat;
+
+// ---------- Bảng lệnh chuột phải ----------
+let menu = null, dn = null; const dong = () => { if (menu) { menu.remove(); menu = null; } };
+const thua = v => { const e = A.D.geo ? A.areaAt(v[0], v[1]) : null; return e && Kiemke.okEnt(Kiemke.inPlot(e)) ? e : null; }, toi = v => { const p = A.toScreen(v[0], v[1]); A.tapAt(p[0], p[1]); };
+const thoi = () => { if (A.mode === 'measure') A.setMode('pick'); if (A.sheetKind) A.closeSheet(); };
+function info(v) { thoi(); A.sel = null; toi(v); }
+// Phần tìm thửa có khi chạy tiếp ở nền: đợi nút Nhập tài sản hiện ra trên thẻ rồi bấm hộ
+function nhap(v) { info(v); let n = 0; const go = () => { const b = A.sheetKind === 'sel' && $('sheetBody').querySelector('[data-act="gs-tra"]'); if (b) { b.click(); return; } if (A.sheetKind === 'sel' && ++n < 20) setTimeout(go, 100); }; go(); }
+function doTu(v) {
+  if (A.mode !== 'measure') A.setMode('measure'); else if (A.sheetKind !== 'measure') A.showMeasure(); if (A.measure.length) X['m-clear']();
+  const b = $('sheetBody').querySelector('[data-act="m-way"][data-w="diem"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); toi(v);
+}
+function lenh(v) {
+  const busy = A.aiming && A.mode !== 'measure', l = [], e = busy ? null : A.areaAt(v[0], v[1]);          // đang vẽ ghi chú hay đặt điểm bằng công cụ khác: chỉ còn lệnh không cắt ngang việc ấy
+  if (e) l.push(['Thông tin thửa', () => info(v)]); if (e && typeof Gan !== 'undefined' && thua(v)) l.push(['Nhập tài sản', () => nhap(v)]); if (!busy) l.push(['Đo từ đây', () => doTu(v)]);
+  const c = A.catchAt(v[0], v[1]), g = c && c.kd === 'goc' ? c : null, s = g ? g.s : A.fromView(v[0], v[1]), o = A.xy(s[0], s[1]), ax = A.axes();
+  l.push(['Đặt làm tâm', () => { A.track(false); A.centerOn(v[0], v[1]); }], [g ? 'Sao chép tọa độ góc' : 'Sao chép tọa độ', () => A.copy(so(o[0]) + '\t' + so(o[1]), 'Đã sao chép ' + ax[0].charAt(0) + ' ' + so(o[0]) + ', ' + ax[1].charAt(0) + ' ' + so(o[1]) + '.'), so(o[0]) + '  ' + so(o[1])]); return l;
+}
+function mo(ev) {
+  dong(); const v = A.at(ev), l = lenh(v); menu = document.createElement('div'); menu.id = 'pcMenu'; menu.setAttribute('role', 'menu');
+  menu.innerHTML = l.map((x, i) => '<button type="button" role="menuitem" data-i="' + i + '">' + esc(x[0]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</button>').join(''); body.appendChild(menu);
+  menu.style.left = Math.max(4, Math.min(ev.clientX + 2, innerWidth - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(4, Math.min(ev.clientY + 2, innerHeight - menu.offsetHeight - 6)) + 'px';
+  menu.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const f = l[+b.dataset.i][1]; dong(); f(); }; menu.oncontextmenu = e => e.preventDefault(); menu.firstChild.focus({ preventScroll: true });
+}
+cv.addEventListener('pointerdown', ev => { dn = on && ev.pointerType === 'mouse' && ev.button === 2 ? { x: ev.clientX, y: ev.clientY, di: false } : null; });
+cv.addEventListener('pointermove', ev => { if (dn && Math.hypot(ev.clientX - dn.x, ev.clientY - dn.y) > 8) dn.di = true; });
+cv.addEventListener('pointerup', ev => { const d = dn; dn = null; if (d && !d.di && ev.button === 2 && A.D) mo(ev); });          // kéo bằng chuột phải là dời bản đồ, không mở bảng lệnh
+cv.addEventListener('contextmenu', ev => { if (on) ev.preventDefault(); });
+document.addEventListener('pointerdown', ev => { if (menu && !menu.contains(ev.target)) dong(); }, true); cv.addEventListener('wheel', dong, { passive: true }); addEventListener('blur', dong); addEventListener('resize', dong);
+
+// ---------- Phím tắt ----------
+const PHIM = [['Tệp', [['Ctrl + O', 'Mở bản vẽ'], ['Ctrl + Shift + O', 'Chồng thêm bản vẽ'], ['Ctrl + P', 'In khung nhìn ra PDF']]],
+  ['Xem bản đồ', [['F hoặc Home', 'Vừa toàn bộ bản vẽ'], ['+  −', 'Phóng to, thu nhỏ'], ['← ↑ → ↓', 'Dời bản đồ'], ['Lăn chuột', 'Phóng, thu quanh con trỏ'], ['Kéo chuột', 'Dời bản đồ, nút nào cũng được'], ['Chuột phải', 'Bảng lệnh tại chỗ bấm']]],
+  ['Tìm, lớp, bảng', [['Ctrl + F', 'Tìm số thửa, tên chủ'], ['L', 'Lớp bản đồ'], ['Esc', 'Rời ô nhập, đóng bảng, thoát đo'], ['?', 'Bảng phím tắt này']]],
+  ['Đo, vẽ', [['M', 'Đo khoảng cách, diện tích'], ['F3', 'Bật, tắt bắt điểm'], ['Ctrl + Z', 'Bỏ điểm vừa lấy'], ['Delete, Backspace', 'Bỏ điểm đo cuối'], ['Enter', 'Xong phép đo']]],
+  ['Nhập tài sản', [['Tab, Shift + Tab', 'Sang ô số lượng sau, trước'], ['Enter', 'Ghi vào thửa rồi sang ô kế tiếp']]]];
+function phim() {
+  A.openSheet('phim', 'Phím tắt', (A.sheetKind === 'settings' ? '<div class="row"><button type="button" class="btn sm" data-act="pc-ve">‹ Cài đặt</button></div>' : '') +
+    PHIM.map(g => '<h3 class="sec">' + g[0] + '</h3><table class="pc-ph"><tbody>' + g[1].map(x => '<tr><td><kbd>' + esc(x[0]) + '</kbd></td><td>' + x[1] + '</td></tr>').join('') + '</tbody></table>').join('') + '<p class="note">Đang gõ trong ô nhập thì các phím chữ, phím xóa, mũi tên vẫn thuộc về ô ấy.</p>');
+}
+X['pc-phim'] = phim; X['pc-ve'] = () => $('btnSettings').click();
+const gc = k => { const b = document.querySelector('#gcBar [data-gc="' + k + '"]'); if (!b || b.disabled || !b.offsetParent) return false; b.click(); return true; };
+const che = () => { const g = $('ghim'); return body.classList.contains('quay') || !$('busy').hidden || (g && !g.hidden); };          // đang quay phim, ghim ảnh, đọc tệp: các khung ấy phủ kín màn hình
+function dich(x, y) { const v = A.view, a = v.a || 0, s = Math.sin(a), c = Math.cos(a); A.track(false); v.cx += (x * c + y * s) / v.s; v.cy += (x * s - y * c) / v.s; A.redraw(); }
+addEventListener('keydown', ev => {
+  if (!on || ev.defaultPrevented || ev.isComposing || ev.keyCode === 229 || che()) return; const t = ev.target, go = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !/^(checkbox|radio|button|submit)$/.test(t.type) || t.isContentEditable, k = ev.key.toLowerCase(), c = ev.ctrlKey || ev.metaKey;
+  const ok = f => { ev.preventDefault(); if (!ev.repeat) f(); return true; };
+  if (menu) {
+    if (k === 'escape') return ok(dong); if (k === 'arrowdown' || k === 'arrowup') { const l = Array.from(menu.children), i = l.indexOf(document.activeElement); ev.preventDefault(); l[(i + (k === 'arrowdown' ? 1 : l.length - 1)) % l.length].focus(); return; } if (k === 'enter' || k === ' ' || k === 'tab') return; dong();
+  }
+  if (c && !ev.altKey && k === 'o') return ok(() => $(ev.shiftKey ? 'fileAdd' : 'file').click()); if (c && !ev.altKey && !ev.shiftKey && k === 'p') return ok(inPdf);
+  if (c && !ev.altKey && !ev.shiftKey && k === 'f' && (!go || t.id === 'q')) return ok(() => { if (A.sheetKind !== 'search') $('btnSearch').click(); else { $('q').focus(); $('q').select(); } });
+  if (k === 'escape') return ok(() => { if (go) t.blur(); else if (A.mode === 'measure') $('btnMeasure').click(); else if (A.sheetKind) A.closeSheet(); else gc('no'); });
+  if (go) return; const del = k === 'delete' || k === 'backspace';
+  if ((c && !ev.shiftKey && !ev.altKey && k === 'z') || del) { if (A.mode === 'measure') { ev.preventDefault(); if (A.measure.length) { X['m-undo'](); } } else if (!del && (gc('undo') || gc('pop'))) ev.preventDefault(); return; }
+  if (c || ev.altKey) return; const buoc = ev.shiftKey ? 0.5 : 0.15;
+  if (k === 'enter') { if (A.mode === 'measure' && !/^(BUTTON|A|SUMMARY)$/.test(t.tagName)) ok(() => $('btnMeasure').click()); return; }
+  if (k === 'f' || k === 'home') ok(() => $('btnFit').click()); else if (k === '+' || k === '=') { ev.preventDefault(); $('btnIn').click(); } else if (k === '-' || k === '_') { ev.preventDefault(); $('btnOut').click(); }
+  else if (k === 'm') ok(() => $('btnMeasure').click()); else if (k === 'l') ok(() => $('btnLayers').click()); else if (k === 'f3') ok(bat); else if (k === '?') ok(() => $('pcPhim').click());
+  else if (/^arrow/.test(k) && !t.closest('#sheet')) { ev.preventDefault(); const w = cv.clientWidth * buoc, h = cv.clientHeight * buoc; dich(k === 'arrowleft' ? -w : k === 'arrowright' ? w : 0, k === 'arrowup' ? -h : k === 'arrowdown' ? h : 0); }
+});
+
+// ---------- Khung thả tệp ----------
+const tha = document.createElement('div'); tha.id = 'pcTha'; tha.hidden = true; tha.innerHTML = '<div data-tha="moi"><b>Mở mới</b><span>Thay bản vẽ đang xem</span></div><div data-tha="them"><b>Chồng thêm</b><span>Giữ bản vẽ đang xem, đặt tệp này lên trên</span></div>'; body.appendChild(tha);
+let het = 0; const an = () => { clearTimeout(het); tha.hidden = true; }, coTep = ev => !!ev.dataTransfer && Array.from(ev.dataTransfer.types).indexOf('Files') >= 0;
+addEventListener('dragover', ev => {
+  if (!on || !coTep(ev) || che()) return; ev.preventDefault(); if (tha.hidden) { tha.classList.toggle('mot', !A.docs.length); tha.hidden = false; } const o = ev.target.closest ? ev.target.closest('[data-tha]') : null; for (const d of tha.children) d.classList.toggle('on', d === o);
+  clearTimeout(het); het = setTimeout(an, 900);          // rời cửa sổ hay bấm Esc thì trình duyệt thôi báo: tự cất khung
+});
+tha.addEventListener('drop', ev => { const o = ev.target.closest('[data-tha]'), l = ev.dataTransfer ? Array.from(ev.dataTransfer.files) : []; an(); ev.preventDefault(); ev.stopPropagation(); if (l.length && o) A.openFiles(l, o.dataset.tha === 'them'); });
+addEventListener('drop', an, true);
+
+// ---------- In khung nhìn ra PDF ----------
+// Một trang A4, xoay theo hình màn hình; trên là tên bản vẽ, dưới là tỷ lệ in, hệ tọa độ, thước, ngày in
+const DPI = 200, mmOf = v => v * DPI / 25.4;
+function trang() {
+  const rw = cv.clientWidth, rh = cv.clientHeight, W = rw >= rh ? 297 : 210, H = rw >= rh ? 210 : 297, L = 10, T = 20, B = 20, z = Math.min((W - 2 * L) / rw, (H - T - B) / rh), w = rw * z, h = rh * z, x = (W - w) / 2, y = T;          // mm; z: số mm trên giấy của một điểm màn hình
+  const s0 = A.S.theme, t0 = root.dataset.theme, k = Math.max(1, Math.min(3, mmOf(w) / rw)); let im; A.changes.sTheme({ value: 'light' });          // giấy trắng: vẽ theo giao diện sáng rồi trả lại như cũ
+  try { A.pal.paper = '#fff'; A.repaint(); im = A.shot(k); } finally { A.changes.sTheme({ value: s0 || '' }); A.S.theme = s0; A.saveS(); if (t0) root.dataset.theme = t0; else delete root.dataset.theme; A.repaint(); }
+  const c = document.createElement('canvas'); c.width = Math.round(mmOf(W)); c.height = Math.round(mmOf(H)); const g = c.getContext('2d'), D = A.D; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, mmOf(x), mmOf(y), mmOf(w), mmOf(h)); im.width = im.height = 0;
+  g.scale(mmOf(1), mmOf(1)); g.strokeStyle = g.fillStyle = '#000'; g.lineWidth = 0.25; g.strokeRect(x, y, w, h); const f = (n, b) => { g.font = (b ? '600 ' : '400 ') + n + 'px "Be Vietnam Pro", Arial, sans-serif'; }, fit = (t, m) => { if (g.measureText(t).width <= m) return t; while (t && g.measureText(t + '…').width > m) t = t.slice(0, -1); return t + '…'; };
+  const d = new Date(), p2 = n => String(n).padStart(2, '0'), ngay = p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear(); f(3.4); const nw = g.measureText('In ngày ' + ngay).width; g.fillText('In ngày ' + ngay, W - L - nw, 14); f(5, true); g.fillText(fit($('fileName').textContent, W - 2 * L - nw - 8), L, 14);
+  const met = (D.mp || 1) / (A.view.s * D.kf), ty = met * 1000 / z, r = Math.pow(10, Math.max(0, Math.floor(Math.log10(ty)) - 2)), yb = y + h + 7; f(4, true); g.fillText('Tỷ lệ 1:' + (Math.round(ty / r) * r).toLocaleString('vi-VN'), L, yb); f(3.4);
+  const at = $('attrib'), he = (D.geo ? 'Hệ tọa độ ' + A.gridName() + ', ' + $('roMer').textContent : 'Tọa độ bản vẽ') + (at.hidden || !at.textContent ? '' : ' · ' + at.textContent); g.fillText(fit(he, W - 2 * L), L, yb + 5.5);
+  const mu = Math.pow(10, Math.floor(Math.log10(ty * 0.05))), n = [5, 2, 1].map(v => v * mu).find(v => v * 1000 / ty <= 52) || mu, dai = n * 1000 / ty, xr = W - L - dai, chu = n.toLocaleString('vi-VN') + ' m'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(xr, yb - 2.5); g.lineTo(xr, yb); g.lineTo(xr + dai, yb); g.lineTo(xr + dai, yb - 2.5); g.stroke(); g.fillText(chu, xr - g.measureText(chu).width - 2, yb);
+  g.save(); g.translate(x + w - 9, y + 11); g.rotate(A.view.a || 0); g.beginPath(); g.moveTo(0, -6); g.lineTo(2.6, 4); g.lineTo(0, 2.4); g.lineTo(-2.6, 4); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 0.35; g.stroke(); g.fillStyle = '#000'; g.beginPath(); g.moveTo(0, -6); g.lineTo(0, 2.4); g.lineTo(-2.6, 4); g.closePath(); g.fill(); g.restore();
+  return { c, W, H, ngay: d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) };
+}
+let dangIn = false;
+async function inPdf() {
+  if (!A.D || dangIn) return; dangIn = true; A.busy(true, 'Đang lập tệp PDF…');
+  try {
+    await new Promise(r => setTimeout(r, 30)); const t = trang(), blob = await new Promise(r => t.c.toBlob(r, 'image/jpeg', 0.92)); if (!blob) throw new Error('Không dựng được trang in.');
+    const pdf = Exp.pdf([{ jpeg: new Uint8Array(await blob.arrayBuffer()), w: t.c.width, h: t.c.height, wPt: t.W / 25.4 * 72, hPt: t.H / 25.4 * 72 }], { title: $('fileName').textContent }); A.busy(false); await A.save('ban-do-' + t.ngay + '.pdf', pdf, 'application/pdf');
+  } catch (e) { A.busy(false); console.error(e); A.toast(e && e.name === 'SecurityError' ? 'Ảnh nền đang bật không cho chép ra tệp. Vào Lớp chọn Không nền rồi in lại.' : 'Không tạo được tệp PDF. Thử lại sau.', 6000); } finally { dangIn = false; }
+}
+
+// ---------- Bật, tắt bố cục ----------
+const TEN = { btnMeasure: 'M', btnLayers: 'L', btnSearch: 'Ctrl+F', btnFit: 'F', btnIn: '+', btnOut: '−' }, nut = document.createElement('button'); nut.type = 'button'; nut.id = 'pcIn'; nut.title = 'In khung nhìn ra PDF (Ctrl+P)'; nut.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3"/><path d="M7 14h10v6H7z"/></svg><span>In PDF</span>'; nut.onclick = inPdf;
+function set() {
+  const v = st.che === '0' ? false : st.che === '1' ? EP.matches : TU.matches; if (v === on) { if (on) size(); return; } on = v; dong(); an(); last = '';
+  body.classList.toggle('pc', on); tt.hidden = !on; delete body.dataset.pcngam;
+  for (const id in TEN) { const b = $(id); if (on) { b._ten = b.title; b.title = (b.title || b.textContent.trim()) + ' (' + TEN[id] + ')'; } else if (b._ten !== undefined) b.title = b._ten; }
+  if (on) { sheet.appendChild(keo); document.querySelector('.acts').appendChild(nut); Gon.mini(false); w0 = 0; if (!chay) { chay = true; requestAnimationFrame(loop); } } else { keo.remove(); nut.remove(); }
+  size(); hep(); A.resize(); A.arrange(); A.redraw();
+}
+for (const m of [TU, EP]) m.addEventListener('change', set); addEventListener('resize', () => { if (on) size(); }); new ResizeObserver(() => { if (on) shift(); }).observe($('stage'));
+// Chỉ máy có chuột hoặc đã từng chọn mới thấy mục này; trang Cài đặt trên điện thoại không đổi
+A.hooks.set.push(() => !CHUOT.matches && !st.che ? '' : '<h3 class="sec">Giao diện máy tính</h3><div class="row"><div class="field"><label for="sPc">Bố cục máy tính</label><select id="sPc">' + [['', 'Tự động'], ['1', 'Bật'], ['0', 'Tắt']].map(o => '<option value="' + o[0] + '"' + ((st.che || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div></div><p class="note">Cửa sổ phải rộng từ 1000 điểm ảnh mới đủ chỗ cho bố cục này.</p>' + (on ? '<div class="row"><button type="button" class="btn" data-act="pc-phim">Phím tắt</button></div>' : ''));
+A.changes.sPc = t => { st.che = t.value; if (!st.che) delete st.che; save(); set(); $('btnSettings').click(); if (A.sheetKind !== 'settings') $('btnSettings').click(); };
+set();
+return { get on() { return on; }, inPdf, phim, trang };
+})();
+</script>
+<script>
+'use strict';
 // Máy đã cài ứng dụng tự lên bản mới, không phải đóng rồi mở lại: hỏi máy chủ có bản mới không, để sw.js tải ngầm, chờ lúc không ai làm dở việc gì rồi tải lại trang và trả lại đúng chỗ đang xem.
 // Bản đồ, phiếu, ảnh, cài đặt nằm trong bộ nhớ của trình duyệt, không thuộc các tệp được thay, nên còn nguyên.
 // Nửa đầu là phần quyết định, chạy được trong Node (test/capnhat.test.js). Nửa sau nối vào trang.
@@ -21306,6 +21646,12 @@ const Capnhat = (() => {
 const NODE = typeof App === 'undefined';
 // Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
 const NEWS = [
+  { so: 54, ngay: '01/01/2027', ds: [
+    'Bản cho máy tính Windows: cài như phần mềm thường, có biểu tượng trên Desktop, chạy được khi mất mạng và tự nhận bản mới.',
+    'Mở trên máy tính có giao diện riêng: thông tin thửa nằm bên phải, tọa độ theo con trỏ, chuột phải, phím tắt, kéo thả tệp để mở.',
+    'Trên máy tính in được khung đang xem ra PDF khổ A4, kèm tỷ lệ và hệ tọa độ.',
+    'Bảng thống kê trong ranh thu hồi có phần đối chiếu với phương án đất: thửa nào lệch diện tích, thửa nào thiếu, xuất được Excel.'
+  ] },
   { so: 53, ngay: '01/01/2027', ds: [
     'Thửa nhiều chủ: bấm Nhập tài sản thì chọn hộ ngay từ danh sách trong phương án, tài sản ghi riêng cho hộ đó, không phải gõ tên.',
     'Danh sách hộ cho thấy hộ nào đã ghi, hộ nào chưa, tìm được theo tên khi thửa có nhiều hộ.',
@@ -21616,6 +21962,7 @@ function html() {
       '<p>Thửa có phần phải trừ ở giữa: thêm một dòng <b>Vòng trong 1</b> hoặc <b>Phần trừ</b> ngay trên các điểm của phần đó. Bảng tọa độ chép ra từ ứng dụng đã có sẵn dòng này.</p>' +
       '<p>Dòng gõ sai hoặc thiếu số được chỉ rõ là dòng thứ mấy. Sửa xong mới nối thành vùng được, để không ra diện tích thiếu góc.</p>') +
     sec('thu', 'Tính diện tích trong ranh thu hồi', ol(['Chạm đúng nét ranh dự án, chọn <b>Đặt làm ranh thu hồi</b>. Bản vẽ chưa có ranh: vào <b>Thu hồi</b>, chọn <b>Nhập tọa độ ranh</b> để dán bảng tọa độ mốc, hoặc <b>Chấm ranh bằng công cụ đo</b>.', 'Chạm một thửa để xem phần trong ranh và phần còn lại.', 'Vào <b>Thu hồi</b>, chọn <b>Thống kê các thửa</b> để có bảng toàn bộ; xuất ra Excel hoặc DXF.']) +
+      (typeof Doichieu !== 'undefined' ? '<p>Đã nạp phương án đất thì dưới bảng thống kê có mục đối chiếu: chỉ ra thửa lệch diện tích thu hồi giữa bản vẽ và phương án, thửa chỉ có ở một bên.</p>' : '') +
       '<p>Bảng luôn tính theo m², kể cả khi bản vẽ dùng milimét hay xăng-ti-mét. Thửa có dấu chú ý thì xem lại trên bản vẽ trước khi dùng số, nhất là khi số thửa ghi ở chỗ hai vùng vẽ đè lên nhau. Thửa bao trọn một thửa khác được trừ phần nằm lọt bên trong, trừ khi nhãn ghi diện tích của cả hình ngoài.</p>' +
       '<p>Bản vẽ có cả nét thửa cũ và nét thửa mới: đầu bảng có lời nhắc khi lớp khác cũng có các thửa ấy mà diện tích khác. Chọn đúng lớp ở mục <b>Lấy ranh thửa từ</b>. Khi chạm vào thửa, chạm thêm lần nữa để xem hình còn lại.</p>' +
       '<p>Ranh của dự án khác vẽ chung lớp với nét thửa: ứng dụng nhận ra nhờ đường ấy cắt ngang nhiều thửa, và ghi rõ ở dòng của thửa. Đường chỉ cắt qua một thửa, hoặc có góc trùng đúng góc thửa, thì có khi không nhận ra. Chắc nhất là để ở lớp riêng rồi tắt lớp ấy trước khi thống kê.</p>' +
@@ -21637,6 +21984,7 @@ function html() {
       '<p>Nhiều máy tự bỏ vị trí khi chọn ảnh từ thư viện, hoặc GPS chưa bắt được lúc chụp: ảnh sẽ được đặt tại tâm ngắm và dải chữ ghi rõ là không phải GPS. Kéo bản đồ tới đúng chỗ rồi chọn <b>Đặt lại vị trí theo tâm ngắm</b>.</p>') +
     sec('song', 'Dùng khi mất sóng', '<p>Sau lần mở đầu tiên khi có mạng, ứng dụng mở được cả khi mất sóng, kèm bản vẽ mở gần nhất. Nền ảnh vệ tinh chỉ có ở những chỗ đã xem trước đó: khi còn mạng, hãy lướt qua khu vực sắp đi.</p><p class="note">Khi bật nền ảnh, máy tải ảnh của vùng đang xem từ máy chủ bản đồ trên mạng. Bản vẽ và dữ liệu khảo sát không được gửi đi. Bật tự ghi địa chỉ nơi chụp thì tọa độ nơi chụp được gửi tới dịch vụ địa chỉ của OpenStreetMap.</p>') +
     sec('cai', 'Cài lên màn hình chính', installHtml()) +
+    sec('pc', 'Dùng trên máy tính', ul(['Cửa sổ đủ rộng và có chuột thì giao diện máy tính tự bật: nút công cụ ở trên, thông tin thửa ở bên phải, tọa độ theo con trỏ ở dưới. Đổi ở <b>Cài đặt</b>, mục <b>Giao diện máy tính</b>.', 'Lăn chuột để phóng to, thu nhỏ; giữ chuột kéo để di chuyển; bấm chuột phải vào thửa để xem thông tin, nhập tài sản, đo từ đó. Kéo tệp bản vẽ thả vào cửa sổ là mở.', 'Bấm phím <b>?</b> để xem các phím tắt. <b>Ctrl+P</b> in khung đang xem ra PDF.', 'Số liệu trên máy tính và trên điện thoại là hai nơi riêng. Muốn chuyển sang: vào <b>Khảo sát</b>, bấm <b>Sao lưu</b> ở máy này rồi <b>Khôi phục</b> ở máy kia.'])) +
     (typeof Capnhat !== 'undefined' ? sec('moi', 'Ứng dụng tự lên bản mới', ul(Capnhat.HELP)) : '') +
     sec('dcx', 'Độ chính xác và giới hạn', ul(['Diện tích, tọa độ tính đúng theo nét vẽ trong tệp. Nét vẽ sai thì kết quả sai theo.', 'Chuyển đổi VN-2000 và WGS-84 dùng 7 tham số quốc gia, có thể lệch khoảng 1 m: đủ cho định vị bằng điện thoại, không thay cho phần mềm chuyên ngành.', 'Sơ đồ PDF là bản tham khảo, không phải trích lục hay trích đo địa chính.', 'Tệp mã hóa, đối tượng 3 chiều phức tạp và tệp tham chiếu gắn ngoài không hiển thị được.'])) +
     (BAN ? '<p class="note">Mốc Ranh, ' + (typeof Capnhat !== 'undefined' ? Capnhat.NAME + ' (' + BAN + ')' : 'bản ' + BAN) + '.</p>' : '');
