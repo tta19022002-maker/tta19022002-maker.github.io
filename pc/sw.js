@@ -1,7 +1,7 @@
 // Lưu sẵn ứng dụng để mở được ngay khi mất sóng hoặc sóng chập chờn.
 // Khi mở, luôn dùng bản đã lưu trên máy trước (không chờ mạng). Khi tệp này đổi, trình duyệt tải ngầm trọn bộ bản mới; tải xong thì js/capnhat.js chọn lúc rảnh để tự chuyển, hoặc lần mở kế tiếp là bản mới.
 // V: tên bản, tools/build.js đặt theo nội dung; chạy bản nhiều tệp thì tự tăng số này. SO: số bản, tools/build.js lấy ở js/capnhat.js.
-const V = 'mocranh-bc2a6eb8ba', SO = 58, TILES = 'mocranh-nen-v1', SHARED = 'mocranh-nhan', MAX_TILES = 4000;
+const V = 'mocranh-a495fcc5e1', SO = 59, TILES = 'mocranh-nen-v1', SHARED = 'mocranh-nhan', MAX_TILES = 4000;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'];
 const TILE_HOSTS = ['tile.openstreetmap.org', 'server.arcgisonline.com'];
 // Máy chủ trang tĩnh có bộ nhớ đệm riêng: ít phút sau khi đưa bản mới lên, có nơi còn trả tệp của bản cũ. Vì vậy:
