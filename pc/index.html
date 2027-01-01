@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-78a37e2b53">
+<meta name="ban" content="mocranh-bc2a6eb8ba">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://api.tomtom.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://services.arcgisonline.com https://api.anthropic.com https://nominatim.openstreetmap.org; frame-src https://maps.google.com https://www.google.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -1001,6 +1001,50 @@ span#dmB { display: contents; }
 .td-n { margin: 4px 0 8px; } .td-n b { font: 700 26px/1 var(--f-num); }
 .td-l em { float: right; margin-left: 10px; font-style: normal; font-weight: 600; color: var(--ok); }
 .td-k { margin: 8px 0; }
+/* Sơ họa tài sản */
+#soho { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--panel); color: var(--ink); }
+#soho[hidden] { display: none; }
+body.so-on #toast { position: fixed; z-index: 31; }
+.so-t { flex: none; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px 6px; border-bottom: 1px solid var(--line); }
+.so-t b { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.so-t .btn { min-height: 44px; margin: 0; }
+.so-v { position: relative; flex: 1 1 0; min-height: 150px; }
+#soV { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+.so-f { position: absolute; right: 10px; bottom: 10px; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--ink); }
+.so-f svg, .so-b svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#soT { position: absolute; left: 12px; right: 64px; top: 10px; margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--ink); color: var(--panel); font-size: 14.5px; pointer-events: none; }
+#soT[hidden] { display: none; }
+#soP { flex: 0 1 auto; max-height: 50%; overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 12px); border-top: 1px solid var(--line); }
+#soP .btn { min-height: 44px; }
+#soP .field { min-width: 0; margin: 6px 0; }
+#soP .field label { letter-spacing: 0; text-transform: none; font-size: 13px; line-height: 1.25; }
+#soP .field input { min-height: 44px; }
+.so-h { display: flex; align-items: center; gap: 10px; }
+.so-h b { flex: 1; min-width: 0; font-size: 17px; overflow-wrap: anywhere; }
+.so-h i, .so-l i { flex: none; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; color: #fff; font: 700 14px/1 var(--f-num); }
+.so-h .btn { margin: 0; }
+.so-g { margin: 6px 0; color: var(--mute); font-size: 14px; line-height: 1.4; }
+.so-g b { color: var(--ink); }
+.so-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; align-items: end; }
+.so-2 .chk { min-height: 44px; margin: 6px 0; }
+.so-w { width: 100%; margin: 8px 0 0; }
+.so-k { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 8px 0; }
+.so-k button { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: 600 14px/1.15 var(--f-body); text-align: left; }
+.so-k i { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+.so-l li > button:first-child { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; }
+.so-l li span small, .so-c small { display: block; white-space: normal; font-family: var(--f-body); font-size: 13px; }
+.so-l li em { flex: none; max-width: 40%; font-style: normal; font-weight: 600; text-align: right; }
+#soP .so-l li > .btn { flex: none; width: 44px; margin: 0; padding: 0; text-align: center; }
+.so-a { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; }
+.so-a button { position: relative; flex: none; width: 76px; height: 76px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper); }
+.so-a img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.so-a em { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 4px; background: rgba(0,0,0,.62); color: #fff; font: 600 12px/1.1 var(--f-num); text-align: center; }
+.so-n { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.so-n button { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: 600 15px/1 var(--f-body); }
+.btn.so-b { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 54px; margin: 8px 0 0; padding: 6px 12px; text-align: left; }
+.btn.so-b small { display: block; margin-top: 3px; font: 400 13px/1.25 var(--f-body); letter-spacing: 0; text-transform: none; opacity: .85; }
+.so-i { padding: 1px 7px; border-radius: 9px; background: #0b4f8a; color: #fff; font: 600 12px/1.4 var(--f-num); font-style: normal; white-space: nowrap; }
+@media (orientation: landscape) and (max-height: 560px), (min-width: 900px) { #soho { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(400px, 46%); } #soho[hidden] { display: none; } .so-t { grid-column: 1 / 3; } #soP { max-height: none; border-top: 0; border-left: 1px solid var(--line); } }
 </style>
 <style>
 /* Kiểu giao diện từ bản 48: bản đồ tràn hết màn hình, nút tròn và các thanh nằm nổi trên bản đồ, trang dữ liệu và cài đặt chia thành từng nhóm.
@@ -16143,17 +16187,24 @@ const isNum = v => typeof v === 'number' && isFinite(v), str = (v, n) => (typeof
 const okRing = (h, geo) => Array.isArray(h) && h.length >= 6 && h.length % 2 === 0 && h.length <= 400000 && h.every((v, i) => isNum(v) && Math.abs(v) <= (geo ? i % 2 ? 90 : 180 : 1e9));
 const okPt = (c, geo) => Array.isArray(c) && c.length === 2 && isNum(c[0]) && isNum(c[1]) && Math.abs(c[0]) <= (geo ? 180 : 1e9) && Math.abs(c[1]) <= (geo ? 90 : 1e9);
 const okT = (t, d) => isNum(t) && t > 0 && t < 4e12 ? t : d;
-const OPT = [['tl', 60], ['m', 40]];          // trường chỉ có khi đã ghi: tl là thời điểm tạo lập, m là mã trong danh mục
+const OPT = [['tl', 60], ['m', 40], ['sk', 16]];          // trường chỉ có khi đã ghi: tl là thời điểm tạo lập, m là mã trong danh mục, sk là mã nối với sơ họa (js/soho.js)
 function cleanItem(o) {
   if (!o || typeof o !== 'object') return null; const it = { g: str(o.g, 40) || 'Khác', n: str(o.n, 120), q: str(o.q, QMAX), u: str(o.u, 20), e: str(o.e, 200), v: isNum(o.v) && o.v >= 0 && o.v <= 1e12 ? o.v : null, c: str(o.c, 300) };
   for (const [k, n] of OPT) { const v = one(str(o[k], n)); if (v) it[k] = v; } return it.n || it.q || it.e || it.v !== null || it.c || it.tl ? it : null;
+}
+// Sơ họa tài sản của một thửa (js/soho.js): mục hỏng hoặc không còn hình nào thì bỏ riêng mục đó
+const SHK = ['nha', 'ct', 'san', 'tuong', 'cong', 'be', 'gieng', 'ao', 'cay', 'vcay', 'mo', 'khac'];
+function cleanSh(l) {
+  const ids = new Set(), sk = v => typeof v === 'string' && /^[a-z0-9]{4,16}$/i.test(v), g1 = g => { if (!g || !/^[VLPO]$/.test(g.t) || !Array.isArray(g.p) || g.p.length % 2 || g.p.length > 2000) return null; for (let i = 0; i < g.p.length; i += 2) if (!okPt([g.p[i], g.p[i + 1]], true)) return null; const n = g.p.length / 2; if (g.t === 'V' ? n < 3 : g.t === 'L' ? n < 2 : n !== 1) return null; if (g.t === 'O') return isNum(g.r) && g.r > 0 && g.r <= 500 ? { t: 'O', p: g.p.slice(), r: g.r } : null; return { t: g.t, p: g.p.slice() }; };
+  return (Array.isArray(l) ? l : []).slice(0, 1000).map(o => { if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !ID.test(o.id) || ids.has(o.id) || !(Number.isInteger(o.so) && o.so > 0 && o.so < 100000)) return null; const g = (Array.isArray(o.g) ? o.g : []).slice(0, 1000).map(g1).filter(Boolean); if (!g.length) return null; ids.add(o.id);
+    return { id: o.id, so: o.so, k: SHK.indexOf(o.k) < 0 ? 'khac' : o.k, n: str(o.n, 120), c: str(o.c, 300), it: (Array.isArray(o.it) ? o.it : []).filter(sk).slice(0, 500), ph: (Array.isArray(o.ph) ? o.ph : []).filter(f => f && typeof f.id === 'string' && ID.test(f.id)).slice(0, 500).map(f => ({ id: f.id, p: okPt(f.p, true) ? f.p.slice() : null, h: okPt(f.p, true) && isNum(f.h) ? ((f.h % 360) + 360) % 360 : null })), g }; }).filter(Boolean);
 }
 // Phiếu: trường hỏng thì bỏ riêng trường đó, giữ phần còn lại; mất mã phiếu mới bỏ cả phiếu. Hình thửa hỏng một vòng thì bỏ cả hình, vì thiếu lỗ là sai diện tích
 function clean(o) {
   if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !ID.test(o.id)) return null; const now = Date.now(), r = { id: o.id };
   for (const f of Object.keys(MAX)) r[f] = str(o[f], MAX[f]);
   if (o.kt) r.kt = 1; if (typeof o.hg === 'string' && ID.test(o.hg) && o.hg !== o.id) r.hg = o.hg; r.hs = isNum(o.hs) && o.hs > 0 ? o.hs : null; r.ar = isNum(o.ar) && o.ar >= 0 ? o.ar : null; r.pr = isNum(o.pr) && o.pr > 0 ? o.pr : null; r.st = Number.isInteger(o.st) && o.st >= 0 && o.st < ST.length ? o.st : 0; r.who = str(o.who, 80);
-  r.items = (Array.isArray(o.items) ? o.items : []).slice(0, 2000).map(cleanItem).filter(Boolean);
+  r.items = (Array.isArray(o.items) ? o.items : []).slice(0, 2000).map(cleanItem).filter(Boolean); const sh = cleanSh(o.sh); if (sh.length) r.sh = sh;
   const all = (l, geo) => l === undefined || l === null ? [] : Array.isArray(l) && l.every(h => okRing(h, geo)) ? l : null, h = all(o.hll, true), p = all(o.pll, true), x = all(o.hxy, false), ok = okRing(o.ll, true) && h && p, okx = okRing(o.xy, false) && x;
   r.ll = ok ? o.ll.slice() : null; r.hll = ok ? h : []; if (ok && p.length) r.pll = p; r.c = okPt(o.c, true) ? o.c.slice() : null; r.xy = okx ? o.xy.slice() : null; if (okx && x.length) r.hxy = x; if (okPt(o.cxy, false)) r.cxy = o.cxy.slice();
   r.ck = str(o.ck, 600); r.nb = str(o.nb, 600); r.file = str(o.file, 200); r.k = str(o.k, 200); r.t0 = okT(o.t0, okT(o.t, now)); r.t = okT(o.t, r.t0);
@@ -17155,6 +17206,7 @@ async function noteMedia(r, ids, o) {
 }
 function dropMedia(r, ids) {
   for (const id of ids) { const v = r.vd.indexOf(id) >= 0; r.ph = r.ph.filter(x => x !== id); r.vd = r.vd.filter(x => x !== id); r.phx = (r.phx || []).concat(id); small.delete(id); durs.delete(id); if (v) killVid(id); else wait.set('ka:' + id, { s: 'ka', id, v: null }); }
+  if (r.sh) r.sh = r.sh.map(m => Object.assign({}, m, { ph: m.ph.filter(f => ids.indexOf(f.id) < 0) }));
   if (!r.ph.length && !r.vd.length && !hasNote(r)) drop([r]); else put(r); ver++; return flush();
 }
 // Ghi vào chỗ giữ số liệu của một thửa mà không mở phiếu (js/gan.js): lập khi chưa có, sửa bằng fn rồi lưu. Xóa hết tài sản mà cũng không có ảnh, ghi chép gì thì bỏ luôn chỗ ấy, trừ khi stay
@@ -17164,7 +17216,7 @@ async function saveBook(l, name) {          // name: tên riêng của tệp, kh
   await A.save('kiem-ke-' + (name ? name + '-' : set.proj ? fileSafe(set.proj) + '-' : '') + dayName() + '.xlsx', o.data, XMIME);
 }
 // Phiếu có số liệu kiểm kê ghi từ các bản trước, không chỉ là chỗ giữ ảnh
-const hasNote = r => r.items.length > 0 || !!r.note || !!r.ln || r.st > 1 || r.hs !== null;
+const hasNote = r => r.items.length > 0 || !!(r.sh && r.sh.length) || !!r.note || !!r.ln || r.st > 1 || r.hs !== null;
 // Một ảnh, video thành tệp để gửi: ảnh đóng dấu, video ghi thông tin vào trong tệp
 async function outMedia(r, id, used) { const p = await mediaOf(id), v = p.kind === 'v', g = crowd().get(keyOf(r)), nm = photoPath(r, p, used, g ? hoName(r, g.indexOf(r)) : '').replace(/^.*\//, ''); return new File([v ? await videoBlob(p, r) : await stamped(r, p)], nm, { type: v ? p.mime : 'image/jpeg' }); }
 const landOf = r => typeof Phuongan === 'undefined' ? null : Phuongan.landOf(r), where = () => ({ land: landOf, grid: 'Hệ tọa độ: ' + A.gridName() + ', kinh tuyến trục ' + A.merLabel(A.S.lon0) + ', múi ' + A.S.zone + '°', xy: r => r.c ? xyOf(r.c) : null, pxy: p => xyOf(p.ll), day: 'Lập ' + A.dateVN(new Date()) }), xyOf = c => { const p = A.fromLL(c[1], c[0]); return [p[1], p[0]]; };
@@ -19346,7 +19398,7 @@ A.hooks.card.push((e, ar, title) => {
   const extra = [['Thửa cũ (tờ/thửa)', L.old.join(', ')], ['Số thửa đã chỉnh lý', L.nay.length ? P.nayOf(L.nay) : ''], ['Địa chỉ chủ sử dụng', ad && ad.own && row ? one(row.adr) : ''], ['Điện thoại', row ? one(row.tel) : ''], ['Giấy tờ về đất', row ? one(row.gcn) : '']].concat((row && row.them || []).filter(t => !ad || one(t[0]) !== ad.by)).filter(x => one(x[1])), note = d.innerHTML;
   const c = count(many), top = back + '<div class="th"><div class="th-g">' + cell('Tờ bản đồ', L.to.v) + cell('Thửa số', L.no.v) + cell('Loại đất', L.ld.v, ldS) + '</div>' + own +
     '<div class="th-g th-a">' + area('Đo vẽ', L.dt) + area('Thu hồi', L.th, 'thu') + area('Còn lại', L.cl) + '</div><dl class="th-l">' + line('Nguồn gốc đất', ng || (L.lg && !lg ? L.lg : ''), esc(lg)) + line('Địa chỉ thửa đất', ad ? ad.v : '', ad && !ad.own ? 'theo cột địa chỉ của phương án' : '') + '</dl>' + warn +
-    Gan.ask4(r0) + '<button type="button" class="btn pri th-ts" data-act="gs-tra">' + ICON.ts + '<span>Nhập tài sản<small>Cây, nhà, công trình, vật kiến trúc, mồ mả</small></span></button>' + Tiendo.card(l) + '<div class="th-b">' + btn('th-chup', ICON.cam + 'Chụp ảnh') + btn('th-quay', ICON.vid + 'Quay video') + btn('th-kho', ICON.pic + (c.n ? c.t : 'Ảnh, video')) + '</div>' + (c.n ? '<div class="th-s" id="thS">' + strip(mediaIds(many).reverse().slice(0, 12)) + '</div>' : '') + Gan.card(r0) +
+    Gan.ask4(r0) + '<button type="button" class="btn pri th-ts" data-act="gs-tra">' + ICON.ts + '<span>Nhập tài sản<small>Cây, nhà, công trình, vật kiến trúc, mồ mả</small></span></button>' + Tiendo.card(l) + '<div class="th-b">' + btn('th-chup', ICON.cam + 'Chụp ảnh') + btn('th-quay', ICON.vid + 'Quay video') + btn('th-kho', ICON.pic + (c.n ? c.t : 'Ảnh, video')) + '</div>' + (c.n ? '<div class="th-s" id="thS">' + strip(mediaIds(many).reverse().slice(0, 12)) + '</div>' : '') + (typeof Soho !== 'undefined' ? Soho.card(r0) : '') + Gan.card(r0) +
     (extra.length || note ? '<details class="hd"><summary>Thông tin khác trong phương án</summary><div>' + (extra.length ? '<table class="attrs">' + extra.map(x => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td></tr>').join('') + '</table>' : '') + note + '</div></details>' : '') + (box.innerHTML.trim() ? '<div class="th-x">' + box.innerHTML + '</div>' : '') + '</div>';
   return { title: titleOf({ to: L.to.v, no: L.no.v }), top, open: openMore, after: () => fill($('thS')) };
 });
@@ -19824,7 +19876,7 @@ function read(t, u, n) {
 const same = (a, b) => a.g === b.g && plain(a.n) === plain(b.n) && one(a.q) === one(b.q) && one(a.u) === one(b.u) && (a.m || '') === (b.m || '');
 // Thêm một dòng vào danh sách. Thứ đếm được mà trùng tên, trùng cỡ thì cộng vào dòng cũ; đo theo m², m³, m thì mỗi lần đo một dòng. Trả về { it, cong: đã cộng vào dòng cũ }
 function add(items, o) {
-  if (o.v !== null && ask(o.u, o.n).dem) { const it = items.find(x => same(x, o) && x.v !== null && !x.c && !x.tl); if (it) { const e = (it.e || String(it.v)) + ' + ' + o.e, c = K.calc(e); if (!c.err && e.length <= 200) { it.e = e; it.v = c.v; } else { it.v = K.round(it.v + o.v, 2); it.e = String(it.v); } return { it, cong: true }; } }
+  if (o.v !== null && ask(o.u, o.n).dem) { const it = items.find(x => same(x, o) && x.v !== null && !x.c && !x.tl && !x.sk); if (it) { const e = (it.e || String(it.v)) + ' + ' + o.e, c = K.calc(e); if (!c.err && e.length <= 200) { it.e = e; it.v = c.v; } else { it.v = K.round(it.v + o.v, 2); it.e = String(it.v); } return { it, cong: true }; } }
   const it = Object.assign({ g: 'Khác', n: '', q: '', u: '', e: '', v: null, c: '' }, o); items.push(it); return { it, cong: false };
 }
 const amount = it => it.v === null ? 'chưa có số' : vn(it.v) + ' ' + it.u;
@@ -19886,9 +19938,11 @@ A.hooks.enter.push(t => {
 });
 
 // ---------- Dải dưới ô tìm: đang ghi vào thửa nào ----------
+// Sơ họa tài sản (js/soho.js): nút quay lại hình, số của dòng này trên hình
+const so = (k, x) => typeof Soho !== 'undefined' && Soho[k] ? Soho[k](x) : '', soOf = it => { const n = so('soOf', it); return n ? '<i class="so-i">Số ' + n + '</i> ' : ''; };
 function barHtml() {
   const d = to(), n = typed(page()).length; if (!d) return n ? '<span>Chưa chọn thửa để ghi</span>' + btn('gs-gan', 'Chọn thửa', 'sm pri') : ''; const w = nameOf(d.r);
-  return '<span><small>Đang nhập tài sản cho</small><b>' + esc(titleOf(d.r)) + '</b>' + (w ? '<em>' + esc(w) + '</em>' : '') + '</span>' + (!n && planHo(d.r).length > 1 ? btn('gs-chonho', 'Đổi hộ', 'sm') : '') + (n ? btn('gs-gan', 'Thêm' + (n > 1 ? ' ' + n + ' dòng' : ''), 'sm pri') : '<button type="button" class="gs-x" data-act="gs-thoi" aria-label="Thôi ghi vào thửa này">×</button>');
+  return so('nut') + '<span><small>Đang nhập tài sản cho</small><b>' + esc(titleOf(d.r)) + '</b>' + (w ? '<em>' + esc(w) + '</em>' : '') + '</span>' + (!n && planHo(d.r).length > 1 ? btn('gs-chonho', 'Đổi hộ', 'sm') : '') + (n ? btn('gs-gan', 'Thêm' + (n > 1 ? ' ' + n + ' dòng' : ''), 'sm pri') : '<button type="button" class="gs-x" data-act="gs-thoi" aria-label="Thôi ghi vào thửa này">×</button>');
 }
 function bar() { const b = $('gsBar'); if (b) { b.innerHTML = barHtml(); b.hidden = !b.innerHTML; } tray(); }
 // ---------- Khay “Đã nhập” neo ở chân trang Tra cứu ----------
@@ -19928,7 +19982,7 @@ A.hooks.card.unshift(e => { if (K.okEnt(e) && K.inPlot(e) === e && A.D.geo) { co
 const same1 = (d, r) => !!d && (d.r === r || houses(r).indexOf(d.r) >= 0);
 
 // ---------- Phần trên thẻ của thửa ----------
-const rowText = it => '<span><b>' + esc(it.n || 'Chưa đặt tên') + '</b>' + (it.q ? '<br><span class="sub2">' + esc(it.q) + '</span>' : '') + ((it.tl || it.c) ? '<br><span class="sub2">' + esc([it.tl && 'tạo lập ' + it.tl, it.c].filter(Boolean).join(' · ')) + '</span>' : '') + '</span><small>' + (it.v === null ? 'chưa có số' : '<b>' + vn(it.v) + '</b> ' + esc(it.u)) + '</small>';
+const rowText = it => '<span>' + soOf(it) + '<b>' + esc(it.n || 'Chưa đặt tên') + '</b>' + (it.q ? '<br><span class="sub2">' + esc(it.q) + '</span>' : '') + ((it.tl || it.c) ? '<br><span class="sub2">' + esc([it.tl && 'tạo lập ' + it.tl, it.c].filter(Boolean).join(' · ')) + '</span>' : '') + '</span><small>' + (it.v === null ? 'chưa có số' : '<b>' + vn(it.v) + '</b> ' + esc(it.u)) + '</small>';
 const ask4 = () => !wait ? '' : '<div class="th-nap gs-w"><span>' + (wait.length === 1 ? '<b>' + esc(wait[0].n) + '</b>: ' + esc(amount(wait[0])) : '<b>' + int(wait.length) + ' dòng tài sản</b> vừa gõ ở Tra cứu') + '</span>' + btn('gs-cho', 'Ghi vào thửa này', 'sm pri') + btn('gs-bo', 'Bỏ', 'sm') + '</div>';
 function card(r0) {
   const all = [].concat(...houses(r0).map(r => r.items)), n = all.length; return !n ? '' : '<div class="gs-c"><p class="tc-a">Tài sản kiểm kê (' + int(n) + ')</p><ul class="list gs-l">' + all.slice(0, 4).map(it => '<li><button type="button" data-act="gs-xem">' + rowText(it) + '</button></li>').join('') + '</ul><div class="row">' + btn('gs-xem', n > 4 ? 'Xem cả ' + int(n) + ' dòng' : 'Xem, sửa') + btn('gs-pdf', 'Xuất PDF') + '</div></div>';
@@ -19973,7 +20027,7 @@ function list(r, keep) {
   if (r) { const d = to(); aim(r, d && same1(d, r) ? d.e : null); } const d = to(); if (!d) return; r = d.r; const g = houses(r), top = keep ? $('sheetBody').scrollTop : 0, many = g.length > 1, it = r.items, back = undo && undo.r === r ? undo : null; if (it.indexOf(ed) < 0) ed = null;
   const gr = K.GROUPS.map(x => x.g).concat(Array.from(new Set(it.map(x => x.g)))).filter((x, i, a) => a.indexOf(x) === i && it.some(y => y.g === x)), names = Thua.names(r), who = many ? r.own : r.cts;
   A.openSheet('th-k', titleOf(r), '<div class="row">' + (via ? btn('gs-tro', '‹ Tra cứu tiếp', 'sm') : '') + btn('gs-ve', (via ? '' : '‹ ') + (d.e ? 'Thông tin thửa' : 'Danh sách'), 'sm') + '</div>' + (many ? '<div class="chips" role="group" aria-label="Hộ trên thửa">' + g.map((x, i) => '<button type="button" class="chip" data-act="gs-ho" data-r="' + x.id + '" aria-pressed="' + (x === r) + '">' + esc(nameOf(x)) + ' (' + x.items.length + ')</button>').join('') + '</div>' : nameOf(r) ? '<p class="th-t">' + esc(nameOf(r)) + '</p>' : '') +
-    '<div class="gs-b">' + btn('gs-tra', 'Nhập tiếp<small>Chọn ở Tra cứu</small>', 'pri') + btn('gs-tay', 'Ngoài phụ lục<small>Tự ghi tên, đơn vị</small>') + '</div>' + (back ? '<div class="kk-undo"><span>Đã xóa ' + esc(back.it.n || 'một dòng') + '</span>' + btn('gs-lai', 'Lấy lại', 'sm') + '</div>' : '') +
+    '<div class="gs-b">' + btn('gs-tra', 'Nhập tiếp<small>Chọn ở Tra cứu</small>', 'pri') + btn('gs-tay', 'Ngoài phụ lục<small>Tự ghi tên, đơn vị</small>') + '</div>' + so('card', r) + (back ? '<div class="kk-undo"><span>Đã xóa ' + esc(back.it.n || 'một dòng') + '</span>' + btn('gs-lai', 'Lấy lại', 'sm') + '</div>' : '') +
     (it.length ? gr.map(x => '<p class="tc-b">' + esc(x) + '</p><ul class="list gs-l">' + it.map((y, i) => y.g !== x ? '' : '<li' + (y === ed ? ' class="on"' : '') + '>' + (y === ed ? edHtml(y) : '<button type="button" data-act="gs-sua" data-i="' + i + '">' + rowText(y) + '</button>') + '</li>').join('') + '</ul>').join('') : '<p>Chưa có tài sản nào. Bấm <b>Nhập tiếp</b>, tìm loại cây, nhà, công trình rồi gõ số lượng hoặc diện tích.</p>') +
     (it.length ? '<div class="row th-k">' + btn('gs-pdf', 'Xuất PDF', 'pri') + btn('gs-xls', 'Tệp Excel') + btn('gs-chep', 'Chép chữ') + '</div>' + (it.some(longOf) ? '<label class="chk"><input type="checkbox" id="gsMota"' + (mota ? ' checked' : '') + '> PDF ghi đủ mô tả nhà, công trình như trong văn bản</label>' : '') + Tiendo.after(r) : '') +
     '<div class="gs-ho">' + field('gsCt', many ? 'Tên hộ' : 'Chủ tài sản', who, 120, ' autocapitalize="words" placeholder="' + (many ? 'Họ tên chủ hộ' : 'Ghi khi khác chủ sử dụng đất') + '"') + (names.length && !who && !(r.own && planHo(r).length > 1) ? '<div class="chips">' + names.map(s => '<button type="button" class="chip" data-act="gs-ten" data-n="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' : '') + '<div class="row">' + (K.live(r) && !empty(r) ? btn('gs-them', 'Thêm hộ khác trên thửa', 'sm') : '') + (many && empty(r) ? btn('gs-boho', 'Bỏ hộ này', 'sm danger') : '') + '</div></div><p class="note">Đã lưu trên máy, cùng chỗ với ảnh, video của thửa.</p>');
@@ -20019,9 +20073,285 @@ A.hooks.draw.push(c => {
     c.save(); c.font = '700 12px system-ui, sans-serif'; const t = String(count(r)), w = Math.max(19, c.measureText(t).width + 10); c.fillStyle = '#0b4f8a'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.rect(x - w / 2, y - 9.5, w, 19); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y + 0.5); c.restore();
   }
 });
-return Object.assign(Core, { to, aim, ask4, card, cell, under, mark, bar, barHtml, leave, list, withItems, sheetOf, get dirty() { return !!wait || (typeof Tracuu !== 'undefined' && typed(page()).length > 0); } });
+return Object.assign(Core, { to, here, aim, ask4, card, cell, under, mark, bar, barHtml, leave, list, withItems, sheetOf, get dirty() { return !!wait || (typeof Tracuu !== 'undefined' && typed(page()).length > 0); } });
 })();
 if (typeof module !== 'undefined') module.exports = Gan;
+</script>
+<script>
+'use strict';
+// Sơ họa tài sản gắn liền với đất trên hình thửa: nhà, sân, tường rào, giếng, cây… vẽ đúng chỗ theo số đo thước dây, mỗi thứ một số, số ấy đi cùng dòng tài sản trong danh sách kiểm kê và ảnh chụp.
+// Một mục của sơ họa (r.sh): { id, so: số trên hình, k: loại, n: tên, c: ghi chú, it: [mã dòng tài sản (sk)], ph: [{ id ảnh, p: chỗ đứng [kinh, vĩ], h: hướng chụp, độ từ Bắc }], g: [hình] }.
+// Hình: { t: 'V' vùng | 'L' đường | 'P' điểm | 'O' tròn, p: [kinh, vĩ, …], r: bán kính m }. Lưu theo kinh vĩ độ nên mở bản vẽ ở múi khác, máy khác vẫn đúng chỗ. Kho, sao lưu dùng chung với js/kiemke.js.
+// Nửa đầu là phần tính, chạy được trong Node (test/soho.test.js). Đơn vị trong phần tính: mét, hệ tại chỗ [Đông, Bắc].
+const Soho = (() => {
+const NODE = typeof App === 'undefined', K = typeof Kiemke !== 'undefined' ? Kiemke : require('./kiemke.js'), one = K.one;
+// w: các cách vẽ (do: gõ kích thước, cham: chấm góc, tron: gõ đường kính, ranh: dọc cạnh ranh, diem: chạm từng chỗ)
+const KIND = {
+  nha: { n: 'Nhà', t: 'V', c: '#c8321e', w: ['do', 'cham'] }, ct: { n: 'Công trình', t: 'V', c: '#c76a00', w: ['do', 'cham'] }, san: { n: 'Sân, đường', t: 'V', c: '#6b7280', w: ['do', 'cham'] }, tuong: { n: 'Tường rào', t: 'L', c: '#7a3e12', w: ['ranh', 'cham'] }, cong: { n: 'Cổng', t: 'L', c: '#a3195b', w: ['cham'] },
+  be: { n: 'Bể', t: 'V', c: '#1f6fff', w: ['do', 'tron', 'cham'] }, gieng: { n: 'Giếng', t: 'O', c: '#0b6bcb', w: ['tron'] }, ao: { n: 'Ao', t: 'V', c: '#0e8fa8', w: ['cham', 'do'] }, cay: { n: 'Cây', t: 'P', c: '#13803c', w: ['diem'] }, vcay: { n: 'Vùng cây', t: 'V', c: '#13803c', w: ['cham', 'do'] }, mo: { n: 'Mộ', t: 'V', c: '#6d3bb3', w: ['do', 'tron', 'cham'] }, khac: { n: 'Khác', t: 'P', c: '#3f4a46', w: ['diem', 'do', 'cham'] }
+};
+const WAY = { do: 'Gõ kích thước', cham: 'Chấm góc', tron: 'Hình tròn', ranh: 'Dọc cạnh ranh', diem: 'Chạm từng chỗ' };
+const vn = (v, d) => K.round(v, d).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }), D2 = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
+function area(p) { let s = 0; const n = p.length; for (let i = 0; i < n; i += 2) { const j = (i + 2) % n; s += (p[i] - p[0]) * (p[j + 1] - p[1]) - (p[j] - p[0]) * (p[i + 1] - p[1]); } return s / 2; }
+function pip(x, y, r) { let c = false; for (let i = 0, n = r.length, j = n - 2; i < n; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; }
+// Điểm gần (x, y) nhất trên đoạn ab: [x, y, khoảng cách, t]
+function near(x, y, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0, px = ax + t * dx, py = ay + t * dy; return [px, py, D2(x, y, px, py), t]; }
+function cross(a, b, c, d) { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; }
+// Cạnh của các vòng: [{ a, b, n: tên 'i-j' }]; số góc đánh liên tục qua các vòng như bảng tọa độ của thửa
+function edges(rings) { const o = []; let k = 0; for (const r of rings) { const n = r.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (D2(r[2 * i], r[2 * i + 1], r[2 * j], r[2 * j + 1]) > 0.005) o.push({ a: [r[2 * i], r[2 * i + 1]], b: [r[2 * j], r[2 * j + 1]], n: (k + i + 1) + '-' + (k + j + 1) }); } k += n; } return o; }
+const inside = (x, y, rings) => pip(x, y, rings[0]) && !rings.slice(1).some(r => pip(x, y, r));
+// Hình chữ nhật theo số đo: dựa vào cạnh a-b, ở phía s (1 là bên trái hướng a→b). dai: dọc cạnh, rong: vuông góc, cach: lùi vào khỏi cạnh, doc: cách góc đầu (tính từ b khi cuoi); ke: cạnh kề [p, q], có thì doc là khoảng cách vuông góc tới đường thẳng ấy
+function rect(o) {
+  const A = o.cuoi ? o.b : o.a, B = o.cuoi ? o.a : o.b, L = D2(A[0], A[1], B[0], B[1]); if (!(L > 0) || !(o.dai > 0) || !(o.rong > 0)) return null; const ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, s = (o.cuoi ? -1 : 1) * (o.s || 1), nx = -uy * s, ny = ux * s, c = o.cach || 0; let u = o.doc || 0;
+  if (o.ke) { const [p, q] = o.ke, l = D2(p[0], p[1], q[0], q[1]); let mx = -(q[1] - p[1]) / l, my = (q[0] - p[0]) / l; if (mx * ux + my * uy < 0) { mx = -mx; my = -my; } const g = mx * ux + my * uy; if (g > 0.1) { const at = h => (A[0] + nx * h - p[0]) * mx + (A[1] + ny * h - p[1]) * my; u = (u - Math.min(at(c), at(c + o.rong))) / g; } }
+  const P = (i, h) => [A[0] + ux * i + nx * h, A[1] + uy * i + ny * h]; return [].concat(P(u, c), P(u + o.dai, c), P(u + o.dai, c + o.rong), P(u, c + o.rong));
+}
+// Kéo điểm q về hướng vuông góc hoặc thẳng hàng với đoạn p→c khi lệch dưới 12 độ
+function square(p, c, q) { const a = Math.atan2(c[1] - p[1], c[0] - p[0]), b = Math.atan2(q[1] - c[1], q[0] - c[0]), h = Math.PI / 2, k = a + Math.round((b - a) / h) * h; if (Math.abs(b - k) > 0.21) return q; const l = D2(c[0], c[1], q[0], q[1]) * Math.cos(b - k); return [c[0] + Math.cos(k) * l, c[1] + Math.sin(k) * l]; }
+const isRect = p => p.length === 8 && [0, 2, 4, 6].every(i => { const a = [p[i], p[i + 1]], b = [p[(i + 2) % 8], p[(i + 3) % 8]], c = [p[(i + 4) % 8], p[(i + 5) % 8]], l = D2(a[0], a[1], b[0], b[1]) * D2(b[0], b[1], c[0], c[1]); return l > 0 && Math.abs((a[0] - b[0]) * (c[0] - b[0]) + (a[1] - b[1]) * (c[1] - b[1])) / l < 0.01; });
+const len = p => { let s = 0; for (let i = 2; i < p.length; i += 2) s += D2(p[i - 2], p[i - 1], p[i], p[i + 1]); return s; };
+function mid(g, f) { if (g.t === 'P' || g.t === 'O') return [g.p[0], g.p[1]]; if (g.t === 'L') { let h = len(g.p) * (f || 0.5); for (let i = 2; i < g.p.length; i += 2) { const l = D2(g.p[i - 2], g.p[i - 1], g.p[i], g.p[i + 1]); if (h <= l && l) return [g.p[i - 2] + (g.p[i] - g.p[i - 2]) * h / l, g.p[i - 1] + (g.p[i + 1] - g.p[i - 1]) * h / l]; h -= l; } return [g.p[0], g.p[1]]; }
+  const p = g.p, S = area(p); let x = 0, y = 0; if (Math.abs(S) < 1e-9) return [p[0], p[1]]; for (let i = 0; i < p.length; i += 2) { const j = (i + 2) % p.length, c = (p[i] - p[0]) * (p[j + 1] - p[1]) - (p[j] - p[0]) * (p[i + 1] - p[1]); x += (p[i] + p[j] - 2 * p[0]) * c; y += (p[i + 1] + p[j + 1] - 2 * p[1]) * c; } const m = [p[0] + x / 6 / S, p[1] + y / 6 / S]; if (pip(m[0], m[1], p)) return m;
+  const xs = []; for (let i = 0; i < p.length; i += 2) { const j = (i + 2) % p.length; if ((p[i + 1] > m[1]) !== (p[j + 1] > m[1])) xs.push(p[i] + (p[j] - p[i]) * (m[1] - p[i + 1]) / (p[j + 1] - p[i + 1])); } xs.sort((a, b) => a - b); let b = m, w = 0; for (let i = 0; i + 1 < xs.length; i += 2) if (xs[i + 1] - xs[i] > w) { w = xs[i + 1] - xs[i]; b = [(xs[i] + xs[i + 1]) / 2, m[1]]; } return b; }          // hình chữ L: số nằm trong phần rộng nhất, không rơi ra ngoài
+// Số đo của một hình: m2 cho vùng, tròn; m cho đường; s là câu ghi
+function size(g) {
+  if (g.t === 'V') { const S = Math.abs(area(g.p)); return { m2: S, s: (isRect(g.p) ? vn(D2(g.p[0], g.p[1], g.p[2], g.p[3]), 2) + ' × ' + vn(D2(g.p[2], g.p[3], g.p[4], g.p[5]), 2) + ' m, ' : '') + vn(S, 1) + ' m²' }; } if (g.t === 'O') return { m2: Math.PI * g.r * g.r, s: 'đường kính ' + vn(2 * g.r, 2) + ' m' }; if (g.t === 'L') return { m: len(g.p), s: 'dài ' + vn(len(g.p), 2) + ' m' }; return { s: '' };
+}
+// Tổng số đo của một mục có nhiều hình
+function total(gs) { const l = gs.map(size), v = l.filter(x => x.m2 !== undefined), d = l.filter(x => x.m !== undefined), p = gs.filter(g => g.t === 'P').length, o = { m2: v.reduce((s, x) => s + x.m2, 0), m: d.reduce((s, x) => s + x.m, 0), n: gs.length }; o.s = gs.length === 1 ? l[0].s : [v.length && v.length + ' hình, cộng ' + vn(o.m2, 1) + ' m²', d.length && d.length + ' đoạn, cộng ' + vn(o.m, 2) + ' m', p && p + ' vị trí'].filter(Boolean).join('; '); return o; }
+const segs = g => { const o = [], n = g.p.length; if (g.t === 'V' || g.t === 'L') for (let i = 0; i < n - (g.t === 'L' ? 2 : 0); i += 2) o.push([[g.p[i], g.p[i + 1]], [g.p[(i + 2) % n], g.p[(i + 3) % n]]]); return o; };
+function gap(g, e) {          // khoảng cách ngắn nhất từ hình tới cạnh e
+  const S = segs(g); if (!S.length) return Math.max(0, near(g.p[0], g.p[1], e.a[0], e.a[1], e.b[0], e.b[1])[2] - (g.r || 0)); let d = Infinity; for (const [a, b] of S) { if (cross(a, b, e.a, e.b)) return 0; d = Math.min(d, near(a[0], a[1], e.a[0], e.a[1], e.b[0], e.b[1])[2], near(b[0], b[1], e.a[0], e.a[1], e.b[0], e.b[1])[2], near(e.a[0], e.a[1], a[0], a[1], b[0], b[1])[2], near(e.b[0], e.b[1], a[0], a[1], b[0], b[1])[2]); } return d;
+}
+const WIND = ['Đông', 'Đông Bắc', 'Bắc', 'Tây Bắc', 'Tây', 'Tây Nam', 'Nam', 'Đông Nam'];
+// Hình nằm ở đâu trong thửa, nói bằng lời: hướng so với giữa thửa, khoảng cách tới hai cạnh ranh gần nhất không cùng hướng. ra: có phần nằm ngoài ranh
+function place(g, rings) {
+  const R = rings[0], E = edges(rings), m = mid(g); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < R.length; i += 2) { x0 = Math.min(x0, R[i]); x1 = Math.max(x1, R[i]); y0 = Math.min(y0, R[i + 1]); y1 = Math.max(y1, R[i + 1]); }
+  const c = mid({ t: 'V', p: R }), dx = (m[0] - c[0]) / (x1 - x0 || 1), dy = (m[1] - c[1]) / (y1 - y0 || 1), w = Math.hypot(dx, dy) < 0.12 ? 'giữa thửa' : 'phía ' + WIND[(Math.round(Math.atan2(m[1] - c[1], m[0] - c[0]) / (Math.PI / 4)) + 8) % 8];
+  const l = E.map(e => ({ e, d: gap(g, e), t: Math.atan2(e.b[1] - e.a[1], e.b[0] - e.a[0]) })).sort((a, b) => a.d - b.d), a = l[0], b = a && l.find(x => Math.abs(Math.sin(x.t - a.t)) > 0.5), say = x => K.round(x.d, 2) < 0.05 ? 'sát cạnh ' + x.e.n : 'cách cạnh ' + x.e.n + ' ' + vn(x.d, 2) + ' m';
+  const V = g.t === 'O' ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => [g.p[0] + g.r * Math.cos(i * Math.PI / 4), g.p[1] + g.r * Math.sin(i * Math.PI / 4)]) : Array.from({ length: g.p.length / 2 }, (_, i) => [g.p[2 * i], g.p[2 * i + 1]]), T = 0.02, on = p => inside(p[0], p[1], rings) || E.some(e => near(p[0], p[1], e.a[0], e.a[1], e.b[0], e.b[1])[2] <= T), ra = V.some(p => !on(p)) || segs(g).some(([p, q]) => [0.25, 0.5, 0.75].some(t => !on([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t])));
+  return { s: [w].concat(ra && V.every(p => !on(p)) ? ['nằm ngoài ranh thửa'] : ra ? ['có phần nằm ngoài ranh thửa'] : [], a ? [say(a)] : [], b ? [say(b)] : []).join(', '), ra, d: [a, b].filter(Boolean) };
+}
+// Điểm bắt được quanh q trong tầm t: góc trước, cạnh sau. L: các hình [[vòng, kín], …]
+function snap(q, L, t) {
+  let b = null, d = t; for (const [p] of L) for (let i = 0; i < p.length; i += 2) { const k = D2(q[0], q[1], p[i], p[i + 1]); if (k < d) { d = k; b = [p[i], p[i + 1]]; } } if (b) return b; d = t * 0.7;
+  for (const [p, kin] of L) for (let i = 0, n = p.length; i < n - (kin ? 0 : 2); i += 2) { const k = near(q[0], q[1], p[i], p[i + 1], p[(i + 2) % n], p[(i + 3) % n]); if (k[2] < d) { d = k[2]; b = [k[0], k[1]]; } } return b;
+}
+const shift = (g, x, y) => Object.assign({}, g, { p: g.p.map((v, i) => v + (i % 2 ? y : x)) });
+function turn(g, a, c) { c = c || mid(g); const s = Math.sin(a), k = Math.cos(a), p = []; for (let i = 0; i < g.p.length; i += 2) { const x = g.p[i] - c[0], y = g.p[i + 1] - c[1]; p.push(c[0] + x * k - y * s, c[1] + x * s + y * k); } return Object.assign({}, g, { p }); }
+const hit = (q, g, t) => g.t === 'V' ? pip(q[0], q[1], g.p) || segs(g).some(([a, b]) => near(q[0], q[1], a[0], a[1], b[0], b[1])[2] < t) : g.t === 'L' ? segs(g).some(([a, b]) => near(q[0], q[1], a[0], a[1], b[0], b[1])[2] < t) : D2(q[0], q[1], g.p[0], g.p[1]) < Math.max(t, g.r || 0);
+const next = l => l.reduce((m, x) => Math.max(m, x.so), 0) + 1;
+// Bảng đi kèm hình: mỗi dòng { so, n, q, u, v, vt }; dòng đầu của một số mới ghi số và vị trí. Tài sản chưa vẽ xếp cuối. L: [{ m: mục, items, vt }], all: mọi dòng tài sản
+function table(L, all) {
+  const o = [], done = new Set(), row = it => ({ n: one(it.n) || '......', q: [one(it.q), it.tl && 'tạo lập ' + one(it.tl), one(it.c)].filter(Boolean).join('; '), u: one(it.u), v: it.v === null ? '......' : K.round(it.v, 2).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) });
+  for (const x of L) { const l = x.items.length ? x.items.map(row) : [{ n: one(x.m.n) || KIND[x.m.k].n, q: '', u: '', v: '' }]; x.items.forEach(i => done.add(i)); if (x.items.length && one(x.m.n)) l[0].q = [one(x.m.n), l[0].q].filter(Boolean).join('; '); if (one(x.m.c)) l[0].q = [l[0].q, one(x.m.c)].filter(Boolean).join('; '); l.forEach((r, i) => o.push(Object.assign(r, { so: i ? '' : String(x.m.so), vt: i ? '' : x.vt }))); }
+  for (const it of all) if (!done.has(it)) o.push(Object.assign(row(it), { so: '', vt: 'chưa vẽ trên hình' })); return o;
+}
+const DENS = [50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 2500, 5000, 10000, 20000, 50000], scale = (w, h, W, H) => DENS.find(d => w * 1000 / d <= W && h * 1000 / d <= H) || DENS[DENS.length - 1];
+const HELP = [
+  'Chạm thửa trên bản đồ, bấm <b>Sơ họa tài sản</b>. Hình thửa hiện ra với số góc và chiều dài từng cạnh.',
+  'Vẽ nhà, sân, bể: chọn loại, chạm <b>cạnh ranh làm mốc</b>, gõ dài, rộng, khoảng cách tới cạnh mốc và tới góc hoặc cạnh kề đo bằng thước dây, rồi bấm Đặt vào thửa. Hình méo thì chọn Chấm góc. Cạnh của nhà đã vẽ cũng dùng làm mốc được.',
+  'Tường rào: chạm vào từng cạnh ranh có tường. Giếng, mộ tròn: gõ đường kính rồi chạm tâm. Cây: chạm từng chỗ, nhiều cây giống nhau mang chung một số.',
+  'Mỗi thứ có một số. Chạm số trên hình để gắn dòng tài sản, chụp ảnh, ghi mô tả; chạm vào ảnh rồi chỉ chỗ đứng và hướng chụp. Danh sách kiểm kê ghi lại đúng số này.',
+  'Vị trí như “phía Đông Bắc, cách cạnh 4-5 3,00 m” do ứng dụng tính từ hình. Chấm xanh GPS chỉ để biết đang đứng khoảng nào, sai số vài mét nên không dùng để đặt tường nhà.',
+  'Diện tích đo trên hình chỉ ghi vào danh sách khi bạn bấm nút ghi. Muốn mở trên máy tính: Dữ liệu, Sao lưu ở điện thoại, rồi Khôi phục ở bản máy tính.'
+];
+const Core = { HELP, KIND, WAY, area, pip, near, edges, inside, rect, square, isRect, mid, size, total, gap, place, snap, shift, turn, hit, next, table, scale, len, vn };
+if (NODE || App.phieu) return Core;
+
+// ====================== Giao diện ======================
+const A = App, $ = A.$, esc = A.esc, X = A.acts, int = n => n.toLocaleString('vi-VN'), btn = (a, t, c, m) => '<button type="button" class="btn' + (c ? ' ' + c : '') + '" data-so="' + a + '"' + (m || '') + '>' + t + '</button>', uid = () => Survey.uid(), houses = r => K.houses(r).filter(x => !x.kt);
+let el = null, cv = null, c2 = null, s = null, raf = 0, cho = null;
+// s: { r: chỗ giữ số liệu, e: thửa trên bản vẽ, O: gốc tại chỗ, R: các vòng ranh, v: { x, y, k }: giữa màn hình và số điểm ảnh mỗi mét, sel: mục đang chọn, d: việc đang vẽ, back: các bước để hoàn tác }
+// cho: { r, id, n: việc đang làm ở chỗ khác (nhập tài sản), co: các dòng đã có trước đó }
+const hoa = t => t && t[0].toUpperCase() + t.slice(1), loc = (ll, O) => { const o = []; for (let i = 0; i < ll.length; i += 2) { const q = A.fromLL(ll[i + 1], ll[i]); o.push(q[0] - O[0], q[1] - O[1]); } return o; }, glo = (p, O) => { const o = []; for (let i = 0; i < p.length; i += 2) { const q = A.toLL(p[i] + O[0], p[i + 1] + O[1]); o.push(q[1], q[0]); } return o; };
+const open1 = p => p.length > 6 && D2(p[0], p[1], p[p.length - 2], p[p.length - 1]) < 1e-4 ? p.slice(0, -2) : p;
+function frame(r) { const q = r.ll ? r : r._link || r; if (!q.ll || !A.D || !A.D.geo) return null; const a = A.fromLL(q.ll[1], q.ll[0]), O = [Math.round(a[0]), Math.round(a[1])]; return { O, R: [q.ll].concat(q.hll || []).map(p => open1(loc(p, O))) }; }
+// Mọi mục trên thửa, kể cả của hộ khác: { m: mục, r: chỗ giữ, g: hình ở hệ tại chỗ }
+const items = (r, O) => [].concat(...houses(r).map(h => (h.sh || []).map(m => ({ m, r: h, g: m.g.map(g => Object.assign({}, g, { p: loc(g.p, O) })) })))).sort((a, b) => a.m.so - b.m.so);
+const mine = () => s.L || (s.L = items(s.r, s.O)), pick = id => mine().find(x => x.m.id === id) || null, linked = x => x.r.items.filter(i => i.sk && x.m.it.indexOf(i.sk) >= 0);
+// Thửa nhiều hộ: tên hộ có tài sản này; thửa một hộ thì không nhắc
+const cua = x => { const g = houses(x.r); return g.length < 2 ? '' : 'của ' + (one(x.r.own) || one(x.r.cts) || 'hộ ' + (g.indexOf(x.r) + 1)); };
+const nameOf = x => one(x.m.n) || (linked(x)[0] && one(linked(x)[0].n)) || KIND[x.m.k].n;
+function save(r, fn, yen) { if (!yen) { s.back.push({ r, sh: JSON.stringify(r.sh || []) }); if (s.back.length > 60) s.back.shift(); } K.jot(r, q => { const l = (q.sh || []).map(m => Object.assign({}, m)); const z = fn(l) || l; if (z.length) q.sh = z; else delete q.sh; }); s.L = null; }
+const edit = (x, fn, yen) => save(x.r, l => { const m = l.find(y => y.id === x.m.id); if (m) fn(m); }, yen);
+function undo() { const b = s.back.pop(); if (!b) return; K.jot(b.r, q => { const l = JSON.parse(b.sh); if (l.length) q.sh = l; else delete q.sh; }); s.L = null; s.d = null; if (!pick(s.sel)) s.sel = null; panel(); tell('Đã hoàn tác.'); }
+
+// ---------- Vẽ hình: dùng chung cho màn hình, bản đồ và trang in ----------
+// T: { X, Y: đổi từ hệ tại chỗ ra chỗ vẽ, k: đơn vị vẽ mỗi mét, z: cỡ nét và chữ (màn hình 1, giấy tính bằng mm 0.27), F: phông }
+const PAT = { san: 1, vcay: 2, ao: 3 };
+function shape(c, g, k, T, on) {
+  const q = KIND[k], z = T.z, P = []; for (let i = 0; i < g.p.length; i += 2) P.push([T.X(g.p[i]), T.Y(g.p[i + 1])]); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = q.c; c.fillStyle = q.c; c.lineWidth = (on ? 3 : 1.8) * z;
+  if (g.t === 'P') { c.beginPath(); c.arc(P[0][0], P[0][1], (k === 'cay' ? 7 : 5) * z, 0, 7); c.globalAlpha = 0.25; c.fill(); c.globalAlpha = 1; c.stroke(); c.beginPath(); c.arc(P[0][0], P[0][1], 1.8 * z, 0, 7); c.fill(); return; }
+  c.beginPath(); if (g.t === 'O') c.arc(P[0][0], P[0][1], Math.max(g.r * T.k, 3 * z), 0, 7); else P.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); if (g.t === 'V') c.closePath();
+  if (g.t !== 'L') { c.globalAlpha = on ? 0.3 : 0.16; c.fill(); c.globalAlpha = 1; if (PAT[k] && g.t === 'V') { c.save(); c.clip(); c.globalAlpha = 0.5; c.lineWidth = 0.8 * z; const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), st = Math.max(9 * z, (x1 - x0 + y1 - y0) / 400); c.beginPath(); if (PAT[k] === 2) for (let y = Math.ceil(y0 / st) * st; y < y1; y += st) for (let x = Math.ceil(x0 / st) * st; x < x1; x += st) { c.moveTo(x - 2 * z, y); c.lineTo(x + 2 * z, y); c.moveTo(x, y - 2 * z); c.lineTo(x, y + 2 * z); } else if (PAT[k] === 3) for (let y = y0; y < y1; y += st) { c.moveTo(x0, y); c.lineTo(x1, y); } else for (let x = x0 - (y1 - y0); x < x1; x += st) { c.moveTo(x, y1); c.lineTo(x + y1 - y0, y0); } c.stroke(); c.restore(); c.lineWidth = (on ? 3 : 1.8) * z;
+    c.beginPath(); if (g.t === 'O') c.arc(P[0][0], P[0][1], Math.max(g.r * T.k, 3 * z), 0, 7); else { P.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); c.closePath(); } } }
+  c.stroke(); if (k === 'tuong' && g.t === 'L') { c.lineWidth = z; c.beginPath(); for (let i = 1; i < P.length; i++) { const l = D2(P[i - 1][0], P[i - 1][1], P[i][0], P[i][1]), n = Math.min(400, Math.floor(l / (10 * z))), ux = (P[i][0] - P[i - 1][0]) / l, uy = (P[i][1] - P[i - 1][1]) / l; for (let j = 1; j <= n; j++) { const x = P[i - 1][0] + ux * (j - 0.5) * l / n, y = P[i - 1][1] + uy * (j - 0.5) * l / n; c.moveTo(x - uy * 3 * z, y + ux * 3 * z); c.lineTo(x + uy * 3 * z, y - ux * 3 * z); } } c.stroke(); }
+}
+// Số trong vòng tròn; điểm thì số đứng cạnh để còn thấy chỗ
+function badge(c, x, T, on) { const z = T.z, q = KIND[x.m.k], t = String(x.m.so); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 ' + (12 * z).toFixed(3) + 'px ' + (T.F || 'system-ui, sans-serif'); const w = Math.max(9 * z, c.measureText(t).width / 2 + 4 * z); for (const g of x.g) { const m = mid(g, 0.3), d = g.t === 'P' ? 15 * z : g.t === 'O' && g.r * T.k < 13 * z ? g.r * T.k + 12 * z : 0, px = T.X(m[0]) + d, py = T.Y(m[1]) - d; c.beginPath(); if (w > 9.1 * z) { c.moveTo(px - w + 8 * z, py - 9 * z); c.arc(px + w - 9 * z, py, 9 * z, -Math.PI / 2, Math.PI / 2); c.arc(px - w + 9 * z, py, 9 * z, Math.PI / 2, 3 * Math.PI / 2); c.closePath(); } else c.arc(px, py, 9 * z, 0, 7); c.fillStyle = on ? q.c : '#fff'; c.fill(); c.strokeStyle = q.c; c.lineWidth = 1.5 * z; c.stroke(); c.fillStyle = on ? '#fff' : '#111'; c.fillText(t, px, py + 0.6 * z); } }
+// Chỗ đứng chụp và hướng chụp
+function eye(c, x, O, T) { const z = T.z; x.m.ph.forEach((f, i) => { if (!f.p) return; const q = loc(f.p, O), px = T.X(q[0]), py = T.Y(q[1]); c.save(); c.translate(px, py); if (f.h !== null) { c.rotate(f.h * Math.PI / 180); c.beginPath(); c.moveTo(0, 0); c.lineTo(-9 * z, -20 * z); c.lineTo(9 * z, -20 * z); c.closePath(); c.fillStyle = 'rgba(11,79,138,.28)'; c.fill(); c.strokeStyle = '#0b4f8a'; c.lineWidth = z; c.stroke(); c.rotate(-f.h * Math.PI / 180); } c.beginPath(); c.arc(0, 0, 4 * z, 0, 7); c.fillStyle = '#0b4f8a'; c.fill(); c.font = '600 ' + (10 * z).toFixed(3) + 'px ' + (T.F || 'system-ui, sans-serif'); c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineWidth = 3 * z; c.strokeStyle = '#fff'; const t = 'Ảnh ' + x.m.so + '.' + (i + 1); c.strokeText(t, 7 * z, 0); c.fillText(t, 7 * z, 0); c.restore(); }); }
+// Ranh thửa, số góc, chiều dài cạnh
+function plot(c, R, T, o) {
+  const z = T.z, ink = o.ink; c.lineJoin = 'round'; c.beginPath(); for (const p of R) { for (let i = 0; i < p.length; i += 2) c[i ? 'lineTo' : 'moveTo'](T.X(p[i]), T.Y(p[i + 1])); c.closePath(); } if (o.fill) { c.fillStyle = o.fill; c.fill('evenodd'); } c.strokeStyle = ink; c.lineWidth = 2 * z; c.stroke(); let k = 0; const at = [];
+  c.textAlign = 'center'; c.textBaseline = 'middle'; for (const p of R) { const n = p.length / 2, cw = area(p) > 0 ? 1 : -1, hole = k ? -1 : 1; for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, h = (i + n - 1) % n, ax = T.X(p[2 * i]), ay = T.Y(p[2 * i + 1]), bx = T.X(p[2 * j]), by = T.Y(p[2 * j + 1]), l = D2(ax, ay, bx, by) || 1, nx = -(by - ay) / l * cw * hole, ny = (bx - ax) / l * cw * hole, t = vn(D2(p[2 * i], p[2 * i + 1], p[2 * j], p[2 * j + 1]), 2); c.font = '500 ' + (11 * z).toFixed(3) + 'px ' + (T.F || 'system-ui, sans-serif');
+    if (l > c.measureText(t).width + 12 * z) { let a = Math.atan2(by - ay, bx - ax); if (a > Math.PI / 2 || a <= -Math.PI / 2) a += Math.PI; c.save(); c.translate((ax + bx) / 2 + nx * 9 * z, (ay + by) / 2 + ny * 9 * z); c.rotate(a); c.fillStyle = ink; c.fillText(t, 0, 0); c.restore(); }
+    const hx = T.X(p[2 * h]), hy = T.Y(p[2 * h + 1]), m = D2(ax, ay, hx, hy) || 1, ox = -(ay - hy) / m * cw * hole + nx, oy = (ax - hx) / m * cw * hole + ny, q = Math.hypot(ox, oy) || 1, px = ax + ox / q * 13 * z, py = ay + oy / q * 13 * z; c.beginPath(); c.arc(ax, ay, 2.2 * z, 0, 7); c.fillStyle = ink; c.fill(); if (!at.some(v => D2(v[0], v[1], px, py) < 13 * z)) { at.push([px, py]); c.font = '600 ' + (11 * z).toFixed(3) + 'px ' + (T.F || 'system-ui, sans-serif'); c.fillStyle = o.num || '#1763a6'; c.fillText(String(k + i + 1), px, py); } } k += n; }
+}
+const dark = () => !!(A.pal && A.pal.dark);
+// Khoảng cách từ hình đang chọn tới hai cạnh ranh gần nhất, kẻ trên màn hình
+function rulers(c, g, T) { for (const x of place(g, s.R).d) { if (x.d < 0.05) continue; let b = null; const e = x.e, at = (p, q) => { const d = D2(p[0], p[1], q[0], q[1]); if (!b || d < b.d - 1e-6) b = { d, p, q }; }, V = g.t === 'V' || g.t === 'L' ? Array.from({ length: g.p.length / 2 }, (_, i) => [g.p[2 * i], g.p[2 * i + 1]]) : [[g.p[0], g.p[1]]]; for (const v of V) { const n = near(v[0], v[1], e.a[0], e.a[1], e.b[0], e.b[1]); at(v, [n[0], n[1]]); } for (const [p, q] of segs(g)) for (const w of [e.a, e.b]) { const n = near(w[0], w[1], p[0], p[1], q[0], q[1]); at([n[0], n[1]], w); } const ax = T.X(b.p[0]), ay = T.Y(b.p[1]), bx = T.X(b.q[0]), by = T.Y(b.q[1]), t = vn(x.d, 2); c.setLineDash([4, 3]); c.strokeStyle = dark() ? '#9fd0ff' : '#1763a6'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.setLineDash([]); c.font = '600 12px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(t).width + 8, mx = (ax + bx) / 2, my = (ay + by) / 2; c.fillStyle = dark() ? '#17324a' : '#e3f0fb'; c.fillRect(mx - w / 2, my - 9, w, 18); c.fillStyle = dark() ? '#cfe6fb' : '#0b4f8a'; c.fillText(t, mx, my + 0.5); } }
+const TF = () => { const r = s.v, W = cv.clientWidth / 2, H = cv.clientHeight / 2; return { X: x => W + (x - r.x) * r.k, Y: y => H - (y - r.y) * r.k, k: r.k, z: 1 }; }, back = (px, py) => [s.v.x + (px - cv.clientWidth / 2) / s.v.k, s.v.y - (py - cv.clientHeight / 2) / s.v.k];
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (s && el && !el.hidden) paint(); }); }
+function paint() {
+  const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(3, window.devicePixelRatio || 1); if (!W || !H) return; if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); } const c = c2, T = TF(), dk = dark(); c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = dk ? '#101816' : '#eef1ee'; c.fillRect(0, 0, W, H);
+  plot(c, s.R, T, { ink: dk ? '#e9efec' : '#14201c', fill: dk ? '#1b2723' : '#ffffff', num: dk ? '#8cc4f5' : '#1763a6' }); const L = mine(); for (const x of L) if (x.m.id !== s.sel) for (const g of x.g) shape(c, g, x.m.k, T); const me = pick(s.sel); if (me) { for (const g of me.g) shape(c, g, me.m.k, T, true); if (!s.d) for (const g of me.g.slice(0, 1)) rulers(c, g, T); }
+  for (const x of L) { badge(c, x, T, x === me); if (x === me || !me) eye(c, x, s.O, T); } if (me && !s.d && me.g.length === 1 && /V|L/.test(me.g[0].t)) { c.fillStyle = '#fff'; c.strokeStyle = KIND[me.m.k].c; c.lineWidth = 2; for (let i = 0; i < me.g[0].p.length; i += 2) { c.beginPath(); c.arc(T.X(me.g[0].p[i]), T.Y(me.g[0].p[i + 1]), 5, 0, 7); c.fill(); c.stroke(); } }
+  const j = s.d; if (j) { if (j.base) { c.strokeStyle = '#f2a900'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(T.X(j.base.a[0]), T.Y(j.base.a[1])); c.lineTo(T.X(j.base.b[0]), T.Y(j.base.b[1])); c.stroke(); const g0 = j.cuoi ? j.base.b : j.base.a; if (j.w === 'do') { c.beginPath(); c.arc(T.X(g0[0]), T.Y(g0[1]), 7, 0, 7); c.fillStyle = '#f2a900'; c.fill(); } } const g = ghost(); if (g) { shape(c, g, j.k, T, true); if (g.t !== 'P') rulers(c, g, T); } if (j.pts) { c.fillStyle = '#f2a900'; for (let i = 0; i < j.pts.length; i += 2) { c.beginPath(); c.arc(T.X(j.pts[i]), T.Y(j.pts[i + 1]), 5, 0, 7); c.fill(); } } if (j.w === 'anh' && j.p) { c.fillStyle = '#0b4f8a'; c.beginPath(); c.arc(T.X(j.p[0]), T.Y(j.p[1]), 7, 0, 7); c.fill(); } }
+  const g = A.gps; if (g && g.s && !g.lost) { const x = T.X(g.s[0] - s.O[0]), y = T.Y(g.s[1] - s.O[1]); if (x > -200 && y > -200 && x < W + 200 && y < H + 200) { c.globalAlpha = 0.12; c.fillStyle = '#1f6fff'; c.beginPath(); c.arc(x, y, (g.acc || 0) * T.k, 0, 7); c.fill(); c.globalAlpha = 1; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = '#1f6fff'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } }
+  c.save(); c.translate(W - 24, 40); c.fillStyle = c.strokeStyle = dk ? '#e9efec' : '#14201c'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -14); c.lineTo(-6, 8); c.lineTo(0, 4); c.closePath(); c.fill(); c.beginPath(); c.moveTo(0, -14); c.lineTo(6, 8); c.lineTo(0, 4); c.closePath(); c.stroke(); c.font = '700 11px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('B', 0, -18); c.restore();
+  const m = [0.5, 1, 2, 5, 10, 20, 50, 100, 200].find(v => v * T.k >= 50) || 500; c.strokeStyle = c.fillStyle = dk ? '#e9efec' : '#14201c'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(14, H - 18); c.lineTo(14, H - 13); c.lineTo(14 + m * T.k, H - 13); c.lineTo(14 + m * T.k, H - 18); c.stroke(); c.font = '500 11px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(String(m).replace('.', ',') + ' m', 14, H - 22);
+}
+function fitAll() { const R = s.R[0]; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < R.length; i += 2) { x0 = Math.min(x0, R[i]); x1 = Math.max(x1, R[i]); y0 = Math.min(y0, R[i + 1]); y1 = Math.max(y1, R[i + 1]); } const W = cv.clientWidth || 360, H = cv.clientHeight || 400; s.v = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: Math.max(0.02, Math.min((W - 64) / (x1 - x0 || 1), (H - 76) / (y1 - y0 || 1))) }; s.k0 = s.v.k; s.tu = false; draw(); }          // tu: người dùng đã tự phóng, dời; chưa thì bảng cao lên vẫn thấy cả thửa
+
+// ---------- Bảng dưới hình ----------
+const num = id => { const t = $(id), v = t ? one(t.value) : ''; if (!v) return null; const q = K.calc(v); return q.err || q.v === null || q.v === undefined ? NaN : q.v; };
+const fld = (id, t, v, m) => '<div class="field"><label for="' + id + '">' + t + '</label><input id="' + id + '" inputmode="decimal" autocomplete="off" maxlength="40" value="' + esc(v === null || v === undefined ? '' : String(v)) + '"' + (m || '') + '></div>';
+const seg = (a, l, on, n) => '<div class="seg" role="group" aria-label="' + n + '">' + l.map(x => '<button type="button" data-so="' + a + '" data-v="' + x[0] + '" aria-pressed="' + (x[0] === on) + '">' + x[1] + '</button>').join('') + '</div>';
+function tell(t, ms) { const b = $('soT'); if (!b) return; b.textContent = t; b.hidden = !t; clearTimeout(tell.h); if (t && ms !== 0) tell.h = setTimeout(() => { b.hidden = true; }, ms || 3500); }
+const hint = j => j.w === 'do' ? j.base ? '' : 'Chạm vào cạnh ranh (hoặc cạnh nhà đã vẽ) dùng làm mốc đo.' : j.w === 'ranh' ? 'Chạm vào từng cạnh ranh có tường rào.' : j.w === 'diem' ? 'Chạm vào chỗ có ' + KIND[j.k].n.toLowerCase() + ', chạm tiếp nếu có nhiều cái giống nhau.' : j.w === 'tron' ? 'Gõ đường kính rồi chạm vào tâm.' : j.w === 'anh' ? j.p ? 'Chạm tiếp vào phía ống kính hướng tới.' : 'Chạm vào chỗ đứng chụp.' : KIND[j.k].t === 'L' ? 'Chạm lần lượt các điểm gấp khúc.' : 'Chạm lần lượt các góc.';
+function panel() {
+  if (!s) return; const b = $('soP'), j = s.d, x = pick(s.sel); $('soLui').disabled = !s.back.length; let h = '';
+  if (j) {
+    const q = KIND[j.k], n = (j.pts || []).length / 2; h = '<div class="so-h"><b>' + (j.w === 'anh' ? 'Hướng chụp ảnh' : j.id ? 'Số ' + pick(j.id).m.so + ': ' + (j.lai ? 'đo lại' : 'thêm hình') : 'Vẽ ' + q.n.toLowerCase()) + '</b>' + btn('thoi', 'Thôi', 'sm') + '</div>' + (j.w !== 'anh' && q.w.length > 1 ? seg('cach', q.w.map(w => [w, WAY[w]]), j.w, 'Cách vẽ') : '') + (hint(j) ? '<p class="so-g">' + hint(j) + '</p>' : '');
+    if (j.w === 'do' && j.base) h += '<p class="so-g">Mốc: <b>cạnh ' + esc(j.base.n) + '</b>. Chạm cạnh khác để đổi.</p><div class="so-2">' + fld('soDai', 'Dài dọc cạnh (m)', j.f.dai) + fld('soRong', 'Rộng (m)', j.f.rong) + fld('soCach', 'Cách cạnh này (m)', j.f.cach, ' placeholder="0"') + fld('soDoc', (j.ke ? 'Cách cạnh ' : 'Cách góc ') + esc(j.ke ? j.base.ke[j.cuoi ? 1 : 0].n : j.base.g[j.cuoi ? 1 : 0]) + ' (m)', j.f.doc, ' placeholder="0"') + '</div><div class="row">' + btn('dau', 'Đo từ đầu kia', 'sm') + (j.base.ke ? btn('ke', j.ke ? 'Đo tới góc' : 'Đo tới cạnh kề', 'sm') : '') + btn('ben', 'Sang bên kia', 'sm') + '</div>' + btn('dat', 'Đặt vào thửa', 'pri so-w');
+    if (j.w === 'tron') h += fld('soKinh', 'Đường kính (m)', j.f.kinh);
+    if (j.w === 'cham') h += (n > 1 ? '<div class="so-2">' + fld('soCanh', 'Cạnh vừa chấm (m)', vn(D2.apply(null, j.pts.slice(-4)), 2)) + '<label class="chk"><input type="checkbox" id="soVuong"' + (s.vuong ? ' checked' : '') + '> Giữ góc vuông</label></div>' : '<label class="chk"><input type="checkbox" id="soVuong"' + (s.vuong ? ' checked' : '') + '> Giữ góc vuông</label>') + '<div class="row">' + btn('bot', 'Bỏ điểm cuối', 'sm', n ? '' : ' disabled') + btn('dat', 'Xong', 'pri', n >= (q.t === 'L' ? 2 : 3) ? '' : ' disabled') + '</div>';
+    if (j.w === 'ranh' || j.w === 'diem') h += '<div class="row">' + btn('xongve', j.dem ? 'Xong (' + j.dem + ')' : 'Xong', 'pri so-w', j.dem ? '' : ' disabled') + '</div>';
+  } else if (x) {
+    const l = linked(x), t = total(x.g), free = x.r.items.filter(i => l.indexOf(i) < 0), a = l.length === 1 ? l[0] : null, want = a && /^m[2²]/i.test(a.u) && t.m2 ? K.round(t.m2, 2) : a && /^(m|md|mét)$/i.test(a.u) && t.m ? K.round(t.m, 2) : a && t.n > 1 && x.g.every(g => g.t === 'P') && Gan.ask(a.u, a.n).dem ? t.n : null, P = x.g.length === 1 ? place(x.g[0], s.R) : null;
+    h = '<div class="so-h"><i style="background:' + KIND[x.m.k].c + '">' + x.m.so + '</i><b>' + esc(nameOf(x)) + '</b>' + btn('dong', 'Xong', 'sm pri') + '</div><p class="so-g">' + esc([cua(x), t.s, P && P.s].filter(Boolean).map(hoa).join('. ')) + '</p>' +
+      '<p class="tc-b">Tài sản</p>' + (l.length ? '<ul class="list so-l">' + l.map(i => '<li><span><b>' + esc(i.n || 'Chưa đặt tên') + '</b>' + (i.q ? '<small>' + esc(i.q) + '</small>' : '') + '</span><em>' + esc(Gan.amount(i)) + '</em>' + btn('go', '×', 'sm', ' data-k="' + i.sk + '" aria-label="Gỡ dòng này khỏi số ' + x.m.so + '"') + '</li>').join('') + '</ul>' : '') + (want !== null && want !== a.v ? btn('lay', 'Ghi ' + K.round(want, 2).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' ' + esc(a.u) + (/sàn/i.test(a.u) ? ', mới tính một sàn' : ' đo trên hình') + ', vào số lượng', 'so-w') : '') +
+      '<div class="row">' + btn('tra', 'Nhập từ Tra cứu', l.length ? '' : 'pri') + (free.length ? btn('chon', 'Chọn dòng đã nhập (' + int(free.length) + ')') : '') + '</div>' + (s.chon ? '<ul class="list so-c">' + free.slice(0, 100).map(i => '<li><button type="button" data-so="gan" data-i="' + x.r.items.indexOf(i) + '"><b>' + esc(i.n || 'Chưa đặt tên') + '</b> · ' + esc(Gan.amount(i)) + (i.q ? '<small>' + esc(i.q) + '</small>' : '') + '</button></li>').join('') + '</ul>' : '') +
+      '<div class="so-2"><div class="field"><label for="soN">Gọi là</label><input id="soN" maxlength="120" autocomplete="off" placeholder="Ví dụ nhà chính" value="' + esc(x.m.n) + '"></div><div class="field"><label for="soC">Mô tả thêm</label><input id="soC" maxlength="300" autocomplete="off" placeholder="Ví dụ sau nhà, cạnh bếp" value="' + esc(x.m.c) + '"></div></div>' +
+      '<p class="tc-b">Ảnh</p>' + (x.m.ph.length ? '<div class="so-a">' + x.m.ph.map((f, i) => '<button type="button" data-so="huong" data-i="' + i + '" data-id="' + f.id + '" aria-label="Ảnh ' + x.m.so + '.' + (i + 1) + ', chỉ hướng chụp">' + (K.smallOf(f.id) ? '<img alt="" src="' + K.smallOf(f.id) + '">' : '') + '<em>' + x.m.so + '.' + (i + 1) + (f.p ? ' ✓' : '') + '</em></button>').join('') + '</div><p class="so-g">Chạm một ảnh để chỉ chỗ đứng và hướng chụp trên hình.</p>' : '') + '<div class="row">' + btn('chup', 'Chụp ảnh') + btn('them', 'Ảnh có sẵn') + '</div>' +
+      '<p class="tc-b">Hình</p><div class="row">' + btn('nua', 'Thêm hình cùng số', 'sm') + (x.g.length === 1 && KIND[x.m.k].w[0] !== 'diem' ? btn('lai', 'Vẽ lại', 'sm') : '') + btn('xoa', x.g.length > 1 ? 'Bỏ hình cuối' : 'Xóa số ' + x.m.so, 'sm danger') + (x.g.length > 1 ? btn('xoahet', 'Xóa số ' + x.m.so, 'sm danger') : '') + '</div><div class="so-n" role="group" aria-label="Dời hình">' + [['l', '←'], ['r', '→'], ['u', '↑'], ['d', '↓'], ['q', '⟲ 1°'], ['e', '⟳ 1°']].map(v => '<button type="button" data-so="doi" data-v="' + v[0] + '">' + v[1] + '</button>').join('') + '</div><p class="so-g">Mũi tên dời 0,1 m. Kéo hình để dời nhanh, kéo góc để sửa góc.</p>';
+  } else { const L = mine(), n = [].concat(...houses(s.r).map(r => r.items.filter(i => !(i.sk && (r.sh || []).some(m => m.it.indexOf(i.sk) >= 0))))).length;
+    h = '<p class="so-g">' + (L.length ? 'Chạm một số trên hình để xem, sửa. Chọn loại để vẽ thêm.' : 'Chọn loại tài sản rồi vẽ vào chỗ của nó trên thửa.') + '</p><div class="so-k">' + Object.keys(KIND).map(k => '<button type="button" data-so="loai" data-v="' + k + '"><i style="background:' + KIND[k].c + '"></i>' + KIND[k].n + '</button>').join('') + '</div>' + (L.length ? '<ul class="list so-l">' + L.map(x => '<li><button type="button" data-so="xem" data-id="' + x.m.id + '"><i style="background:' + KIND[x.m.k].c + '">' + x.m.so + '</i><span><b>' + esc(nameOf(x)) + '</b><small>' + esc([linked(x).map(Gan.amount).join(', ') || total(x.g).s, cua(x), x.m.ph.length && x.m.ph.length + ' ảnh'].filter(Boolean).join(' · ')) + '</small></span></button></li>').join('') + '</ul>' : '') + (n ? '<p class="so-g">Còn ' + int(n) + ' dòng tài sản chưa vẽ trên hình.</p>' : '') + (L.length ? '<label class="chk"><input type="checkbox" id="soAnh"' + (kem ? ' checked' : '') + '> Tệp PDF kèm ảnh chụp</label>' + btn('pdf', 'Xuất PDF sơ họa', 'pri so-w') : ''); }
+  const top = b.dataset.k === (j ? 'd' + j.w : x ? x.m.id : '') ? b.scrollTop : 0; b.innerHTML = h; b.dataset.k = j ? 'd' + j.w : x ? x.m.id : ''; b.scrollTop = top; if (x && !j) thumbs(); draw();
+}
+let kem = true; try { kem = localStorage.getItem('mocranh.sohoAnh') !== '0'; } catch (e) { /* nơi không cho lưu */ }
+async function thumbs() { for (const b of Array.from($('soP').querySelectorAll('.so-a button'))) { if (b.querySelector('img')) continue; const u = await K.mini(b.dataset.id, false); if (u && b.isConnected) b.insertAdjacentHTML('afterbegin', '<img alt="" src="' + u + '">'); } }
+
+// ---------- Vẽ một hình mới ----------
+const begin = (k, id, lai) => { s.d = { k, w: KIND[k].w[0], f: {}, id: id || null, lai: !!lai, dem: 0, goc: null }; s.chon = false; panel(); };
+function ghost() {
+  const j = s.d; if (!j) return null; if (j.w === 'do' && j.base) { const v = {}; for (const [k, i] of [['dai', 'soDai'], ['rong', 'soRong'], ['cach', 'soCach'], ['doc', 'soDoc']]) v[k] = num(i) || 0; const p = rect(Object.assign({ a: j.base.a, b: j.base.b, s: j.base.s, cuoi: j.cuoi, ke: j.ke && j.base.ke ? [j.base.ke[j.cuoi ? 1 : 0].a, j.base.ke[j.cuoi ? 1 : 0].b] : null }, v)); return p && p.every(isFinite) ? { t: 'V', p } : null; }
+  if (j.w === 'cham' && j.pts && j.pts.length > 2) return { t: KIND[j.k].t === 'L' || j.pts.length < 6 ? 'L' : 'V', p: j.pts }; return null;
+}
+// Cạnh gần q nhất: cạnh ranh (phía trong thửa), hoặc cạnh hình đã vẽ (phía ngoài hình)
+function baseAt(q, t) {
+  let b = null, d = t; const L = []; let k = 0; s.R.forEach(R => { const n = R.length / 2; for (let i = 0; i < n; i++) { const P = h => { const v = (h + n) % n; return [R[2 * v], R[2 * v + 1]]; }, N = h => String(k + (h + n) % n + 1); L.push({ a: P(i), b: P(i + 1), n: N(i) + '-' + N(i + 1), g: [N(i), N(i + 1)], ke: [{ a: P(i - 1), b: P(i), n: N(i - 1) + '-' + N(i) }, { a: P(i + 1), b: P(i + 2), n: N(i + 1) + '-' + N(i + 2) }], rs: s.R, tr: true }); } k += n; });
+  if (s.d.w === 'do') for (const x of mine()) for (const g of x.g) if (g.t === 'V' && !(s.d.lai && x.m.id === s.d.id)) segs(g).forEach(([p, r]) => L.push({ a: p, b: r, n: 'của số ' + x.m.so, g: ['đầu cạnh', 'cuối cạnh'], ke: null, rs: [g.p], tr: false }));
+  for (const e of L) { const v = near(q[0], q[1], e.a[0], e.a[1], e.b[0], e.b[1])[2]; if (v < d) { d = v; b = e; } } if (!b) return null; const l = D2(b.a[0], b.a[1], b.b[0], b.b[1]), m = [(b.a[0] + b.b[0]) / 2 - (b.b[1] - b.a[1]) / l * 0.03, (b.a[1] + b.b[1]) / 2 + (b.b[0] - b.a[0]) / l * 0.03], left = inside(m[0], m[1], b.rs); b.s = left === b.tr ? 1 : -1; return b;
+}
+function put(g, yen) {          // thêm hình vào sơ họa: mục mới, hoặc thêm vào mục đang có; vẽ lại thì thay hình cũ
+  const j = s.d, G = { t: g.t, p: glo(g.p, s.O) }; if (g.t === 'O') G.r = K.round(g.r, 4); let id = j.id; const x = id && pick(id); if (x) edit(x, m => { m.g = j.lai ? [G] : m.g.concat(G); }); else { id = uid(); const so = next(mine().map(y => y.m)); save(s.r, l => { l.push({ id, so, k: j.k, n: '', c: '', it: [], ph: [], g: [G] }); }); } j.id = id; s.sel = id; j.dem++; if (!yen) { s.d = null; const P = place(g, s.R); if (P.ra) tell('Hình có phần nằm ngoài ranh thửa, xem lại số đo.', 5000); } panel();
+}
+function tap(px, py) {
+  const q = back(px, py), t = 16 / s.v.k, j = s.d, sh = mine(); if (!j) { const l = sh.filter(x => x.g.some(g => hit(q, g, t))).sort((a, b) => Math.abs(total(a.g).m2) - Math.abs(total(b.g).m2)); let i = l.findIndex(x => x.m.id === s.sel); s.sel = l.length ? l[(i + 1) % l.length].m.id : null; s.chon = false; panel(); return; }          // hình nhỏ nằm trên hình lớn được chọn trước, chạm lại thì sang hình dưới
+  const near1 = snap(q, s.R.map(r => [r, true]).concat(...sh.map(x => x.g.filter(g => /V|L/.test(g.t)).map(g => [g.p, g.t === 'V']))), t);
+  if (j.w === 'do' || j.w === 'ranh') { const b = baseAt(q, 30 / s.v.k); if (!b) { tell('Chạm gần một cạnh hơn.'); return; } if (j.w === 'ranh') { put({ t: 'L', p: b.a.concat(b.b) }, true); return; } keepF(); j.base = b; if (j.ke && !b.ke) j.ke = false; j.cuoi = D2(q[0], q[1], b.b[0], b.b[1]) < D2(q[0], q[1], b.a[0], b.a[1]); panel(); if (!num('soDai')) $('soDai').focus({ preventScroll: true }); return; }
+  if (j.w === 'diem') { put({ t: 'P', p: q }, true); return; }
+  if (j.w === 'tron') { const d = num('soKinh'); if (!(d > 0) || d > 200) { tell('Gõ đường kính trước, ví dụ 1,2.'); $('soKinh').focus(); return; } put({ t: 'O', p: q, r: d / 2 }); return; }
+  if (j.w === 'anh') { if (!j.p) { j.p = q; panel(); return; } if (D2(j.p[0], j.p[1], q[0], q[1]) * s.v.k < 8) return; const h = (Math.atan2(q[0] - j.p[0], q[1] - j.p[1]) * 180 / Math.PI + 360) % 360, x = pick(j.id), p = glo(j.p, s.O); s.d = null; edit(x, m => { m.ph = m.ph.map((f, i) => i === j.i ? { id: f.id, p, h: Math.round(h) } : f); }); panel(); return; }
+  const P = j.pts || (j.pts = []), n = P.length; let v = near1 || q; if (!near1 && s.vuong && n >= 4) v = square([P[n - 4], P[n - 3]], [P[n - 2], P[n - 1]], q); if (n && D2(P[n - 2], P[n - 1], v[0], v[1]) < 0.02) return; if (KIND[j.k].t !== 'L' && n >= 6 && D2(P[0], P[1], v[0], v[1]) < 0.02) { done(); return; } P.push(v[0], v[1]); panel();
+}
+function keepF() { const j = s.d; if (!j) return; for (const [k, i] of [['dai', 'soDai'], ['rong', 'soRong'], ['cach', 'soCach'], ['doc', 'soDoc'], ['kinh', 'soKinh']]) if ($(i)) j.f[k] = $(i).value; }
+function done() {
+  const j = s.d; if (!j) return; if (j.w === 'do') { for (const [i, t, b] of [['soDai', 'chiều dài', true], ['soRong', 'chiều rộng', true], ['soCach', 'khoảng cách', false], ['soDoc', 'khoảng cách', false]]) { const v = num(i); if (b ? !(v > 0) : Number.isNaN(v) || v < 0) { tell('Xem lại ' + t + ' đã gõ.'); $(i).focus(); return; } } const g = ghost(); if (g) put(g); return; }
+  const P = j.pts || [], L = KIND[j.k].t === 'L'; if (P.length < (L ? 4 : 6)) return; if (!L) { if (Math.abs(area(P)) < 0.01) { tell('Các điểm thẳng hàng, chưa thành hình.'); return; } const S = segs({ t: 'V', p: P }); if (S.some((a, i) => S.some((b, k) => k > i + 1 && cross(a[0], a[1], b[0], b[1])))) { tell('Các cạnh cắt nhau. Bỏ điểm cuối rồi chấm lại theo vòng.', 5000); return; } } put({ t: L ? 'L' : 'V', p: P.slice() });
+}
+
+// ---------- Nút ----------
+const Y = {
+  loai: b => { s.sel = null; begin(b.dataset.v); }, cach: b => { keepF(); s.d.w = b.dataset.v; s.d.pts = null; panel(); }, thoi: () => { s.d = null; panel(); }, xongve: () => { s.d = null; panel(); }, dat: done, dong: () => { s.sel = null; s.chon = false; panel(); },
+  dau: () => { keepF(); s.d.cuoi = !s.d.cuoi; panel(); }, ke: () => { keepF(); s.d.ke = !s.d.ke; panel(); }, ben: () => { keepF(); s.d.base.s = -s.d.base.s; panel(); }, bot: () => { s.d.pts.length -= 2; panel(); }, xem: b => { s.sel = b.dataset.id; panel(); }, lui: undo, het: fitAll, ra: () => shut(),
+  nua: () => { const x = pick(s.sel); begin(x.m.k, x.m.id); }, lai: () => { const x = pick(s.sel), g = x.g[0]; begin(x.m.k, x.m.id, true); if (isRect(g.p) && KIND[x.m.k].w.indexOf('do') >= 0) { s.d.w = 'do'; s.d.f = { dai: vn(D2(g.p[0], g.p[1], g.p[2], g.p[3]), 2), rong: vn(D2(g.p[2], g.p[3], g.p[4], g.p[5]), 2) }; } panel(); },
+  xoa: () => { const x = pick(s.sel); if (x.g.length > 1) edit(x, m => { m.g = m.g.slice(0, -1); }); else Y.xoahet(); panel(); }, xoahet: () => { const x = pick(s.sel), n = x.m.so; save(x.r, l => l.filter(m => m.id !== x.m.id)); s.sel = null; panel(); tell('Đã xóa số ' + n + ' trên hình. Tài sản, ảnh vẫn còn trong danh sách.', 5000); },
+  doi: b => { const v = b.dataset.v, x = pick(s.sel), c = x.g.length === 1 ? null : mid(x.g[0]); edit(x, m => { m.g = x.g.map((g, i) => Object.assign({}, m.g[i], { p: glo((v === 'q' || v === 'e' ? turn(g, (v === 'q' ? 1 : -1) * Math.PI / 180, c) : shift(g, v === 'l' ? -0.1 : v === 'r' ? 0.1 : 0, v === 'u' ? 0.1 : v === 'd' ? -0.1 : 0)).p, s.O) })); }); panel(); },
+  chon: () => { s.chon = !s.chon; panel(); }, gan: b => { const x = pick(s.sel), i = x.r.items[+b.dataset.i]; if (!i) return; link(x, [i]); s.chon = false; panel(); }, go: b => { edit(pick(s.sel), m => { m.it = m.it.filter(k => k !== b.dataset.k); }); panel(); },
+  lay: () => { const x = pick(s.sel), i = linked(x)[0], t = total(x.g), v = /^m[2²]/i.test(i.u) ? K.round(t.m2, 2) : /^(m|md|mét)$/i.test(i.u) ? K.round(t.m, 2) : t.n; K.jot(x.r, () => { i.v = v; i.e = String(v).replace('.', ','); }, true); panel(); tell('Đã ghi ' + Gan.amount(i) + ' vào danh sách kiểm kê.'); },
+  tra: () => { const x = pick(s.sel), e = s.e; cho = { r: x.r, e, id: x.m.id, k: 'it', co: x.r.items.map(i => [i, i.v]) }; hide(); Gan.aim(x.r, e); Tracuu.root(); },
+  chup: () => { const x = pick(s.sel), id = x.m.id; K.shoot(x.r, { anh: true, title: 'Số ' + x.m.so + ' · ' + nameOf(x), done: (r, ids) => photos(r, id, ids) }); }, them: () => { const x = pick(s.sel), id = x.m.id; K.takeFiles(x.r, (r, ids) => photos(r, id, ids)); },
+  huong: b => { const x = pick(s.sel); s.d = { k: x.m.k, w: 'anh', id: x.m.id, i: +b.dataset.i, f: {} }; panel(); }, pdf: () => pdf(s.r)
+};
+// Gắn các dòng tài sản vào một số: dòng chưa có mã thì cấp mã
+function link(x, l) { K.jot(x.r, () => { for (const i of l) if (!i.sk) i.sk = uid().slice(0, 16); }, true); edit(x, m => { m.it = m.it.concat(l.map(i => i.sk).filter(k => m.it.indexOf(k) < 0)); }); }
+function photos(r, id, ids) { if (!s || !el || el.hidden) return; s.L = null; const x = pick(id), l = ids.filter(i => r.ph.indexOf(i) >= 0); if (x && l.length) edit(x, m => { m.ph = m.ph.concat(l.map(i => ({ id: i, p: null, h: null }))); }, true); panel(); }
+function build() {
+  if (el) return; el = document.createElement('div'); el.id = 'soho'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Sơ họa tài sản');
+  el.innerHTML = '<div class="so-t"><button type="button" class="btn sm" data-so="ra">‹ Thửa</button><b id="soTen"></b><button type="button" class="btn sm" data-so="lui" id="soLui">Hoàn tác</button></div><div class="so-v"><canvas id="soV"></canvas><button type="button" class="so-f" data-so="het" aria-label="Xem cả thửa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><p id="soT" role="status" hidden></p></div><div id="soP"></div>'; document.body.appendChild(el); cv = $('soV'); c2 = cv.getContext('2d');
+  el.addEventListener('click', ev => { const b = ev.target.closest('[data-so]'); if (b && !b.disabled && Y[b.dataset.so]) Y[b.dataset.so](b); });
+  el.addEventListener('input', ev => { if (/^so(Dai|Rong|Cach|Doc|Kinh)$/.test(ev.target.id)) { keepF(); draw(); } });
+  el.addEventListener('change', ev => { const t = ev.target, x = s && pick(s.sel); if (t.id === 'soVuong') s.vuong = t.checked; else if (t.id === 'soAnh') { kem = t.checked; try { if (kem) localStorage.removeItem('mocranh.sohoAnh'); else localStorage.setItem('mocranh.sohoAnh', '0'); } catch (e) { /* nơi không cho lưu */ } } else if (x && (t.id === 'soN' || t.id === 'soC')) { edit(x, m => { m[t.id === 'soN' ? 'n' : 'c'] = one(t.value); }); $('soLui').disabled = false; const b = $('soP').querySelector('.so-h b'); if (b) b.textContent = nameOf(pick(s.sel)); draw(); }
+    else if (t.id === 'soCanh' && s.d && s.d.pts) { const v = num('soCanh'), P = s.d.pts, n = P.length, l = D2(P[n - 4], P[n - 3], P[n - 2], P[n - 1]); if (v > 0 && v < 5000) { P[n - 2] = P[n - 4] + (P[n - 2] - P[n - 4]) * v / l; P[n - 1] = P[n - 3] + (P[n - 1] - P[n - 3]) * v / l; } else tell('Xem lại chiều dài đã gõ.'); panel(); } });
+  el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); if (/^so(Dai|Rong|Cach|Doc)$/.test(ev.target.id)) { const l = ['soDai', 'soRong', 'soCach', 'soDoc'], i = l.indexOf(ev.target.id); if (i < 3) $(l[i + 1]).focus(); else done(); } else ev.target.blur(); } });
+  // một ngón kéo hình đang chọn hoặc dời bản; hai ngón phóng; lăn chuột phóng
+  const pt = new Map(); let g = null; const at = ev => { const b = cv.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; }, two = () => { const l = Array.from(pt.values()); return { d: Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]) || 1, x: (l[0][0] + l[1][0]) / 2, y: (l[0][1] + l[1][1]) / 2 }; }, zoom = (k, x, y) => { const q = back(x, y); s.v.k = Math.max(s.k0 * 0.4, Math.min(600, k)); const n = back(x, y); s.v.x += q[0] - n[0]; s.v.y += q[1] - n[1]; s.tu = true; draw(); };
+  cv.addEventListener('pointerdown', ev => { if (ev.button) return; try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* chạm giả lập */ } const p = at(ev); pt.set(ev.pointerId, p); if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && !s.d) document.activeElement.blur(); if (pt.size === 2) { if (g && g.old) drop1(true); g = { two: two(), k: s.v.k }; return; } if (pt.size > 2) return; g = { a: p, x: s.v.x, y: s.v.y, mv: false }; const x = !s.d && pick(s.sel); if (x) { const q = back(p[0], p[1]), t = 18 / s.v.k; if (x.g.length === 1 && /V|L/.test(x.g[0].t)) { let d = t; for (let i = 0; i < x.g[0].p.length; i += 2) { const v = D2(q[0], q[1], x.g[0].p[i], x.g[0].p[i + 1]); if (v < d) { d = v; g.v = i; } } } const i = x.g.findIndex(h => hit(q, h, t)); if (g.v !== undefined || i >= 0) { g.x1 = x; g.i = g.v !== undefined ? 0 : i; g.old = x.g[g.i]; g.q = q; } } });
+  cv.addEventListener('pointermove', ev => { if (!pt.has(ev.pointerId) || !g) return; const p = at(ev); pt.set(ev.pointerId, p); if (g.two) { if (pt.size < 2) return; const n = two(), o = g.last || g.two; zoom(g.k * n.d / g.two.d, n.x, n.y); s.v.x -= (n.x - o.x) / s.v.k; s.v.y += (n.y - o.y) / s.v.k; g.last = n; draw(); return; } if (!g.mv && Math.hypot(p[0] - g.a[0], p[1] - g.a[1]) < 7) return; g.mv = true;
+    if (g.old) { const q = back(p[0], p[1]); if (g.v !== undefined) { const L = s.R.map(r => [r, true]).concat(...mine().filter(x => x.m.id !== s.sel).map(x => x.g.filter(h => /V|L/.test(h.t)).map(h => [h.p, h.t === 'V']))), v = snap(q, L, 12 / s.v.k) || q, P = g.old.p.slice(); P[g.v] = v[0]; P[g.v + 1] = v[1]; g.x1.g[g.i] = Object.assign({}, g.old, { p: P }); } else g.x1.g[g.i] = shift(g.old, q[0] - g.q[0], q[1] - g.q[1]); } else { s.tu = true; s.v.x = g.x - (p[0] - g.a[0]) / s.v.k; s.v.y = g.y + (p[1] - g.a[1]) / s.v.k; } draw(); });
+  const drop1 = no => { if (!g || !g.old) return; const x = g.x1, n = x.g[g.i]; if (no || !g.mv) { x.g[g.i] = g.old; return; } const i = g.i; edit(x, m => { m.g = m.g.map((h, k) => k === i ? Object.assign({}, h, { p: glo(n.p, s.O) }) : h); }); panel(); };
+  const up = ev => { if (!pt.has(ev.pointerId)) return; const p = at(ev); pt.delete(ev.pointerId); if (!g) return; if (g.two) { if (!pt.size) g = null; else if (pt.size === 1) { const r = Array.from(pt.values())[0]; g = { a: r, x: s.v.x, y: s.v.y, mv: true }; } return; } const h = g; if (ev.type === 'pointercancel') drop1(true); else if (h.old && h.mv) drop1(); else if (!h.mv) tap(p[0], p[1]); g = null; draw(); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', ev => { ev.preventDefault(); const p = at(ev); zoom(s.v.k * Math.pow(1.0015, -ev.deltaY), p[0], p[1]); }, { passive: false }); if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (!s || el.hidden) return; if (s.tu) draw(); else fitAll(); }).observe(cv); else window.addEventListener('resize', () => { if (s && !el.hidden) { if (s.tu) draw(); else fitAll(); } });
+}
+// iPhone: bàn phím đè lên nửa dưới mà không thu trang lại. Thu màn sơ họa vào phần còn thấy để vừa gõ số vừa nhìn được hình
+const vv = window.visualViewport, khit = () => { if (!el) return; const on = !el.hidden && vv.scale < 1.02 && window.innerHeight - vv.height > 80; el.style.top = on ? vv.offsetTop + 'px' : ''; el.style.height = on ? vv.height + 'px' : ''; el.style.bottom = on ? 'auto' : ''; const a = document.activeElement; if (on && a && a.tagName === 'INPUT' && $('soP').contains(a)) a.scrollIntoView({ block: 'nearest' }); }; if (vv) for (const k of ['resize', 'scroll']) vv.addEventListener(k, khit);
+window.addEventListener('keydown', ev => { if (!el || el.hidden || (typeof Quay !== 'undefined' && Quay.state)) return; const inp = /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName); if (ev.key === 'Escape') { ev.preventDefault(); if (s.d) Y.thoi(); else if (s.sel) Y.dong(); else shut(); } else if ((ev.ctrlKey || ev.metaKey) && !inp && ev.key.toLowerCase() === 'z') { ev.preventDefault(); undo(); } else if (el.contains(ev.target) || ev.target === document.body) { if (inp) return; } ev.stopImmediatePropagation(); }, true);          // đang sơ họa thì phím tắt của bản đồ không chạy
+const hide = () => { el.hidden = true; document.body.classList.remove('so-on'); };
+function shut() { const e = s.e; hide(); s = null; A.redraw(); if (e) { A.sel = e; A.showSel(); } else if (Gan.to()) Gan.list(); }
+function open(r, e) {
+  const f = frame(r); if (!f) { A.toast(A.D && A.D.geo ? 'Chỗ này chưa có hình thửa để vẽ sơ họa.' : 'Sơ họa cần bản vẽ ở hệ VN-2000.', 4500); return; } build(); const w = cho && K.houses(r).indexOf(cho.r) >= 0 ? cho : null; cho = null;
+  s = { r, e: e || null, O: f.O, R: f.R, v: { x: 0, y: 0, k: 1 }, k0: 1, sel: null, d: null, back: [], L: null, vuong: true, chon: false }; if (w) s.sel = w.id; $('soTen').textContent = [r.to && 'Tờ ' + r.to, r.no ? 'Thửa ' + r.no : 'Thửa chưa có số'].filter(Boolean).join(' · '); el.hidden = false; document.body.classList.add('so-on');
+  if (w && pick(w.id)) { const l = w.r.items.filter(i => { const o = w.co.find(x => x[0] === i); return !o || o[1] !== i.v; }); if (l.length) { link(pick(w.id), l); tell('Đã gắn ' + (l.length === 1 ? one(l[0].n) : l.length + ' dòng tài sản') + ' vào số ' + pick(w.id).m.so + '.', 4000); } } s.back = []; panel(); fitAll();
+}
+X['so-mo'] = () => { const d = Gan.here(); if (d) open(d.r, d.e); }; X['so-ve'] = () => { const c = cho; if (!c) return; A.closeSheet(); cho = c; open(c.r, c.e); };
+// Đang đi nhập tài sản cho một số: nút quay lại nằm trên dải đang nhập. Mở bảng khác thì thôi chờ, khỏi gắn nhầm
+const nut = () => cho ? '<button type="button" class="btn sm pri" data-act="so-ve">‹ Sơ họa</button>' : ''; A.hooks.open.push(k => { if (cho && !/^(kk|th)-/.test(k)) cho = null; });
+const count = r => houses(r).reduce((n, x) => n + (x.sh || []).length, 0), card = r => '<button type="button" class="btn so-b" data-act="so-mo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM7.500 16.500v-5l4-3 4 3v5zM17.500 7v.01"/></svg><span>Sơ họa tài sản<small>' + (count(r) ? 'Đã vẽ ' + int(count(r)) + ' số, chạm để xem, sửa' : 'Vẽ nhà, sân, cây đúng chỗ trên thửa') + '</small></span></button>';
+
+// ---------- Trên bản đồ ----------
+const memo = new Map(); A.hooks.draw.push(c => {
+  if (!A.D || !A.D.geo) return; const S = A.view.s; for (const r of K.recs) { if (!r.sh || !r.sh.length) continue; const v = K.viewOf(r); if (!v || !v.bb) continue; const w = Math.max(v.bb[2] - v.bb[0], v.bb[3] - v.bb[1]) * S; if (w < 110) continue; const b = v.bb, x = A.sx(v.c[0]), y = A.sy(v.c[1]); if (x < -w || y < -w || x > A.W + w || y > A.H + w) continue;
+    const z = A.zone(), key = r.t + '|' + z.lon0 + '|' + z.k0 + '|' + JSON.stringify(z.datum || ''); let m = memo.get(r.id); if (!m || m.key !== key) { m = { key, l: r.sh.map(q => ({ m: q, g: q.g.map(h => { const p = []; for (let i = 0; i < h.p.length; i += 2) { const n = Geo.toMerc(h.p[i + 1], h.p[i]); p.push(n[0], n[1]); } return Object.assign({}, h, { p, r: h.r ? h.r / Math.cos(h.p[1] * Math.PI / 180) : 0 }); }) })) }; memo.set(r.id, m); }
+    c.save(); const T = { X: A.sx, Y: A.sy, k: S, z: w < 260 ? 0.7 : 0.9 }; for (const q of m.l) for (const g of q.g) shape(c, g, q.m.k, T); for (const q of m.l) badge(c, q, T); c.restore(); }
+});
+
+// ---------- Trang PDF ----------
+const Z = 0.27, FONT = '"Times New Roman", Tinos, "Liberation Serif", serif', ML = 20, MR = 15, W = 210 - ML - MR, TOP = 15, BOT = 283;
+function nearby(c, O, T, box) { const D = A.D, cs = [[box.x, box.y], [box.x + box.w, box.y], [box.x, box.y + box.h], [box.x + box.w, box.y + box.h]].map(q => A.toView(O[0] + T.ix(q[0]), O[1] + T.iy(q[1]))), xs = cs.map(q => q[0]), ys = cs.map(q => q[1]), l = Array.from(A.entsInBox([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)])).filter(e => e.k === 0 && D.layers[e.layer] && D.layers[e.layer].visible); if (l.length > 20000) return; c.strokeStyle = '#b5b5b5'; c.lineWidth = 0.13; c.beginPath(); for (const e of l) { for (let i = 0; i < e.p.length; i += 2) c[i ? 'lineTo' : 'moveTo'](T.X(e.p[i] - O[0]), T.Y(e.p[i + 1] - O[1])); if (e.closed) c.closePath(); } c.stroke(); }
+async function pages(r, withPh) {
+  const f = frame(r), O = f.O, R = f.R, L = items(r, O), all = [].concat(...houses(r).map(h => h.items)), P = [], F = Output.font; let c, g, y; const page = () => { [c, g] = Output.newPage(); P.push(c); y = TOP; }; page(); const txt = (t, x, yy, al) => { g.textAlign = al || 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#000'; g.fillText(t, x, yy); };
+  F(g, 14, 'bold'); txt('SƠ HỌA VỊ TRÍ TÀI SẢN GẮN LIỀN VỚI ĐẤT', ML + W / 2, y + 5, 'center'); y += 12; const q = r._link || r, own = houses(r).map(h => one(h.own) || one(h.cts)).filter((v, i, a) => v && a.indexOf(v) === i).join('; ') || one(q._map && q._map.own) || (r.no && Phuongan.plans.length ? (Phuongan.landOf(Object.assign({}, r, { own: '' })) || { l: [] }).l.map(e => one(e.own)).filter((v, i, a) => v && a.indexOf(v) === i).join('; ') : '') || '......', S = Math.abs(area(R[0])) - R.slice(1).reduce((t, h) => t + Math.abs(area(h)), 0); F(g, 12);
+  txt('Thửa đất số: ' + (r.no || '......') + '      Tờ bản đồ số: ' + (r.to || q.to || '......') + '      Loại đất: ' + (r.ld || q.ld || '......') + '      Diện tích đo trên bản vẽ: ' + vn(S, 1) + ' m²', ML, y); y += 6; for (const t of Toke.fold('Chủ sử dụng đất: ' + own, W, v => g.measureText(v).width)) { txt(t, ML, y); y += 5.5; } y -= 2;
+  const rows = table(L.map(x => ({ m: x.m, items: linked(x), vt: [cua(x), total(x.g).s].concat(x.g.length === 1 ? place(x.g[0], R).s : []).concat(x.m.ph.length ? 'ảnh ' + x.m.ph.map((_, i) => x.m.so + '.' + (i + 1)).join(', ') : []).filter(Boolean).map(hoa).join('. ') })), all);
+  const B = { x: ML, y, w: W, h: rows.length > 10 ? 128 : 150 }; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const ext = p => { for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); } }; ext(R[0]); L.forEach(x => x.g.forEach(h => ext(h.p))); const den = scale(x1 - x0, y1 - y0, B.w - 22, B.h - 22), k = 1000 / den, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, mx = B.x + B.w / 2, my = B.y + B.h / 2, T = { X: x => mx + (x - cx) * k, Y: v => my - (v - cy) * k, ix: x => cx + (x - mx) / k, iy: v => cy - (v - my) / k, k, z: Z, F: FONT };
+  g.save(); g.beginPath(); g.rect(B.x, B.y, B.w, B.h); g.clip(); nearby(g, O, T, B); plot(g, R, T, { ink: '#000', fill: '#fff' }); for (const x of L) for (const h of x.g) shape(g, h, x.m.k, T); for (const x of L) { badge(g, x, T); eye(g, x, O, T); } g.restore(); g.strokeStyle = '#000'; g.lineWidth = 0.35; g.strokeRect(B.x, B.y, B.w, B.h);
+  const ax = B.x + B.w - 8, ay = B.y + 7; g.fillStyle = '#fff'; g.fillRect(ax - 4, ay - 5, 8, 17); g.fillStyle = '#000'; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax - 2.4, ay + 9); g.lineTo(ax, ay + 7); g.closePath(); g.fill(); g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + 2.4, ay + 9); g.lineTo(ax, ay + 7); g.closePath(); g.lineWidth = 0.2; g.stroke(); F(g, 10, 'bold'); txt('B', ax, ay - 1, 'center'); y = B.y + B.h + 4.5; F(g, 10.5, 'italic'); txt('Tỷ lệ 1:' + den + ' khi in đúng cỡ giấy. Kích thước trên hình tính bằng mét.', ML, y); y += 3;
+  const C = [0, 11, 80, 96, 118, W], lh = 4.6, H = ['Số', 'Tài sản', 'ĐVT', 'Số lượng', 'Kích thước, vị trí trên thửa']; const line = (v, st) => { F(g, 11, st); const l = v.map((t, i) => Toke.fold(t || '', C[i + 1] - C[i] - 2.4, a => g.measureText(a).width)), h = Math.max(...l.map(a => a.length)) * lh + 1.8; if (y + h > BOT - 8) { page(); line(H, 'bold'); F(g, 11, st); } g.lineWidth = 0.15; g.strokeStyle = '#000'; l.forEach((a, i) => { g.strokeRect(ML + C[i], y, C[i + 1] - C[i], h); const al = st || i === 0 || i === 2 ? 'center' : i === 3 ? 'right' : 'left', x = al === 'center' ? ML + (C[i] + C[i + 1]) / 2 : al === 'right' ? ML + C[i + 1] - 1.2 : ML + C[i] + 1.2; a.forEach((t, n) => txt(t, x, y + 0.8 + (n + 0.78) * lh, al)); }); y += h; };
+  line(H, 'bold'); for (const w of rows) line([w.so, w.n + (w.q ? ' (' + w.q + ')' : ''), w.u, w.v, w.vt]);
+  if (withPh) { const ph = [].concat(...L.map(x => x.m.ph.map((f, i) => ({ f, t: 'Ảnh ' + x.m.so + '.' + (i + 1) + '. ' + nameOf(x) })))), cw = (W - 5) / 2, chh = 62; let i = 0; for (const p of ph) { let im = null; try { const b = await K.photoOf(p.f.id); im = await createImageBitmap(new Blob([b.b], { type: 'image/jpeg' })); } catch (e) { continue; } if (i % 8 === 0) { page(); F(g, 13, 'bold'); txt('ẢNH HIỆN TRẠNG', ML + W / 2, y + 4, 'center'); } const col = i % 2, X0 = ML + col * (cw + 5), Y0 = TOP + 8 + Math.floor(i % 8 / 2) * (chh + 3), ih = chh - 7, q1 = Math.min(cw / im.width, ih / im.height), w = im.width * q1, h = im.height * q1; g.drawImage(im, X0 + (cw - w) / 2, Y0 + (ih - h) / 2, w, h); if (im.close) im.close(); F(g, 11); txt(Toke.fold(p.t, cw, a => g.measureText(a).width)[0], X0 + cw / 2, Y0 + ih + 4.5, 'center'); i++; } }
+  P.forEach((v, i) => { const h = v.getContext('2d'); F(h, 9.5, 'italic'); h.fillStyle = '#000'; h.textBaseline = 'alphabetic'; h.textAlign = 'left'; h.fillText('Sơ họa để xác định vị trí tài sản khi kiểm kê, không thay cho bản đồ, trích đo địa chính.', ML, 290); if (P.length > 1) { h.textAlign = 'right'; h.fillText('Trang ' + (i + 1) + '/' + P.length, ML + W, 290); } }); return P;
+}
+async function pdf(r) {
+  tell('Đang lập tệp PDF…', 0); try { if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['400 16px Tinos', '700 16px Tinos', 'italic 400 16px Tinos'].map(f => document.fonts.load(f, 'Số lượng'))).catch(() => {}), new Promise(k => setTimeout(k, 3000))]); const l = []; for (const c of await pages(r, kem)) { l.push(await Output.jpg(c, 0.9)); c.width = c.height = 0; } const u = Exp.pdf(l, { title: 'Sơ họa tài sản' }), d = new Date(), z = v => String(v).padStart(2, '0'); tell(''); await A.save('so-hoa-' + (r.to ? 'To' + K.fileSafe(r.to, 12) + '_' : '') + 'Thua' + (K.fileSafe(r.no, 16) || '-chua-so') + '-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '.pdf', u, 'application/pdf'); tell('Đã lập tệp PDF, ' + l.length + ' trang.'); } catch (e) { console.error(e); tell('Không tạo được tệp PDF. Thử lại, hoặc bỏ dấu kèm ảnh.', 6000); }
+}
+Object.assign(Core, { open, card, nut, count, items, frame, shape, badge, pages, soOf: it => { if (!it.sk) return 0; for (const r of K.recs) if (r.items.indexOf(it) >= 0) { const m = (r.sh || []).find(q => q.it.indexOf(it.sk) >= 0); return m ? m.so : 0; } return 0; } }); Object.defineProperties(Core, { on: { get: () => !!el && !el.hidden }, st: { get: () => s } }); return Core;
+})();
+if (typeof module !== 'undefined') module.exports = Soho;
 </script>
 <script>
 'use strict';
@@ -27066,6 +27396,13 @@ const Capnhat = (() => {
 const NODE = typeof App === 'undefined';
 // Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
 const NEWS = [
+  { so: 58, ngay: '01/01/2027', ds: [
+    'Sơ họa tài sản: từ thẻ thửa mở hình thửa, vẽ nhà, sân, bể, tường, cổng, giếng, cây, mộ đúng chỗ theo số đo thước dây, mỗi thứ một số.',
+    'Số trên hình nối với dòng tài sản và ảnh chụp, chỉ được chỗ đứng và hướng chụp; danh sách kiểm kê ghi lại đúng số đó.',
+    'Ứng dụng tự ghi vị trí bằng lời: phía nào của thửa, cách hai cạnh ranh bao nhiêu mét.',
+    'Xuất PDF một trang: hình thửa có số, bảng tài sản kèm kích thước, vị trí; thêm trang ảnh nếu cần.',
+    'Vẽ trên điện thoại rồi sao lưu, khôi phục ở bản máy tính là xem, sửa, in được.'
+  ] },
   { so: 57, ngay: '01/01/2027', ds: [
     'Bản này chỉ dành cho máy tính, ứng dụng trên điện thoại giữ nguyên như cũ.',
     'Trích thửa hàng loạt: mỗi thửa một trang A4 có hình, tọa độ đỉnh, chiều dài cạnh, chủ sử dụng, diện tích trong và ngoài ranh thu hồi; xuất PDF, tệp nén hoặc Excel.',
@@ -27257,7 +27594,7 @@ function look() {
     quay: typeof Quay !== 'undefined' && !!Quay.state, phim: !!(K.making && K.making.size), vet: !!V.recording, tb: !!V.averaging, di: !!G.walking, net: !!G.draft, hong: !!(K.fail || V.fail || G.fail),
     ban: !$('busy').hidden && (touched || !A.opening),          // mới mở ứng dụng, đang mở lại bản đồ cũ mà chưa ai chạm gì: bỏ ngang cũng không mất gì
     diem: A.measure.length, to: A.docs.filter(d => !kept.has(d.key)).map(d => d.name), nhap: (!!A.sheetKind && typedIn === A.sheetKind) || (typeof Gan !== 'undefined' && !!Gan.dirty) || (typeof Nhanta !== 'undefined' && !!Nhanta.dirty),
-    bang: !!A.sheetKind, gps: A.gpsOn, dich: !!A.target, chon: !!A.sel, go: !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName), nut: !t.hidden && !!t.querySelector('button'), rong: document.body.classList.contains('full'), dua: A.handing, tep: picking, sua: !!G.editing,
+    bang: !!A.sheetKind, gps: A.gpsOn, dich: !!A.target, chon: !!A.sel, go: !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName), nut: !t.hidden && !!t.querySelector('button'), rong: document.body.classList.contains('full'), dua: A.handing, tep: picking, sua: !!G.editing || (typeof Soho !== 'undefined' && Soho.on),
     sau: later > Date.now(), ket: stuck, khong: !sesOk, an: document.hidden || downs.size > 0, moi: !touched, yen: Date.now() - last, lan: l && l <= Date.now() ? Date.now() - l : Infinity
   };
 }
@@ -27448,6 +27785,7 @@ function html() {
     sec('net', 'Bản đồ có số thửa vẽ bằng nét', '<p>Nhiều tệp KMZ xuất từ bản đồ địa chính không còn chữ thật, số thửa chỉ là các nét vẽ. Ứng dụng đọc lại số thửa, loại đất, diện tích và mũi tên chỉ thửa từ hình nét, rồi đối chiếu với diện tích đo trên hình. Mở tệp xong có dòng báo đọc được bao nhiêu số.</p>' +
       '<p>Chưa đọc được: chữ viết bằng một nét đơn, phông lạ, chữ thường. Có tệp gốc DGN hoặc DWG thì mở tệp gốc: chữ còn nguyên nên chắc chắn hơn. Khi dùng số liệu, nhìn lại số ghi trên bản đồ.</p>') +
     (typeof Kiemke !== 'undefined' ? A.phieu ? sec('kk', 'Kiểm kê từng thửa', ul(Kiemke.HELP)) : sec('kk', 'Thông tin thửa, chụp ảnh, tra cứu đơn giá', ul(Kiemke.HELP2)) + sec('nen', 'Ảnh nền mới hơn', ul(['Ảnh vệ tinh đang dùng của Esri. Nơi nào Esri chưa có ảnh mới thì ảnh có thể cũ hơn Google Maps. Vào <b>Cài đặt</b>, bấm <b>Tải ảnh nền mới nhất</b> để bỏ ảnh đã lưu trên máy và lấy lại từ máy chủ.', 'Muốn dùng ảnh của Google ngay dưới bản vẽ: vào <b>Cài đặt</b>, bấm <b>Dùng ảnh Google</b> và dán khóa Map Tiles API của bạn. Google không cho ứng dụng khác lấy ảnh mà không có khóa.', 'Xem nhanh ảnh Google mới, không cần khóa: bấm <b>Lớp</b>, chọn <b>Xem ảnh Google mới</b>. Nửa trên là ảnh Google, nửa dưới là bản đồ thửa; kéo bản đồ thửa thì ảnh chạy theo, ghim đỏ trên ảnh là đúng chỗ dấu cộng. Cần có mạng; Google nhận được vùng bạn đang xem.', 'Lấy ảnh mới của Google Earth làm nền, không mất phí: vào <b>Dữ liệu</b>, <b>Nạp ảnh mới làm nền</b>, làm theo phần hướng dẫn trong đó. Chỉ một góc trên ảnh, rồi chỉ đúng góc ấy trên bản vẽ; làm hai lần là ảnh nằm khớp dưới ranh.', 'Muốn thêm một nguồn ảnh không mất tiền: vào <b>Cài đặt</b>, bấm <b>Ảnh TomTom miễn phí</b>, đăng ký khóa bằng e-mail, không cần thẻ. Vào <b>Lớp</b> đổi qua lại để so với ảnh Esri.', 'Không có khóa mà vẫn muốn ranh thửa nằm trên ảnh Google: vào <b>Dữ liệu</b>, chọn <b>Xem trên Google Earth</b>, xuất bản đồ ra tệp KML rồi mở bằng Google Earth.', 'Chỉ cần nhìn ảnh thì bấm <b>Xem ở Google Maps</b> để mở đúng chỗ đang xem trong Google Maps.', 'Bấm <b>Ảnh chụp ngày nào</b> để biết ảnh Esri ở giữa màn hình chụp ngày nào.', 'Cần đúng hiện trạng thì dùng ảnh flycam: vào <b>Dữ liệu</b>, <b>Nạp ảnh flycam</b>, chọn tệp GeoTIFF, MBTiles hoặc JPG kèm tệp tọa độ. Ảnh lưu trên máy, xem được khi mất sóng; lệch ranh thì bấm mũi tên để dời.'])) : '') +
+    (typeof Soho !== 'undefined' ? sec('so', 'Sơ họa tài sản trên thửa', ul(Soho.HELP)) : '') +
     (typeof Ghichu !== 'undefined' ? sec('gc', 'Ghi chú trên bản đồ, đo ngoài thực địa', ul(Ghichu.HELP)) : '') +
     sec('ks', 'Ghi khảo sát và xuất tệp', ul(['Vào <b>Khảo sát</b> để ghi điểm tại chỗ đứng, vết đi, ảnh có tọa độ và ghi chú.', 'Ngay trong danh sách có nút xuất ra Excel, DXF, KML, Shapefile, CSV. Với một thửa trong bản vẽ, chọn <b>Xuất tệp</b> hoặc <b>Sơ đồ PDF</b>.', 'Dữ liệu khảo sát chỉ nằm trên máy này. Cuối ngày nên chọn <b>Sao lưu</b> và gửi tệp sao lưu vào Zalo hoặc thư điện tử của bạn. Lấy lại dữ liệu: cũng ở đó, chọn <b>Khôi phục từ bản sao lưu</b>.'])) +
     sec('anh', 'Chụp ảnh có đóng dấu tọa độ', ol(['Vào <b>Khảo sát</b>, chọn <b>Chụp ảnh</b>. GPS tự bật; ảnh gắn với vị trí đo được ngay sau khi chụp.', 'Ảnh đã chụp từ trước: chọn <b>Thêm ảnh có sẵn</b>. Ảnh có ghi vị trí thì được đặt đúng chỗ đã chụp.', 'Mở ảnh, điền tên và ghi chú, rồi chọn <b>Lưu ảnh có đóng dấu tọa độ</b>. Dải chữ nằm bên dưới, không che ảnh.', 'Cần nộp cả tập: trong danh sách khảo sát chọn <b>Xuất ảnh (.zip)</b>, gồm mọi ảnh đã đóng dấu và bảng Excel ghi tọa độ, giờ chụp.']) +
