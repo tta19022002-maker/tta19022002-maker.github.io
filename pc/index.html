@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="ban" content="mocranh-80fdf44b90">
+<meta name="ban" content="mocranh-30920616e4">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://api.tomtom.com; connect-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://tile.googleapis.com https://services.arcgisonline.com https://api.anthropic.com https://nominatim.openstreetmap.org; frame-src https://maps.google.com https://www.google.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mốc Ranh</title>
@@ -1332,6 +1332,7 @@ body.pc[data-gdve] #vcBar { display: flex; flex-wrap: wrap; align-items: center;
 /* ---------- Cây lớp ---------- */
 #gdCay { display: none; } body.pc #gdCay:not([hidden]) { position: fixed; left: var(--rail); top: var(--tren); bottom: var(--st); z-index: 4; display: flex; flex-direction: column; width: var(--cay); border-right: 1px solid var(--line); background: var(--panel); font: 400 12.5px/1.3 var(--f-body); }
 #gdCay header { display: flex; align-items: center; gap: 2px; height: 36px; padding: 0 4px 0 12px; border-bottom: 1px solid var(--line); } #gdCay header b { flex: 1; font-size: 13px; font-weight: 600; } #gdCay button { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 5px; } #gdCay button:hover { background: var(--o); } #gdCay button svg { width: 16px; height: 16px; } #gdCay :focus-visible { outline: 2px solid var(--fix); outline-offset: -1px; }
+#gdCay .gd-bo { padding: 0 8px 6px 12px; } #gdBoF { display: flex; gap: 6px; } #gdBoF[hidden] { display: none; } #gdBoT { flex: 1; min-width: 0; height: 27px; min-height: 0; margin: 0; padding: 0 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--ink); font: 400 12.5px/1 var(--f-body); } #gdCay #gdBoF button { width: auto; height: 27px; padding: 0 11px; background: var(--nhan); color: #fff; font-weight: 600; }
 #gdNen { display: flex; align-items: center; gap: 4px; padding: 6px 4px 0 12px; } #gdNen[hidden] { display: none; } #gdNen label { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; color: var(--mute); } #gdCay select, #gdLoc { flex: 1; min-width: 0; width: 100%; height: 27px; min-height: 0; padding: 0 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--ink); font: 400 12.5px/1 var(--f-body); } .gd-loc { padding: 6px 8px 6px 12px; }
 #gdDs { flex: 1; min-height: 0; overflow: auto; padding-bottom: 10px; border-top: 1px solid var(--line); } #gdDs p { margin: 12px; color: var(--mute); } #gdDs ul { list-style: none; margin: 0; padding: 0; } .gd-t { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 8px 0 2px; background: color-mix(in srgb, var(--paper) 60%, var(--panel)); } .gd-t label { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; } .gd-t small { color: var(--mute); white-space: nowrap; }
 #gdDs li { display: flex; align-items: center; gap: 6px; height: 25px; padding: 0 8px 0 29px; } #gdDs li:hover { background: var(--o); } #gdDs li label { display: flex; flex: 1; align-items: center; gap: 7px; min-width: 0; } #gdDs li i { flex: none; width: 12px; height: 12px; border: 1px solid rgb(128 128 128 / .5); border-radius: 2px; } #gdDs li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #gdDs li small { color: var(--mute); font-variant-numeric: tabular-nums; } #gdDs li.tat span { color: var(--mute); }
@@ -9216,7 +9217,7 @@ function rework(apply) {
   announce();
 }
 // Bản vẽ chứa một đối tượng; null với bản vẽ mẫu, vùng dò ghép từ nhiều bản vẽ và đối tượng không còn trên bản vẽ
-const idOf = e => { const l = D.ents[e.i] === e ? D.layers[e.layer] : null; return l ? l.doc : e.traced ? e.doc : 0; };
+const idOf = e => { const l = D.ents[e.i] === e ? D.layers[e.layer] : null; return l ? l.doc : e.doc || 0; };
 const docOf = e => { const id = e ? idOf(e) : 0; return real().find(d => d.id === id) || null; };
 const toView = (x, y) => { if (!D.geo) return [x, y]; const w = Geo.vnToWgs(x, y, zone()); return Geo.toMerc(w[0], w[1]); };
 const fromView = (vx, vy) => { if (!D.geo) return [vx, vy]; const w = Geo.fromMerc(vx, vy); return Geo.wgsToVn(w[0], w[1], zone()); };
@@ -11293,7 +11294,7 @@ const isPlot = a => /^Thửa /.test(hooks.selName.map(f => f(a, areaOf(selGroup(
 function onTap(px, py) {
   const at = inV(px, py), vx = ux(at[0]), vy = uy(at[1]); flash = null;
   if (mode === 'measure') { dirty = true; if (mWay === 'canh') { shown = null; aimUsed = false; takeSide(byMouse ? sideAt(vx, vy, 16) : sideAt(vx, vy, SIDE, 12)); } else if (mWay === 'thua') takePlot(vx, vy); else addPoint(snapPt(vx, vy)); return; }
-  for (const f of hooks.tap) if (f(vx, vy)) { dirty = true; return; }
+  for (const f of hooks.tap) { const r = f(vx, vy); if (!r) continue; if (r.thua) { if (!$('hello').hidden) hello(false); grown = null; fromSearch = false; sel = r.thua; showSel(); reveal(sel, vx, vy); } dirty = true; return; }          // { thua }: phần khác đã biết chỗ này là thửa nào
   const hit = pickAt(vx, vy), cur = sheetKind === 'sel' ? sel : null; let e = hit.e; grown = null;          // cur: đang xem phiếu của đối tượng này, chạm lần nữa mới đổi sang chữ, nét, vùng nhỏ
   if (e && !$('hello').hidden) hello(false);          // đã biết chạm vào bản đồ: thẻ bắt đầu không che chỗ nữa
   const more = x => x && typeof Gpmb !== 'undefined' && Gpmb.waiting && Gpmb.waiting(x), small = e && tiny(e);          // more: thửa ở đây còn đang tìm
@@ -13758,6 +13759,7 @@ function* survey(src, bound, opt) {
   // 4. phần chưa có vùng khép kín
   if (mode === 'trace' || want === 'auto') yield* loose();
   else res.miss = Array.from(new Set(orphans().filter(t => t.inB).map(t => String(t.txt))));
+  if (want === 'auto' || mode === 'trace') yield* lac();
   // 5. cắt theo ranh
   for (let i = 0; i < kept.length; i++) {
     if (i % 100 === 99) yield { t: 'Đang tính diện tích từng thửa', i, n: kept.length };
@@ -14765,6 +14767,48 @@ function* survey(src, bound, opt) {
   }
 
   // ----- các thửa chồng lấn nhau -----
+  // Thửa nhỏ, hẹp không đủ chỗ ghi số: nhãn (số thửa kèm diện tích có số lẻ) ghi tràn sang thửa bên cạnh. Diện tích ghi không khớp thửa đang chứa nhãn mà khớp tới số lẻ với một vùng khép kín chưa có số ở gần đó
+  // thì nhãn là của vùng ấy. Thửa bên được trả lại đúng số, loại đất của nó.
+  function* lac() {
+    const ar = t => { const l = read(String(t.txt)).ar.filter(q => q.d > 0 && q.v > 0); return l.length === 1 ? l[0] : null; }, soOf = t => { const r = read(String(t.txt)); return r.no.length === 1 && !r.pair && !r.ar.length ? r.no[0].v : ''; }, off = (a, b) => Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]);
+    const ns = tx.filter(t => t.num && !t.e.of && soOf(t)), ds = tx.filter(t => !t.num && t.dt && !t.e.of && ar(t)); if (!ns.length || !ds.length) return;
+    const nq = index(ns), dq = index(ds), gan = (q, t, k) => { const r = k * (t.h || 1); let b = null, m = Infinity; for (const o of q([t.c[0] - r, t.c[1] - r, t.c[0] + r, t.c[1] + r])) { const v = off(o, t); if (v < m) { m = v; b = o; } } return b && m <= r ? b : null; };
+    const khop = (v, a) => Math.abs(v.v - a) <= 0.5 * Math.pow(10, -v.d) + 0.02 + 0.0005 * Math.sqrt(a), kq = () => index(kept); let K = kq(); const T = [];
+    for (const t of ns) { const d = gan(dq, t, 3.5); if (!d || gan(nq, d, 3.5) !== t) continue; const v = ar(d), no = soOf(t); if (kept.some(f => f.rec.no === no && (khop(v, f.a) || f.rec.attr) && ringDist(t.c[0], t.c[1], f.rings[0].p) < 60)) continue; T.push({ t, d, v, no }); }
+    if (!T.length || T.length > 400) return;
+    // lớp nét làm ranh của những thửa đã khớp diện tích ghi
+    const mau = kept.filter(f => f.rec.area !== null && Math.abs(f.rec.area - f.a) <= 0.07 + 0.0005 * Math.sqrt(f.a) && f.rings.length === 1).slice(0, 40); if (mau.length < 2) return; const sg = []; yield { t: 'Đang tìm thửa nhỏ ghi số ở ngoài', i: 0, n: T.length };
+    for (const e of ents) if (e.k === 0 && on(e) && e.p.length >= 4 && !ROUND.test(e.kind || '') && meets(boxP(e.p), V, 0)) for (let p = e.p, n = p.length, i = 0; i < (e.closed ? n : n - 2); i += 2) { const j = (i + 2) % n; sg.push({ e, bb: boxP([p[i], p[i + 1], p[j], p[j + 1]]), a: [p[i], p[i + 1]], b: [p[j], p[j + 1]] }); }
+    const sq = index(sg), len = new Map(); let all = 0;
+    for (const f of mau) for (let p = f.rings[0].p, n = p.length, i = 0; i < n; i += 2) { const j = (i + 2) % n, x = (p[i] + p[j]) / 2, y = (p[i + 1] + p[j + 1]) / 2, w = Math.hypot(p[i] - p[j], p[i + 1] - p[j + 1]); all += w; for (const k of new Set(sq([x - 0.02, y - 0.02, x + 0.02, y + 0.02]).filter(o => segDist(x, y, o.a[0], o.a[1], o.b[0], o.b[1]) <= 0.02).map(o => o.e.layer))) len.set(k, (len.get(k) || 0) + w); }
+    const lop = new Set(Array.from(len).filter(q => q[1] >= 0.3 * all).map(q => q[0])); if (!lop.size) return;
+    const tr = tracer(ents.filter(e => e.k === 0 && lop.has(e.layer) && on(e) && e.p.length >= 4 && !ROUND.test(e.kind || ''))), biet = new Map(), xoa = new Set(), XA = 30;
+    for (let i = 0; i < T.length; i++) {
+      if (i % 5 === 4) yield { t: 'Đang tìm thửa nhỏ ghi số ở ngoài', i, n: T.length };
+      const { t, d, v, no } = T[i], R = Math.max(XA, 12 * (t.h || 1)), lim = Math.min(400, 6 * Math.sqrt(v.v) + 80), C = [], thay = f => named(f) && (f.rec.area === null || !fit(f.rec, f.a)) && f.tx.includes(t);          // thay: vùng đang mang nhãn này mà không khớp diện tích ghi
+      for (const f of K([t.c[0] - R, t.c[1] - R, t.c[0] + R, t.c[1] + R])) if (!named(f) && !xoa.has(f) && khop(v, f.a)) C.push({ f, cu: true, r: within(t.c[0], t.c[1], f.rings) ? 0 : ringDist(t.c[0], t.c[1], f.rings[0].p) });
+      const S = sq([t.c[0] - R, t.c[1] - R, t.c[0] + R, t.c[1] + R]).filter(s => lop.has(s.e.layer)).map(s => ({ s, l: Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), r: segDist(t.c[0], t.c[1], s.a[0], s.a[1], s.b[0], s.b[1]) })).filter(q => q.l > 0.2 && q.r <= R).sort((a, b) => a.r - b.r).slice(0, 80); let dem = 0;
+      for (const q of S) {
+        const s = q.s, x = (s.a[0] + s.b[0]) / 2, y = (s.a[1] + s.b[1]) / 2, ux = (s.b[1] - s.a[1]) / q.l * 0.03, uy = (s.a[0] - s.b[0]) / q.l * 0.03;
+        for (const k of [1, -1]) {
+          const px = x + k * ux, py = y + k * uy; if (K([px, py, px, py]).some(f => named(f) && !thay(f) && within(px, py, f.rings))) continue; const key = Math.floor(px / 200) + ' ' + Math.floor(py / 200); let b = biet.get(key); if (!b) biet.set(key, b = []);
+          if (b.some(f => within(px, py, f.rings))) continue; if (++dem > 60) break; const g = tr(px, py, 20, lim); if (g) b.push(g);
+        }
+        if (dem > 60) break;
+      }
+      for (const l of biet.values()) for (const g of l) if (!g.hong && khop(v, g.a) && !C.some(c => c.f === g || same(c.f, g, 0.98))) { const r = within(t.c[0], t.c[1], g.rings) ? 0 : ringDist(t.c[0], t.c[1], g.rings[0].p); if (r <= R) C.push({ f: g, cu: false, r }); }
+      C.sort((a, b) => a.r - b.r); const c = C.find(c => !tx.some(o => o.num && !o.low && o !== t && o !== d && within(o.c[0], o.c[1], c.f.rings) && !T.some(q => q.t === o))); if (!c) continue;
+      const f = c.f, lai = [t, d], kemCode = tx.filter(o => !o.num && !o.dt && read(String(o.txt)).code.length && off(o, t) <= 5 * (t.h || 1) && gan(nq, o, 5) === t); for (const o of kemCode) lai.push(o);
+      for (const h of kept) {
+        if (h === f || !h.tx.some(o => lai.includes(o))) continue; const q = h.tx.filter(o => !lai.includes(o)), r = h.e ? blend(h.e, q, h.a) : label(q, h.a), cu = h.rec; if (cu.attr) continue;
+        if (thay(h)) { h.tx = q; h.rec = r; if (!named(h)) xoa.add(h); continue; } if (r.no !== cu.no && cu.no !== '') { if (!(cu.no === no)) continue; } h.tx = q; h.rec = r; h.add = (h.add || []).filter(x => !/hai cạnh bên|không có số thửa/.test(x) || !x.includes(fx(f.a, 1)));
+      }
+      if (!c.cu) sharpen(f); f.tx = lai; f.rec = label(lai, f.a); if (f.rec.no !== no) { f.hong = true; f.rec = label([], f.a); f.tx = []; continue; }
+      f.inf = (f.inf || []).concat('số thửa ghi ở ngoài hình, nhận theo diện tích ghi ' + fx(v.v, v.d) + ' m²'); if (C.filter(q => q !== c && q.r < 2 * c.r + 2).length) (f.add = f.add || []).push('gần đó có vùng khác cùng diện tích ' + fx(v.v, v.d) + ' m², kiểm tra lại số thửa thuộc vùng nào');
+      f.hong = true; if (!c.cu) { f.tr = true; f.add = f.add || []; kept.push(f); } K = kq();
+    }
+    if (xoa.size) for (let i = kept.length - 1; i >= 0; i--) if (xoa.has(kept[i])) kept.splice(i, 1);
+  }
   function* laps() {
     const R = res.rows, q = index(kept), dead = new Set(); R.forEach((r, i) => { r.ord = i; r.f.row = r; });
     // vùng không có số đè lên các thửa có số (ranh dự án khác, vùng quy hoạch, khung…) không phải một thửa riêng
@@ -15104,7 +15148,7 @@ function longThua(r) {
   for (const f of [0.13, 0.31, 0.507, 0.71, 0.89]) { const y = b[1] + (b[3] - b[1]) * f, x = []; for (const h of r.rings) for (let p = h.p, n = p.length, i = 0; i < n; i += 2) { const y1 = p[i + 1], y2 = p[(i + 3) % n]; if (y1 > y !== y2 > y) x.push(p[i] + (y - y1) / (y2 - y1) * (p[(i + 2) % n] - p[i])); } x.sort((p, q) => p - q); let w = 0, m = null; for (let i = 0; i + 1 < x.length; i += 2) if (x[i + 1] - x[i] > w) { w = x[i + 1] - x[i]; m = (x[i] + x[i + 1]) / 2; } if (m !== null) o.push([m, y]); }
   return r.long0 = o;
 }
-const khoaBd = () => [fileV, zKey(), A.S.enc, A.D.layers.map(l => +(l.visible !== false)).join('')].join('|'), moHang = r => A.selectEnt(bind(rowEnt(r), r));
+const khoaBd = () => [fileV, zKey(), A.S.enc, A.D.layers.map(l => +(l.visible !== false)).join('')].join('|'), hinhHang = r => { const e = rowEnt(r); if (e.layer < 0 && e.doc === undefined) { const d = r.tr ? null : A.docOf(r.f.e); e.doc = r.tr ? A.docUnder(e) : d ? d.id : 0; } return bind(e, r); }, moHang = r => A.selectEnt(hinhHang(r));
 function recOf(e, area) { const q = recOf0(e, area); if (!suaF || partial(e)) return q; const s = suaOf(e.p, m2(area)); return s ? theoSua(q, s) : q; }
 function recOf0(e, area) {
   repeats(A.D);
@@ -15617,7 +15661,7 @@ function table() {
 A.acts['gp-more'] = () => { const res = tk.res, k = shown; shown = Math.min(res.rows.length, shown + PAGE); tk.shown = shown; $('gpRows').insertAdjacentHTML('beforeend', res.rows.slice(k, shown).map((r, i) => rowHtml(r, k + i)).join('')); $('gpCount').textContent = 'Đang hiện ' + int(shown) + ' trên ' + int(res.rows.length) + ' thửa. Tệp Excel, DXF và bảng sao chép có đủ tất cả.'; if (shown >= res.rows.length) $('gpMore').hidden = true; };
 A.acts['gp-row'] = el => {
   const r = tk && tk.res.rows[+el.dataset.i]; if (!r) return; tk.top = $('sheetBody').scrollTop; fromTk = true;
-  A.selectEnt(bind(rowEnt(r), r));
+  moHang(r);
 };
 
 // ----- xuất -----
@@ -15640,7 +15684,7 @@ A.acts['gp-tsv'] = () => { if (tk) A.copy(tsv(tk.res, squ())); };
   box.appendChild(el);
 })();
 setTimeout(restore, 0);
-return Object.defineProperty(Object.assign(Core, { active, showMain, recOf, nosIn, carveOut, guessed, told, waiting, ask, plotsOf, rowsIn, whole, either, maybe, signs, tatCa, khoaBd, moHang, doiSua, apSua: f => { suaF = f; } }), 'result', { get: () => tk && tk.res });
+return Object.defineProperty(Object.assign(Core, { active, showMain, recOf, nosIn, carveOut, guessed, told, waiting, ask, plotsOf, rowsIn, whole, either, maybe, signs, tatCa, khoaBd, moHang, hinhHang, doiSua, apSua: f => { suaF = f; } }), 'result', { get: () => tk && tk.res });
 })();
 if (typeof module !== 'undefined') module.exports = Gpmb;
 </script>
@@ -19449,7 +19493,7 @@ const line = (t, v, sub) => '<div><dt>' + t + '</dt><dd>' + (v ? esc(v) : '<i>' 
 const area = (t, x, cls) => cell(t + ' (m²)', x.v === null ? '' : P.vn(x.v), x.v === null ? '' : (FROM[x.s] || '') + (x.o !== undefined && x.o !== null ? '<br>phương án ghi ' + P.vn(x.o) : ''), cls);
 A.hooks.card.push((e, ar, title) => {
   if (!K.okEnt(e) || K.inPlot(e) !== e || !A.D.geo) return null;
-  const r0 = K.keepOf(e), m = K.lookup(e), tay = m.q._sua || {}, many = holders(r0), r = Object.assign({}, r0, { own: '', hs: null, adr: '', tel: '', gcn: '', ld: '' }, tay.no !== undefined ? { no: tay.no } : null, tay.to !== undefined ? { to: tay.to } : null), L = P.landOf(r), a = L.found, l = L.l, plan = P.size > 0; cardE = e; if (tay.ld !== undefined) L.ld = { v: tay.ld, s: 'tay' };          // tay: mục người dùng sửa ở bảng duyệt thửa (js/chonthua.js)
+  const r0 = K.keepOf(e), m = K.lookup(e), tay = m.q._sua || {}, many = holders(r0), r = Object.assign({}, r0, { own: '', hs: null, adr: '', tel: '', gcn: '', ld: '' }, tay.no !== undefined ? { no: tay.no } : null, tay.to !== undefined ? { to: tay.to } : null), L = P.landOf(r), a = L.found, l = L.l, plan = P.size > 0; cardE = e; if (tay.ld !== undefined) L.ld = { v: tay.ld, s: 'tay' }; else if (!L.ld.v && typeof Chonthua !== 'undefined' && Chonthua.ldCua) { const v = Chonthua.ldCua(e); if (v) L.ld = { v, s: 'bd' }; }          // tay: mục người dùng sửa ở bảng duyệt thửa (js/chonthua.js)
   let mapOwn = one((m.q._map && m.q._map.own) || m.q._own || ''); if (!mapOwn && !l.length) mapOwn = one(r0.own);
   const o1 = l.length === 1 ? owners(l[0]) : null, who = (t, v, s) => '<div class="th-o"><label>' + t + (s ? ' <span>· ' + esc(s) + '</span>' : '') + '</label><b>' + (v ? esc(v) : '<i>' + DOT + '</i>') + '</b></div>';
   let own = '';
@@ -23790,8 +23834,8 @@ function mucChac(q) {
   if (q.attr) return { m: 'chac', ly: ['số lấy từ bảng thuộc tính của tệp'] }; if (fin(q.dt)) return { m: 'chac', ly: ['diện tích ghi cạnh số khớp với hình'] }; return { m: 'kha', ly: ['chỉ có số, không có diện tích ghi kèm để so'] };
 }
 const LECH = (dt, a) => fin(dt) && Math.abs(r1(a) - dt) > Math.max(1, 0.01 * dt) + 1e-6;          // chỉ để lọc cho dễ xem, không phải sai số cho phép
-// Đánh dấu các thửa cùng tờ, cùng số (trong cùng một bản vẽ khi chưa rõ số tờ)
-function danhTrung(l) { const m = new Map(); for (const t of l) { t.trung = 0; const n = soGon(t.no); if (!n) continue; const k = (t.to ? 't' + soGon(t.to) : 'b' + (t.bv || '')) + '|' + n, q = m.get(k); if (q) q.push(t); else m.set(k, [t]); } for (const q of m.values()) if (q.length > 1) for (const t of q) t.trung = q.length; return l; }
+// Đánh dấu các thửa cùng tờ, cùng số, trừ số 0 là phần đất bản đồ không đánh số (trong cùng một bản vẽ khi chưa rõ số tờ)
+function danhTrung(l) { const m = new Map(); for (const t of l) { t.trung = 0; const n = soGon(t.no); if (!n || n === '0') continue; const k = (t.to ? 't' + soGon(t.to) : 'b' + (t.bv || '')) + '|' + n, q = m.get(k); if (q) q.push(t); else m.set(k, [t]); } for (const q of m.values()) if (q.length > 1) for (const t of q) t.trung = q.length; return l; }
 
 // ---------- Điều kiện ----------
 // Danh sách và khoảng: "1, 5-9, 12a". Viết 12-1 (số sau không lớn hơn số trước) là đúng số thửa 12-1
@@ -23959,7 +24003,7 @@ function* dung(tq, chi) {          // chi: chỉ lấy chỗ sửa tay, thửa b
   for (let i = 0; i < tq.length; i++) {
     if (i % 24 === 23) yield { t: 'Đang lập danh sách', i, n: tq.length }; const r = tq[i], e = r.f && r.f.e, f = r.f && r.f.rec || {}, rs = r.rings.map(q => ({ hole: !!q.hole, p: u === 1 ? q.p : Array.from(q.p, v => v * u) })), a = r.T; if (!(a > MIN)) continue;
     if (goc.length) { const b = hopCua(rs), w = Math.max(0.05, 1e-3 * Math.max(b[2] - b[0], b[3] - b[1])); if (goc.some(g => GAN(a, g.a) && g.bb.every((v, j) => Math.abs(v - b[j]) <= w))) continue; }          // thửa gốc đã tách, gộp: thửa mới thế chỗ
-    const ly = r.tr ? (r.f.layer !== undefined ? r.f.layer : -1) : e ? e.layer : -1, L = lay[ly], d = e && A.docOf(e) || (L && A.docs.find(q => q.id === L.doc)) || chi || he.docOf(e), dt = fin(f.area) ? f.area : fin(f.far) ? f.far : null;
+    const ly = r.tr ? (r.f.layer !== undefined ? r.f.layer : -1) : e ? e.layer : -1, L = lay[ly], d = e && A.docOf(e) || (L && A.docs.find(q => q.id === L.doc)) || chi || (r.tr && A.docs.length > 1 && A.docOf(Gpmb.hinhHang(r))) || he.docOf(e), dt = fin(f.area) ? f.area : fin(f.far) ? f.far : null;
     l.push(nap(thua(rs, { a, r, d, bt: '', bv: he.keyOf(d), lop: L ? L.name : 'ghép từ nét rời', dt, tho: { to: one(r.sheet) || toD(d), no: one(r.no), ld: one(r.land), own: one(r.owner), attr: !!f.attr && !!one(f.no), many: f.many || [], notes: r.notes || [] } }), S));
   }
   for (const x of B.v) { if (x.it.loai === 'hl') continue; l.push(nap(thua(x.rs, { a: dtVong(x.rs), r: null, d: x.d, bt: x.it.id, bv: he.keyOf(x.d), lop: 'thửa biên tập', dt: null, tho: { to: one(x.it.to) || toD(x.d), no: one(x.it.no), ld: one(x.it.ld), own: x.it.own.map(one).filter(Boolean).join('; '), dc: one(x.it.dc), tam: x.it.tam, doi: true, notes: [] } }), S)); }
@@ -24077,7 +24121,7 @@ function sua1(t, k, v) {          // trả về câu báo lỗi hoặc ''
 function suaNhieu(l, ten) {
   const g = uid(), by = new Map(), cho = d => { const s = soOf(d, true); if (!by.has(s)) by.set(s, []); return by.get(s); }, B = []; let n = 0; l = l.map(x => { const f = {}; for (const k in x.f) { const v = chuan(k, x.f[k]); if (v !== one(x.t[k])) f[k] = v; } return { t: x.t, f }; }).filter(x => Object.keys(x.f).length); if (!l.length) return { err: '', n: 0 };
   for (const x of l) if (x.t.bt) { if (x.f.no === '') return { err: 'Thửa biên tập phải có số.', n: 0 }; B.push({ id: x.t.bt, f: x.f, d: x.t.d }); } if (B.length) { const r = Bientap.doiTinLo(B); if (r.err) return { err: r.err, n: 0 }; for (const q of r.ops) cho(q.d).push({ l: 'bt', k: q.id, tr: null, sa: q.op }); }
-  for (const x of l) { const t = x.t; n++; if (t.bt) { Object.assign(t.tho, x.f); if (x.f.no) t.tho.tam = false; t.goc = null; continue; } const s = soOf(t.d, true), id = t.ks || uid() + n, cu = s.s[id] || null, p = he.vao(t.d, [{ p: t.at }])[0].p; let moi = cu; for (const k in x.f) moi = suaMuc(moi, { x: p[0], y: p[1], a: t.a, an: t.an }, cu ? cu.goc : t.goc, k, x.f[k]); cho(t.d).push({ l: 's', k: id, tr: cu, sa: moi }); }
+  for (const x of l) { const t = x.t; n++; if (t.bt) { Object.assign(t.tho, x.f); if (x.f.no) t.tho.tam = false; t.goc = null; continue; } let d = t.d; if (t.ks && !soOf(d, true).s[t.ks]) d = A.docs.find(q => { const z = soOf(q); return z && z.s[t.ks]; }) || d; const s = soOf(d, true), id = t.ks || uid() + n, cu = s.s[id] || null, p = he.vao(d, [{ p: t.at }])[0].p; let moi = cu; for (const k in x.f) moi = suaMuc(moi, { x: p[0], y: p[1], a: t.a, an: t.an }, cu ? cu.goc : t.goc, k, x.f[k]); cho(d).push({ l: 's', k: id, tr: cu, sa: moi }); }
   for (const [s, v] of by) viecMoi(s, { l: 'lo', k: 'lo', g, tr: null, sa: v, ten }); const S = suaDs(chiBan); for (const x of l) nap(x.t, S); if (B.length) ds.k2 = khoa2(); danhTrung(ds.l); lanRa(); chuGiaiBd(); return { err: '', n };
 }
 function lui(k, tiep) {
@@ -24156,6 +24200,14 @@ H.tap.unshift((vx, vy) => {
   if (A.sheetKind === 'ct' && cach === 'dagiac') { const q = A.snapPt(vx, vy).s, u = mp(), n = ve.length, x = q[0] * u, y = q[1] * u; if (n && Math.hypot(ve[n - 2] - x, ve[n - 1] - y) * A.view.s * A.D.kf / u < 6) return true; if (n >= 6 && Math.hypot(ve[0] - x, ve[1] - y) * A.view.s * A.D.kf / u < 8) { khep(); return true; } if (!n) vung = null; ve.push(x, y); goiLai(); return true; }
   const t = thuaTai(vx, vy); if (!t) { A.toast('Chỗ này không có thửa khép kín.', 2000); return true; } bamThua(t, phimB); if (A.sheetKind === 'ct-b') { const i = xem.indexOf(t); if (i >= 0) toiHang(i, false); } return true;
 });
+// Bấm vào bản đồ lúc không mở bảng nào của máy tính: lấy đúng thửa trong danh sách, để số liệu ở thẻ thửa, bảng thửa, trích thửa là một. Bấm lần nữa vào thửa đang xem thì ra dòng chữ, nét, nhà ở chỗ bấm như cũ.
+// Chưa có danh sách thì ứng dụng tự tìm thửa như thường, trong lúc đó lập danh sách; xong mà người dùng vẫn đang xem đúng chỗ ấy thì đổi sang thửa đúng
+const ldE = new WeakMap(), layThua = (vx, vy) => { const t = thuaTai(vx, vy), e = t && t.r && one(t.no) && one(t.no) !== '0' ? Gpmb.hinhHang(t.r) : null; if (!e) return false; ldE.set(e, one(t.ld)); return A.sheetKind === 'sel' && A.sel === e ? false : { thua: e }; };
+H.tap.push((vx, vy) => {
+  if (!pc() || !A.D || !A.D.ents.length || chiBan || (A.sheetKind && A.sheetKind !== 'sel')) return false; const e = A.pick(vx, vy); if (e && e.k === 0 && e.closed && e.bb && Gpmb.active() && Gpmb.active().e === e) return false;
+  if (song() && !viec) return layThua(vx, vy); if (viec) return false; const cu = A.sel;
+  setTimeout(() => { const s0 = A.sel; if (!s0 || s0 === cu || A.sheetKind !== 'sel') return; can(() => { if (A.sheetKind === 'sel' && A.sel === s0 && (s0.k === 0 && s0.closed) && song()) { const r = layThua(vx, vy); if (r) { A.sel = r.thua; A.showSel(); } } }); }, 30); return false;
+});
 function goiLai() { const g = $('ctGoi'), b = $('sheetBody').querySelector('[data-act="ct-khep"]'); if (g) g.textContent = goi(); if (b) b.disabled = ve.length < 6; A.redraw(); }
 function khep() { const e = xetVe(ve); if (e) { A.toast(e, 3500); return; } const p = ve; boVe(); goiLai(); chonBang([{ p, hole: false }], phimB === 'ctrl' ? 'bot' : phimB === 'shift' ? 'them' : phep === 'giao' ? 'moi' : phep, 'bằng đa giác'); }
 X['ct-khep'] = () => { phimB = ''; khep(); }; cv.addEventListener('dblclick', () => { if (dangVe() && cach === 'dagiac' && ve.length >= 6) khep(); });
@@ -24198,7 +24250,7 @@ H.bkGet.push(async (pack, by) => {
 });
 const sanSang = new Promise(r => setTimeout(() => moLai().then(r, r), 0));
 Object.defineProperties(Core, { ds: { get: () => ds }, nhomChon: { get: () => sel }, xem: { get: () => xem }, ban: { get: () => sv } });
-return Object.assign(Core, { bang, lenh, docBan, nhanBan, hinhXuat, sanSang, luuXong: () => noi, soHien, can, sua1, suaNhieu, cuoi, muc, bamThua, thuaTai, hinh, bayToi, song, phu, tenTep, nang });
+return Object.assign(Core, { ldCua: e => ldE.get(e) || '', bang, lenh, docBan, nhanBan, hinhXuat, sanSang, luuXong: () => noi, soHien, can, sua1, suaNhieu, cuoi, muc, bamThua, thuaTai, hinh, bayToi, song, phu, tenTep, nang });
 })();
 if (typeof module !== 'undefined') module.exports = Chonthua;
 </script>
@@ -27361,7 +27413,7 @@ const Core = { gia, giongTen, toChuc, nhom, doan, bangLay, MUC };
 if (typeof App === 'undefined' || typeof document === 'undefined' || typeof Chonthua === 'undefined') return Core;
 
 const A = App, CT = Chonthua, { $, esc } = A, X = A.acts, pc = () => document.body.classList.contains('pc'), int = n => n.toLocaleString('vi-VN'), nut = (a, t, c, m) => '<button type="button" class="btn' + (c ? ' ' + c : '') + '" data-act="' + a + '"' + (m || '') + '>' + t + '</button>', KIND = 'lc', MAX = 300;
-let muc = 'own', nhomK = '', trong = true, G = [], R = [], bo = new Set(), dsv = null;
+let muc = 'own', nhomK = '', ve = '', trong = true, G = [], R = [], bo = new Set(), dsv = null;
 function doc() {          // chữ đang hiện, kèm thửa chứa nó
   const u = A.D.mp || 1, L = A.D.layers, o = []; for (const e of A.D.texts) { const s = e.of ? '' : e.txt; if (!s || L[e.layer].visible === false) continue; const p = Gpmb.mid(e), x = p[0] * u, y = p[1] * u; o.push({ s, t: CT.taiDiem(CT.ds.tim, x, y), lop: L[e.layer].name, c: e.c, y }); } return o;
 }
@@ -27370,15 +27422,15 @@ function tinh() { const g = G.find(g => g.k === nhomK); R = bangLay(g, muc); bo 
 function bang() {
   if (!pc() || !A.D) return; if (!CT.song() || dsv !== CT.ds) { A.openSheet(KIND, 'Lấy từ chữ trên bản đồ', '<p role="status">Đang đọc thửa…</p>'); CT.can(() => { if (A.sheetKind !== KIND) return; dsv = CT.ds; G = nhom(doc()); const g = doan(G, muc) || G[0]; nhomK = g ? g.k : ''; tinh(); bang(); }); return; }
   const l = dung(), b = $('sheetBody'), y = A.sheetKind === KIND ? b.scrollTop : 0, n = l.filter(r => !bo.has(r.t)).length, mau = c => '#' + ('00000' + ((c || 0) & 0xffffff).toString(16)).slice(-6);
-  A.openSheet(KIND, 'Lấy từ chữ trên bản đồ', !G.length ? '<p class="note">Không có chữ nào nằm trong thửa. Bật lớp chữ cần đọc trong bảng Lớp rồi mở lại.</p>' + '<div class="row">' + nut('ct-bang', 'Về bảng thửa') + '</div>' :
+  A.openSheet(KIND, 'Lấy từ chữ trên bản đồ', !G.length ? '<p class="note">Không có chữ nào nằm trong thửa. Bật lớp chữ cần đọc trong bảng Lớp rồi mở lại.</p>' + '<div class="row">' + (ve ? nut('lc-ve', 'Về trích thửa') : nut('ct-bang', 'Về bảng thửa')) + '</div>' :
     '<div class="field"><label for="lcM">Ghi vào cột</label><select id="lcM">' + Object.keys(MUC).map(k => '<option value="' + k + '"' + (k === muc ? ' selected' : '') + '>' + MUC[k] + '</option>').join('') + '</select></div>' +
     '<div class="field"><label for="lcG">Lấy từ chữ ở lớp</label><select id="lcG">' + G.slice(0, 60).map(g => '<option value="' + esc(g.k) + '"' + (g.k === nhomK ? ' selected' : '') + '>' + esc(g.lop + ' · ' + int(g.thua) + ' thửa · ' + g.vd.join('; ').slice(0, 60)) + '</option>').join('') + '</select></div>' +
     '<label class="chk"><input type="checkbox" id="lcT"' + (trong ? ' checked' : '') + '> Chỉ điền chỗ đang trống</label><p><b>' + int(l.length) + '</b> thửa lấy được' + (l.some(r => r.can) ? ', trong đó <b>' + int(l.filter(r => r.can).length) + '</b> thửa cần xem nên chưa chọn' : '') + '.</p>' +
     (l.length ? '<div class="lc-b"><table><thead><tr><th></th><th>Tờ</th><th>Thửa</th><th>' + MUC[muc] + '</th></tr></thead><tbody>' + l.slice(0, MAX).map((r, i) => '<tr data-act="lc-toi" data-i="' + i + '"><td><input type="checkbox" data-lc="' + i + '" aria-label="Nhận dòng này"' + (bo.has(r.t) ? '' : ' checked') + '></td><td>' + esc(one(r.t.to)) + '</td><td>' + esc(one(r.t.no) || '?') + '</td><td>' + esc(r.moi) + (r.cu ? '<small>đang ghi: ' + esc(r.cu) + '</small>' : '') + (r.nhieu ? '<small>trong thửa có nhiều dòng chữ, cần xem</small>' : r.la ? '<small>không giống tên chủ, cần xem</small>' : '') + '</td></tr>').join('') + '</tbody></table></div>' + (l.length > MAX ? '<p class="note">Chỉ hiện ' + MAX + ' dòng đầu; khi nhận thì ghi đủ.</p>' : '') : '') +
-    '<div class="row">' + nut('lc-nhan', 'Ghi ' + int(n) + ' thửa vào bảng', 'pri', n ? '' : ' disabled') + nut('ct-bang', 'Về bảng thửa') + '</div><p class="note">Bấm dòng để tới thửa. Chữ nằm ngoài thửa hoặc ở lớp đang ẩn thì không lấy. Ghi vào bảng thửa của phần mềm, hoàn tác được; tệp bản vẽ giữ nguyên. Cần đối chiếu lại với hồ sơ.</p>'); $('sheetBody').scrollTop = y;
+    '<div class="row">' + nut('lc-nhan', 'Ghi ' + int(n) + ' thửa vào bảng', 'pri', n ? '' : ' disabled') + (ve ? nut('lc-ve', 'Về trích thửa') : nut('ct-bang', 'Về bảng thửa')) + '</div><p class="note">Bấm dòng để tới thửa. Chữ nằm ngoài thửa hoặc ở lớp đang ẩn thì không lấy. Ghi vào bảng thửa của phần mềm, hoàn tác được; tệp bản vẽ giữ nguyên. Cần đối chiếu lại với hồ sơ.</p>'); $('sheetBody').scrollTop = y;
 }
-X['lc-mo'] = () => { dsv = null; bang(); }; X['lc-toi'] = (el, ev) => { const r = dung()[+el.dataset.i]; if (!r || (ev && ev.target && ev.target.tagName === 'INPUT')) return; CT.bayToi(r.t); };
-X['lc-nhan'] = () => { const l = dung().filter(r => !bo.has(r.t)).map(r => ({ t: r.t, f: { [muc]: r.moi } })); if (!l.length) return; const r = CT.suaNhieu(l, 'Lấy ' + MUC[muc].toLowerCase() + ' từ bản đồ'); if (r.err) { A.toast(r.err, 4000); return; } A.toast('Đã ghi ' + MUC[muc].toLowerCase() + ' cho ' + int(r.n) + ' thửa.', 3000); tinh(); A.redraw(); CT.bang('ct-b'); };
+X['lc-mo'] = el => { ve = el && el.dataset.v === 'tr' ? 'tr' : ''; if (ve) muc = 'own'; dsv = null; bang(); }; X['lc-ve'] = () => X['tr-mo']();          // ve: mở từ bảng Trích thửa thì ghi xong quay lại đó X['lc-toi'] = (el, ev) => { const r = dung()[+el.dataset.i]; if (!r || (ev && ev.target && ev.target.tagName === 'INPUT')) return; CT.bayToi(r.t); };
+X['lc-nhan'] = () => { const l = dung().filter(r => !bo.has(r.t)).map(r => ({ t: r.t, f: { [muc]: r.moi } })); if (!l.length) return; const r = CT.suaNhieu(l, 'Lấy ' + MUC[muc].toLowerCase() + ' từ bản đồ'); if (r.err) { A.toast(r.err, 4000); return; } A.toast('Đã ghi ' + MUC[muc].toLowerCase() + ' cho ' + int(r.n) + ' thửa.', 3000); tinh(); A.redraw(); if (ve) X['lc-ve'](); else CT.bang('ct-b'); };
 const doiO = f => t => { if (A.sheetKind !== KIND) return; f(t); bang(); };
 A.changes.lcM = doiO(t => { muc = MUC[t.value] ? t.value : 'own'; const g = doan(G, muc); if (g) nhomK = g.k; tinh(); }); A.changes.lcG = doiO(t => { nhomK = t.value; tinh(); }); A.changes.lcT = doiO(t => { trong = t.checked; tinh(); });
 $('sheetBody').addEventListener('change', ev => { const t = ev.target; if (A.sheetKind !== KIND || t.dataset.lc === undefined) return; const r = dung()[+t.dataset.lc]; if (!r) return; if (t.checked) bo.delete(r.t); else bo.add(r.t); bang(); });
@@ -28211,7 +28263,7 @@ function buoc(d) { const m = kq && kq.l[i]; if (!m) return; if (tp + d >= 0 && t
 let nhoV = { m: null, k: '', dung: null, l: null }, phongOk = false;
 function veTrang() {
   const cv = $('trCv'), g = $('trG'), m = kq && kq.l[i]; if (!cv || !m) return; if (!phongOk && document.fonts && document.fonts.load) { phongOk = true; Promise.all(['400', '600'].map(w => document.fonts.load(w + ' 20px "Be Vietnam Pro"', 'ỀĐưm²'))).then(() => veTrang(), () => {}); }
-  const gc = $('trGc'), th = thieu(m.t); gc.innerHTML = (m.ly.length ? '<span class="tr-do">Cần kiểm tra: ' + esc(m.ly.join('; ')) + '.</span> ' : '') + (th.length ? 'In dấu chấm ở: ' + esc(th.join(', ')) + '. ' : '') + (m.ly.length || th.length ? '<button type="button" class="tr-sua" data-act="ct-bang">Sửa ở bảng thửa</button>' : '');          // ghi trước khi đo khung: dòng này dài ngắn làm khung cao thấp khác nhau
+  const gc = $('trGc'), th = thieu(m.t); gc.innerHTML = (m.ly.length ? '<span class="tr-do">Cần kiểm tra: ' + esc(m.ly.join('; ')) + '.</span> ' : '') + (th.length ? 'In dấu chấm ở: ' + esc(th.join(', ')) + '. ' : '') + (m.ly.length || th.length ? '<button type="button" class="tr-sua" data-act="ct-bang">Sửa ở bảng thửa</button>' : '') + (X['lc-mo'] && !one(m.t.own) ? ' <button type="button" class="tr-sua" data-act="lc-mo" data-v="tr">Lấy tên chủ từ bản đồ</button>' : '');          // ghi trước khi đo khung: dòng này dài ngắn làm khung cao thấp khác nhau
   const k = T.lap + '|' + T.kiem; if (nhoV.m !== m || nhoV.k !== k) { const dung = IN().dungMoi(); try { nhoV = { m, k, dung, l: veThua(dung, m, moiTruong()) }; } catch (e) { console.error(e); return; } } const p = nhoV.l[Math.min(tp, nhoV.l.length - 1)], w = g.clientWidth - 2, h = g.clientHeight - 2, z = to ? Math.max(3.4, w / p.w) : Math.max(0.5, Math.min(w / p.w, h / p.h)), d = Math.max(1, Math.min(3, window.devicePixelRatio || 1)); cv.width = Math.round(p.w * z * d); cv.height = Math.round(p.h * z * d); cv.style.width = p.w * z + 'px'; cv.style.height = p.h * z + 'px'; veManHinh(cv.getContext('2d'), p, nhoV.dung, z * d);
   const no = one(m.t.no) || 'chưa có số', v = xem.indexOf(i); cv.setAttribute('aria-label', 'Trang trích thửa ' + no); $('trTen').innerHTML = '<b>Thửa ' + esc(no) + '</b> ' + int(v + 1) + '/' + int(xem.length) + (m.b.trang > 1 ? ', trang ' + (tp + 1) + '/' + m.b.trang : '');
   const l = $('sheetBody'); for (const [a, s] of [['tr-lui', v <= 0 && tp === 0], ['tr-toi', v >= xem.length - 1 && tp >= m.b.trang - 1]]) { const b = l.querySelector('[data-act="' + a + '"]'); if (b) b.disabled = s; }
@@ -28276,7 +28328,7 @@ const ve = k => () => { const v = V(); if (!v) return; if (!v.mo) v.bat(true); v
 // [mã, tên, hình, làm gì, khi nào bấm được, chú thích, phím, loại bảng đang mở thì sáng, từ tìm thêm]
 const L = {
   mo: ['Mở', H.mo, bam('file'), luon, 'Mở bản vẽ mới, thay bản đang xem. DGN, DWG, DXF, Shapefile, KML, Excel', 'Ctrl+O', '', 'mở tệp file open'], chong: ['Chồng thêm', H.chong, bam('fileAdd'), luon, 'Mở thêm tệp, xem chung với bản đang mở', 'Ctrl+Shift+O'], tep: ['Dữ liệu đang mở', H.tep, bam('btnFiles'), luon, 'Các tệp đang mở, tệp đã lưu, phương án, mọi chức năng về dữ liệu', '', 'files'],
-  vua: ['Vừa toàn bộ', H.vua, bam('btnFit'), luon, 'Thu, phóng cho vừa cả bản vẽ', 'F'], doi: ['Ảnh Google', H.doi, goi('dm-mo'), coHe, 'Chia đôi màn hình, xem ảnh Google cạnh bản đồ'], tim: ['Tìm thửa', H.tim, bam('btnSearch'), coBv, 'Tìm số thửa, tên chủ, chữ trên bản vẽ', 'Ctrl+F', 'search'], diem: ['Tới tọa độ', H.diem, bam('btnGoto'), luon, 'Nhập X, Y hoặc vĩ độ, kinh độ để tới điểm', '', 'goto'],
+  vua: ['Xem hết', H.vua, bam('btnFit'), luon, 'Thu, phóng cho vừa cả bản vẽ', 'F', '', 'vừa toàn bộ'], doi: ['Ảnh Google', H.doi, goi('dm-mo'), coHe, 'Chia đôi màn hình, xem ảnh Google cạnh bản đồ'], tim: ['Tìm thửa', H.tim, bam('btnSearch'), coBv, 'Tìm số thửa, tên chủ, chữ trên bản vẽ', 'Ctrl+F', 'search'], diem: ['Tới tọa độ', H.diem, bam('btnGoto'), luon, 'Nhập X, Y hoặc vĩ độ, kinh độ để tới điểm', '', 'goto'],
   do: ['Đo', H.do, bam('btnMeasure'), luon, 'Đo khoảng cách, diện tích, có bắt điểm', 'M', 'measure', 'khoảng cách diện tích chu vi'], ghi: ['Ghi chú', H.ghi, bam('btnGhichu'), () => { const b = $('btnGhichu'); return !!b && !b.hidden; }, 'Vẽ, viết ghi chú lên bản đồ', '', 'ghichu'],
   chon: ['Chọn nhiều', H.chon, goi('ct-mo'), coBv, 'Chọn thửa theo khung, đa giác, danh sách số thửa', '', 'ct'], dk: ['Theo điều kiện', H.dk, goi('ct-tab', { v: 'ct-d' }), coBv, 'Lọc thửa theo số tờ, loại đất, diện tích, tên chủ', '', 'ct-d', 'lọc'], bang: ['Bảng thửa', H.bang, goi('ct-bang'), coBv, 'Bảng thuộc tính các thửa, sửa ngay trong bảng, xuất Excel', '', 'ct-b', 'thuộc tính'], mau: ['Tô màu', H.mau, goi('ct-tab', { v: 'ct-n' }), coBv, 'Tô màu thửa theo loại đất, tiến độ, phần thu hồi; lưu nhóm thửa', '', 'ct-n', 'chuyên đề nhóm'],
   so: ['Đánh số', H.so, goi('ds-tab', { v: 'ds-so' }), coBv, 'Đánh số thửa hàng loạt', '', 'ds-so'], nhan: ['Nhãn thửa', H.chu, goi('ds-tab', { v: 'ds-nhan' }), coBv, 'Ghi số thửa, diện tích, loại đất lên thửa', '', 'ds-nhan'], canh: ['Dài cạnh', H.do, goi('ds-tab', { v: 'ds-canh' }), coBv, 'Ghi số đỉnh, chiều dài cạnh thửa', '', 'ds-canh', 'kích thước'], lay: ['Lấy từ chữ', H.chu, goi('lc-mo'), coBv, 'Lấy tên chủ, loại đất, xứ đồng từ chữ ghi trong thửa', '', '', 'tên chủ'], gex: ['Gán từ Excel', H.xls, goi('ge-mo'), coBv, 'Ghép bảng Excel vào thửa theo số tờ, số thửa', '', '', 'nhập danh sách'], gv: ['Gán theo vùng', H.vung, goi('gv-mo'), coBv, 'Thửa nằm trong vùng nào thì nhận xứ đồng, địa chỉ của vùng ấy', '', '', 'xứ đồng địa chỉ'],
@@ -28286,7 +28338,7 @@ const L = {
   nan: ['Nắn tọa độ', H.nan, goi('nv-mo'), coBv, 'Đưa bản vẽ về đúng tọa độ theo điểm khống chế', '', 'nv', 'chuyển đổi helmert'], he: ['Chuyển hệ', H.he, goi('in-he'), coHe, 'Chuyển cả tờ sang kinh tuyến trục, múi chiếu khác', '', 'into-he', 'vn2000 kinh tuyến trục múi'], sodo: ['Sổ đo', H.sodo, goi('sd-mo'), luon, 'Nhập sổ đo góc, cạnh, dựng điểm và đường', '', 'sd', 'toàn đạc'],
   ranh: ['Ranh thu hồi', H.ranh, bam('btnGpmb'), () => !!$('btnGpmb'), 'Đặt ranh, tính phần trong ranh, ngoài ranh của từng thửa', '', 'gpmb', 'thống kê diện tích thu hồi'], pa: ['Phương án đất', H.pa, goi('pa-open'), luon, 'Nạp phương án từ Excel, tra chủ sử dụng, diện tích', '', '', 'nạp excel'], gia: ['Tra đơn giá', H.gia, bam('btnKiemke'), () => { const b = $('btnKiemke'); return !!b && !b.hidden; }, 'Tra đơn giá nhà, công trình, cây trồng; gắn tài sản vào thửa', '', '', 'phụ lục cây cối'], ts: ['Tài sản theo thửa', H.nha, goi('th-ds'), luon, 'Tài sản, ảnh, video đã ghi theo thửa; xuất PDF, Excel', '', '', 'kiểm kê'], td: ['Tiến độ', H.tien, goi('td-mo'), () => typeof Phuongan !== 'undefined' && Phuongan.size > 0, 'Thửa đã làm, chưa làm. Cần nạp phương án đất', '', '', ''],
   gps: ['Vị trí GPS', H.gps, bam('btnGps'), coHe, 'Bật, tắt định vị'], ks: ['Khảo sát', H.co, bam('btnSurvey'), luon, 'Điểm, đường, vùng, vết GPS, ảnh đã ghi', '', 'survey', 'điểm đường vùng'], ksd: ['Ghi điểm ở tâm', H.them, goi('sv-center'), luon, 'Ghi một điểm khảo sát tại tâm màn hình'], anh: ['Ảnh làm nền', H.anh, goi('ab-mo'), luon, 'Nạp ảnh flycam, ảnh lưu từ Google Earth làm nền', '', 'ab', 'geotiff flycam'], ge: ['Google Earth', H.cau, goi('ge'), coHe, 'Xuất ranh, số thửa để xem trên ảnh Google Earth', '', 'ge', 'kml'],
-  inn: ['In đúng tỷ lệ', H.inn, goi('in-mo'), coBv, 'PDF khổ A4 đến A0, tự chia tờ, lưới tọa độ, khung, chú giải', 'Ctrl+Shift+P', 'into', 'pdf'], nhanh: ['In nhanh', H.nhanh, goi('in-nhanh'), coBv, 'In phần đang thấy ra một trang A4', 'Ctrl+P', '', 'pdf'], dgn: ['Xuất DGN', H.dgn, goi('dgn-mo'), coBv, 'Xuất cả bản vẽ đang mở ra DGN V7', '', '', 'microstation'], dxf: ['Xuất DXF', H.dgn, goi('vc-dxf', { goc: '1' }), () => coBv() && !!V(), 'Xuất bản vẽ kèm hình vẽ thêm ra DXF', '', '', 'autocad'],
+  inn: ['In tỷ lệ', H.inn, goi('in-mo'), coBv, 'PDF khổ A4 đến A0, tự chia tờ, lưới tọa độ, khung, chú giải', 'Ctrl+Shift+P', 'into', 'pdf in đúng tỷ lệ'], nhanh: ['In nhanh', H.nhanh, goi('in-nhanh'), coBv, 'In phần đang thấy ra một trang A4', 'Ctrl+P', '', 'pdf'], dgn: ['Xuất DGN', H.dgn, goi('dgn-mo'), coBv, 'Xuất cả bản vẽ đang mở ra DGN V7', '', '', 'microstation'], dxf: ['Xuất DXF', H.dgn, goi('vc-dxf', { goc: '1' }), () => coBv() && !!V(), 'Xuất bản vẽ kèm hình vẽ thêm ra DXF', '', '', 'autocad'],
   vcu: ['Công cụ khác', H.cu, () => { if (A.sheetKind !== 'vc-cu') X['cu-mo'](); }, coBv, 'Bo góc, kích thước, tô gạch, ký hiệu, nhân dãy, căn hàng, tạo vùng', '', 'vc-cu', 'bo góc vát kích thước hatch ký hiệu'], vlop: ['Lớp vẽ', H.lop, goi('vc-mo'), coBv, 'Lớp của hình vẽ thêm: màu, nét, khóa, ẩn, xuất', '', 'vc-lop'], phim: ['Phím tắt', H.ds, () => A.sheetKind === 'phim' ? A.closeSheet() : Pc.phim(), luon, 'Danh sách phím tắt', '?', 'phim'], giup: ['Hướng dẫn', H.giup, goi('help'), () => !!X.help, 'Hướng dẫn sử dụng từng chức năng', '', '', 'trợ giúp']
 };
 if (V()) for (const c of V().CU) if (c) L['v-' + c[0]] = [c[2], c[3], ve(c[0]), coBv, c[2] + ' trên lớp vẽ thêm', c[1], '', 'vẽ sửa'];
@@ -28335,7 +28387,7 @@ addEventListener('keydown', ev => { if (pc() && (ev.ctrlKey || ev.metaKey) && !e
 
 // ---------- Cây lớp ----------
 const cay = document.createElement('aside'); cay.id = 'gdCay'; cay.setAttribute('aria-label', 'Lớp bản đồ'); let loc = '', kc = null;
-cay.innerHTML = '<header><b>Lớp bản đồ</b><button type="button" data-cay="het" title="Hiện mọi lớp">' + svg('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/>') + '</button><button type="button" data-cay="khong" title="Ẩn mọi lớp">' + svg('<path d="M4 4l16 16M9 6c1-.300 2-.500 3-.500 6 0 9.500 6.500 9.500 6.500s-1 1.900-2.900 3.600M6 8c-2.200 1.700-3.500 4-3.500 4S6 18.500 12 18.500c1.500 0 2.800-.400 4-1"/>') + '</button><button type="button" data-cay="dong" title="Đóng cây lớp (L)">' + svg('<path d="m14 6-6 6 6 6"/>') + '</button></header><div id="gdNen"></div><div class="gd-loc"><input id="gdLoc" type="search" autocomplete="off" placeholder="Lọc lớp" aria-label="Lọc lớp"></div><div id="gdDs"></div>';
+cay.innerHTML = '<header><b>Lớp bản đồ</b><button type="button" data-cay="het" title="Hiện mọi lớp">' + svg('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/>') + '</button><button type="button" data-cay="khong" title="Ẩn mọi lớp">' + svg('<path d="M4 4l16 16M9 6c1-.300 2-.500 3-.500 6 0 9.500 6.500 9.500 6.500s-1 1.900-2.900 3.600M6 8c-2.200 1.700-3.500 4-3.500 4S6 18.500 12 18.500c1.500 0 2.800-.400 4-1"/>') + '</button><button type="button" data-cay="dong" title="Đóng cây lớp (L)">' + svg('<path d="m14 6-6 6 6 6"/>') + '</button></header><div id="gdNen"></div><div class="gd-loc"><input id="gdLoc" type="search" autocomplete="off" placeholder="Lọc lớp" aria-label="Lọc lớp"></div><div class="gd-bo"><select id="gdBo" aria-label="Bộ lớp" title="Các lớp đang bật lưu thành bộ, bấm một lần là hiện lại"></select><form id="gdBoF" hidden><input id="gdBoT" maxlength="40" autocomplete="off" placeholder="Tên bộ lớp" aria-label="Tên bộ lớp"><button type="submit">Lưu</button></form></div><div id="gdDs"></div>';
 // Màu của lớp: màu nhiều hình nhất trong lớp đang dùng (nhiều tệp để màu riêng từng hình, màu khai của lớp không đúng thứ đang thấy)
 let mcu = null, mds = []; function mauLop(l, i) { const E = A.D.ents, k = A.D; if (!mcu || mcu[0] !== k || mcu[1] !== E || mcu[2] !== E.length) { mcu = [k, E, E.length]; const dem = []; for (const e of E) { const m = dem[e.layer] || (dem[e.layer] = new Map()); m.set(e.c, (m.get(e.c) || 0) + 1); } mds = dem.map(m => { let n = 0, c; for (const x of m) if (x[1] > n) { n = x[1]; c = x[0]; } return c; }); } const c = mds[i]; return A.col(c !== null && c !== undefined ? c : l.color === null || l.color === undefined ? 0x888888 : l.color); }
 const tenTep = d => String(d.nick || d.name || d.r.name || 'Bản vẽ');
@@ -28345,11 +28397,48 @@ function veCay() {
   $('gdNen').innerHTML = D.geo ? '<label>Nền<select id="gdBase">' + A.BASES.map(b => '<option value="' + b[0] + '"' + (A.S.base === b[0] ? ' selected' : '') + '>' + b[1] + '</option>').join('') + '</select></label><button type="button" data-cay="nen" title="Độ đậm từng tệp, ảnh nền khác">' + svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>') + '</button>' : ''; $('gdNen').hidden = !D.geo;
   const hang = (l, i) => !l.count || (q && A.fold(l.name).indexOf(q) < 0) ? '' : '<li data-l="' + i + '"' + (l.visible === false ? ' class="tat"' : '') + '><input type="checkbox" id="gl' + i + '"' + (l.visible === false ? '' : ' checked') + '><label for="gl' + i + '"><i style="background:' + mauLop(l, i) + '"></i><span title="' + esc(l.name) + '">' + esc(l.name) + '</span><small>' + so(l.count) + '</small></label><button type="button" data-cay="rieng" title="Chỉ hiện lớp này" aria-label="Chỉ hiện lớp ' + esc(l.name) + '">' + svg('<circle cx="12" cy="12" r="7"/><circle class="d" cx="12" cy="12" r="2.500"/>') + '</button><button type="button" data-cay="toi" title="Phóng tới lớp này" aria-label="Phóng tới lớp ' + esc(l.name) + '">' + svg(H.vua) + '</button></li>';
   const ds = A.docs.length ? A.docs : null, nhom = ds ? ds.map(d => { const n = d.r.layers.filter(l => l.count).length, x = st.xep.indexOf(tenTep(d)) >= 0 && !q, r = d.visible ? D.layers.map((l, i) => l.doc === d.id ? hang(l, i) : '').join('') : ''; return q && !r ? '' : '<section><div class="gd-t"><button type="button" data-cay="xep" data-t="' + esc(tenTep(d)) + '" aria-expanded="' + !x + '" aria-label="Mở, xếp lại">' + svg(x ? '<path d="m9 6 6 6-6 6"/>' : '<path d="m6 9 6 6 6-6"/>') + '</button><input type="checkbox" id="gt' + d.id + '" data-id="' + d.id + '"' + (d.visible ? ' checked' : '') + ' aria-label="Hiện ' + esc(tenTep(d)) + '"><label for="gt' + d.id + '" title="' + esc(tenTep(d)) + '">' + esc(tenTep(d)) + '</label><small>' + (d.visible ? n + ' lớp' : 'đang ẩn') + '</small></div>' + (x ? '' : '<ul>' + r + '</ul>') + '</section>'; }).join('') : '<section><ul>' + D.layers.map(hang).join('') + '</ul></section>';
-  g.innerHTML = nhom.indexOf('<li') < 0 && !ds ? '<p>' + (q ? 'Không có lớp nào khớp.' : 'Chưa mở bản vẽ nào. Bấm Mở hoặc thả tệp vào đây.') + '</p>' : nhom || '<p>Không có lớp nào khớp.</p>'; g.scrollTop = y; if (f && $(f)) $(f).focus({ preventScroll: true });
+  g.innerHTML = nhom.indexOf('<li') < 0 && !ds ? '<p>' + (q ? 'Không có lớp nào khớp.' : 'Chưa mở bản vẽ nào. Bấm Mở hoặc thả tệp vào đây.') + '</p>' : nhom || '<p>Không có lớp nào khớp.</p>'; g.scrollTop = y; veBo(); if (f && $(f)) $(f).focus({ preventScroll: true });
 }
 const datLop = f => { A.D.layers.forEach((l, i) => { if (l.count) l.visible = f(l, i); }); A.redraw(); veCay(); dongBo(); }, dongBo = () => { if (A.sheetKind === 'layers') for (const e of $('sheetBody').querySelectorAll('[data-layer]')) { const l = A.D.layers[+e.dataset.layer]; if (l) e.checked = l.visible !== false; } };
 function toiLop(i) { const B = [Infinity, Infinity, -Infinity, -Infinity]; for (const e of A.D.ents) if (e.layer === i && e.bb) { const b = e.bb; if (b[0] < B[0]) B[0] = b[0]; if (b[1] < B[1]) B[1] = b[1]; if (b[2] > B[2]) B[2] = b[2]; if (b[3] > B[3]) B[3] = b[3]; } if (!isFinite(B[0])) return; A.track(false); if (A.D.layers[i].visible === false) { A.D.layers[i].visible = true; veCay(); dongBo(); } A.fit(B); }
-cay.addEventListener('change', ev => { const t = ev.target, li = t.closest('[data-l]'); if (t.id === 'gdBase') { A.setBase(t.value); return; } if (li) { const i = +li.dataset.l; if (A.D.layers[i]) { A.D.layers[i].visible = t.checked; A.redraw(); li.classList.toggle('tat', !t.checked); kc = khoaCay(); dongBo(); } return; } if (t.dataset.id) { A.setVisible(+t.dataset.id, t.checked); veCay(); } });
+cay.addEventListener('change', ev => { const t = ev.target, li = t.closest('[data-l]'); if (t.id === 'gdBase') { A.setBase(t.value); return; } if (t.id === 'gdBo') { chonBo(t.value); return; } if (li) { const i = +li.dataset.l; if (A.D.layers[i]) { A.D.layers[i].visible = t.checked; A.redraw(); li.classList.toggle('tat', !t.checked); kc = khoaCay(); veBo(); dongBo(); } return; } if (t.dataset.id) { A.setVisible(+t.dataset.id, t.checked); veCay(); } });
+// ---------- Bộ lớp đặt tên; nhớ lớp đã ẩn của từng bản vẽ ----------
+// boL: [{ ten, l: [tên lớp đang bật] }], dùng chung cho mọi bản vẽ vì cùng một mẫu lớp thường dùng cho cả xã; nhoL: [{ k: khóa tệp, an: [tên lớp đã ẩn] }], mới nhất đứng trước
+const KL = 'mocranh.lop', chuoi = (l, n) => Array.isArray(l) ? l.filter(s => typeof s === 'string').slice(0, n) : []; let boL = [], nhoL = [], boNay = '';
+try { const q = JSON.parse(localStorage.getItem(KL) || 'null') || {}; boL = (Array.isArray(q.bo) ? q.bo : []).filter(b => b && typeof b.ten === 'string' && b.ten.trim()).slice(0, 30).map(b => ({ ten: b.ten.slice(0, 40), l: chuoi(b.l, 2000) })); nhoL = (Array.isArray(q.nho) ? q.nho : []).filter(b => b && typeof b.k === 'string').slice(0, 60).map(b => ({ k: b.k, an: chuoi(b.an, 2000) })); } catch (e) { /* lần đầu */ }
+const ghiL = () => { try { localStorage.setItem(KL, JSON.stringify({ bo: boL, nho: nhoL })); } catch (e) { /* máy hết chỗ: không nhớ */ } }, anCua = d => d.r.layers.filter(l => l.count && l.visible === false).map(l => l.name);
+const daLay = new WeakSet(), goc = new WeakMap(); let vet = '';
+// Mở lại bản vẽ: ẩn đúng các lớp lần trước đã ẩn, mỗi bản vẽ một lần
+function layLai() {
+  if (!pc() || !A.D) return; let n = 0; for (const d of A.docs) {
+    if (!d.visible || daLay.has(d.r) || !d.key) continue; daLay.add(d.r); goc.set(d.r, anCua(d).join('\n')); const m = nhoL.find(x => x.k === d.key); if (!m) continue; const s = new Set(m.an), L0 = d.r.layers.filter(l => l.count); if (L0.length && L0.every(l => s.has(l.name))) continue;
+    for (const l of L0) { const v = !s.has(l.name); if (!v && l.visible !== false) n++; l.visible = v; }
+  }
+  vet = vetLop(); if (n) { A.redraw(); A.toast('Đang ẩn ' + n + ' lớp như lần trước. Bật lại ở cây lớp.', 3500); }
+}
+const vetLop = () => A.docs.map(d => d.id + ':' + (d.visible ? d.r.layers.map(l => l.visible === false ? 0 : 1).join('') : '-')).join();
+function nhoLop() {
+  if (!A.D || !A.docs.length) return; const v = vetLop(); if (v === vet) return; vet = v; let doi = false;
+  for (const d of A.docs) { if (!d.visible || !d.key || !daLay.has(d.r)) continue; const an = anCua(d), i = nhoL.findIndex(x => x.k === d.key), cu = i >= 0 ? nhoL[i].an.join('\n') : goc.get(d.r); if (an.join('\n') === cu) continue; if (i >= 0) nhoL.splice(i, 1); nhoL.unshift({ k: d.key, an }); doi = true; }
+  if (doi) { nhoL = nhoL.slice(0, 60); ghiL(); }
+}
+A.hooks.file.push(layLai);
+const boDung = () => { const on = A.D.layers.filter(l => l.count), b = boL.find(b => b.ten === boNay); if (!b) return ''; const s = new Set(b.l); return on.every(l => (l.visible !== false) === s.has(l.name)) ? b.ten : ''; };
+function veBo() {
+  const s = $('gdBo'), dang = boDung(), h = '<option value="">' + (boL.length ? 'Bộ lớp: chưa chọn' : 'Bộ lớp') + '</option>' + boL.map((b, i) => '<option value="' + i + '"' + (b.ten === dang ? ' selected' : '') + '>' + esc(b.ten) + '</option>').join('') + '<option value="luu">Lưu các lớp đang bật…</option>' + (dang ? '<option value="xoa">Xóa bộ “' + esc(dang) + '”</option>' : ''); if (s.dataset.h !== h) { s.innerHTML = h; s.dataset.h = h; } s.value = dang ? String(boL.findIndex(b => b.ten === dang)) : '';
+}
+function chonBo(v) {
+  if (v === 'luu') { $('gdBo').hidden = true; $('gdBoF').hidden = false; $('gdBoT').value = ''; $('gdBoT').focus(); return; }
+  if (v === 'xoa') { const t = boNay; boL = boL.filter(b => b.ten !== t); boNay = ''; ghiL(); A.toast('Đã xóa bộ lớp “' + t + '”.', 2500); } else if (boL[+v] && v !== '') {
+    const b = boL[+v], s = new Set(b.l), co = A.D.layers.filter(l => l.count && s.has(l.name)).length; if (!co) A.toast('Bản vẽ này không có lớp nào của bộ “' + b.ten + '”.', 3500); else { boNay = b.ten; datLop(l => s.has(l.name)); }
+  }
+  veBo();
+}
+const dongBo2 = () => { $('gdBoF').hidden = true; $('gdBo').hidden = false; veBo(); };
+function luuBo() { const t = $('gdBoT').value.trim().slice(0, 40), l = A.D ? Array.from(new Set(A.D.layers.filter(l => l.count && l.visible !== false).map(l => l.name))) : []; if (!t) { dongBo2(); return; } if (!l.length) { A.toast('Chưa bật lớp nào.', 2500); return; } const i = boL.findIndex(b => A.fold(b.ten) === A.fold(t)); if (i >= 0) boL[i] = { ten: t, l }; else { if (boL.length >= 30) { A.toast('Đã có 30 bộ lớp. Xóa bớt rồi lưu.', 3500); return; } boL.push({ ten: t, l }); } boNay = t; ghiL(); dongBo2(); A.toast('Đã lưu bộ lớp “' + t + '”, ' + l.length + ' lớp.', 2500); }
+cay.addEventListener('submit', ev => { ev.preventDefault(); luuBo(); }); cay.addEventListener('keydown', ev => { if (ev.target.id === 'gdBoT' && ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); dongBo2(); } });
+A.hooks.bkPut.push(async z => { if (boL.length) z.add('bo-lop.json', JSON.stringify({ app: 'Mốc Ranh', version: 1, bo: boL })); return 0; });
+A.hooks.bkGet.push(async (pack, by) => { const f = by.get('bo-lop.json'); if (!f) return ''; try { const q = JSON.parse(new TextDecoder('utf-8').decode(await pack.get(f, 4194304))), m = (Array.isArray(q.bo) ? q.bo : []).filter(b => b && typeof b.ten === 'string' && b.ten.trim() && !boL.some(x => A.fold(x.ten) === A.fold(b.ten.slice(0, 40)))).slice(0, 30 - boL.length).map(b => ({ ten: b.ten.slice(0, 40), l: chuoi(b.l, 2000) })); if (!m.length) return ''; boL = boL.concat(m); ghiL(); kc = null; return 'Đã lấy ' + m.length + ' bộ lớp.'; } catch (e) { console.warn('bo-lop.json', e); return ''; } });
 cay.addEventListener('input', ev => { if (ev.target.id === 'gdLoc') { loc = ev.target.value; veCay(); } });
 cay.addEventListener('dblclick', ev => { const li = ev.target.closest('label') && ev.target.closest('[data-l]'); if (li) toiLop(+li.dataset.l); });
 cay.addEventListener('click', ev => {
@@ -28366,7 +28455,7 @@ function batCay(v) { st.cay = v; nho(); Pc.size(); }
 const nutLop = $('btnLayers'), moCu = nutLop.onclick; nutLop.onclick = ev => { if (!on) return moCu(ev); if (A.sheetKind === 'layers') { A.closeSheet(); return; } if (!st.cay && !hep) { batCay(true); return; } if (!cay.hidden) { batCay(false); return; } moCu(ev); };
 function gan(v) { on = v; if (v) { bar.insertBefore(ten, bar.querySelector('.acts')); bar.insertBefore(o, bar.querySelector('.acts')); bar.parentNode.insertBefore(dai, bar.nextSibling); body.appendChild(cay); body.appendChild(goiY); veThe(); cao(); } else { for (const e of [ten, o, dai, cay, goiY]) e.remove(); body.style.removeProperty('--cay'); body.style.removeProperty('--rb'); body.removeAttribute('data-gdve'); } }
 if (pc()) { gan(true); setTimeout(() => Pc.size(), 0); }
-let luc = 0; function nhip() { const n = performance.now(); if (n - luc < 180) return; luc = n; if (!dai.hidden) canh(); if (!cay.hidden && kc !== khoaCay() && !(document.activeElement && document.activeElement.id === 'gdBase')) veCay(); }
+let luc = 0; function nhip() { const n = performance.now(); if (n - luc < 180) return; luc = n; nhoLop(); if (!dai.hidden) canh(); if (!cay.hidden && kc !== khoaCay() && !(document.activeElement && document.activeElement.id === 'gdBase')) veCay(); }
 return { gan, rong, nhip, doiThe, lam, L, THE, get cay() { return !cay.hidden; }, get the() { return st.the; }, batCay, bangLop: () => moCu() };
 })();
 </script>
@@ -28379,6 +28468,15 @@ const Capnhat = (() => {
 const NODE = typeof App === 'undefined';
 // Các bản đã ra, mới nhất đứng đầu; dòng đầu là chính bản này. so: số bản, mỗi lần đưa lên mạng phải lớn hơn lần trước vì sw.js không nhận bản có số nhỏ hơn bản đang lưu. tools/build.js lấy số ở đây
 const NEWS = [
+  { so: 63, ngay: '02/01/2027', ds: [
+    'Bản này chỉ dành cho máy tính, ứng dụng trên điện thoại giữ nguyên như cũ.',
+    'Thửa nhỏ, hẹp có số, loại đất, diện tích ghi tràn sang thửa bên cạnh nay được nhận đúng; thửa bên không còn bị ghi nhầm loại đất.',
+    'Bấm vào bản đồ ra đúng thửa như trong bảng thửa và trích thửa, kèm loại đất ghi trên bản đồ.',
+    'Mục Cần kiểm tra chỉ còn thửa cần xem, không nhắc nhầm phần đất ghi số 0.',
+    'Lớp đã ẩn được nhớ theo từng bản vẽ. Nhóm lớp hay dùng lưu thành bộ, chọn tên là hiện lại.',
+    'Trích thửa có nút lấy tên chủ từ chữ trên bản đồ, xem lại rồi ghi cho mọi thửa.',
+    'Mở chung nhiều bản vẽ: thửa trong bảng, chỗ sửa và chỗ tách thửa luôn ghi vào đúng bản vẽ chứa thửa ấy.'
+  ] },
   { so: 62, ngay: '01/01/2027', ds: [
     'Bản này chỉ dành cho máy tính, ứng dụng trên điện thoại giữ nguyên như cũ.',
     'Giao diện mới: lệnh xếp thành dải theo nhóm việc ở trên, cây lớp bản đồ bên trái, bảng làm việc bên phải.',
@@ -28765,7 +28863,7 @@ function html() {
       '<p>Bản vẽ có cả nét thửa cũ và nét thửa mới: đầu bảng có lời nhắc khi lớp khác cũng có các thửa ấy mà diện tích khác. Chọn đúng lớp ở mục <b>Lấy ranh thửa từ</b>. Khi chạm vào thửa, chạm thêm lần nữa để xem hình còn lại.</p>' +
       '<p>Ranh của dự án khác vẽ chung lớp với nét thửa: ứng dụng nhận ra nhờ đường ấy cắt ngang nhiều thửa, và ghi rõ ở dòng của thửa. Đường chỉ cắt qua một thửa, hoặc có góc trùng đúng góc thửa, thì có khi không nhận ra. Chắc nhất là để ở lớp riêng rồi tắt lớp ấy trước khi thống kê.</p>' +
       '<p class="note">Số liệu tính từ bản vẽ số, dùng để tham khảo và đối chiếu; không thay thế kết quả đo đạc, trích đo địa chính.</p>') +
-    (typeof Gdpc !== 'undefined' && document.body.classList.contains('pc') ? sec('gd', 'Dải lệnh, cây lớp', ol(['Lệnh xếp theo thẻ ở trên cùng: <b>Trang chính</b>, <b>Vẽ, sửa</b>, <b>Thửa đất</b>, <b>Chỉnh lý</b>, <b>Thu hồi đất</b>, <b>Thực địa</b>, <b>In, xuất</b>. Rê chuột vào nút để xem lệnh làm gì, phím tắt nào.', 'Nút mờ là chưa đủ điều kiện, bấm vào sẽ báo cần gì.', 'Không nhớ lệnh ở đâu thì bấm <b>Ctrl+K</b>, gõ tên lệnh, không cần dấu. Gõ số thửa thì tìm trên bản vẽ.', 'Bên trái là cây lớp: bỏ dấu để ẩn lớp, rê chuột vào lớp để chỉ hiện lớp ấy hoặc phóng tới. Phím <b>L</b> bật, tắt cây lớp.', 'Cần thêm chỗ cho bản đồ thì bấm mũi tên cạnh thẻ <b>In, xuất</b> để thu gọn dải lệnh.'])) : '') +
+    (typeof Gdpc !== 'undefined' && document.body.classList.contains('pc') ? sec('gd', 'Dải lệnh, cây lớp', ol(['Lệnh xếp theo thẻ ở trên cùng: <b>Trang chính</b>, <b>Vẽ, sửa</b>, <b>Thửa đất</b>, <b>Chỉnh lý</b>, <b>Thu hồi đất</b>, <b>Thực địa</b>, <b>In, xuất</b>. Rê chuột vào nút để xem lệnh làm gì, phím tắt nào.', 'Nút mờ là chưa đủ điều kiện, bấm vào sẽ báo cần gì.', 'Không nhớ lệnh ở đâu thì bấm <b>Ctrl+K</b>, gõ tên lệnh, không cần dấu. Gõ số thửa thì tìm trên bản vẽ.', 'Bên trái là cây lớp: bỏ dấu để ẩn lớp, rê chuột vào lớp để chỉ hiện lớp ấy hoặc phóng tới. Phím <b>L</b> bật, tắt cây lớp.', 'Hay dùng một nhóm lớp thì chọn <b>Lưu các lớp đang bật</b> ở ô Bộ lớp, đặt tên; lần sau chọn tên là hiện lại. Lớp đã ẩn được nhớ theo từng bản vẽ.', 'Cần thêm chỗ cho bản đồ thì bấm mũi tên cạnh thẻ <b>In, xuất</b> để thu gọn dải lệnh.'])) : '') +
     (typeof Into !== 'undefined' && document.body.classList.contains('pc') ? sec('in', 'In bản đồ đúng tỷ lệ', ol(['Bấm <b>In PDF</b> ở thanh trên, hoặc <b>Ctrl+Shift+P</b>.', 'Chọn khổ giấy, tỷ lệ, vùng in. Kéo khung trên bản đồ để dời, kéo nút tròn để xoay.', 'Bấm <b>Tạo tệp PDF</b>. Khi in ra giấy chọn <b>Kích thước thực</b> hoặc <b>100%</b>, rồi lấy thước đo lại thước tỷ lệ trên tờ in.']) +
       '<p>Chuyển kinh tuyến trục, múi chiếu cho cả bản đồ: vào <b>Dữ liệu</b>, bấm <b>Chuyển kinh tuyến trục, múi chiếu</b>.</p><p class="note">Khung tờ là mẫu chung, chưa đối chiếu mẫu khung theo thông tư. Bản in để tham khảo, không thay thế trích lục, trích đo địa chính.</p>') : '') +
     (typeof Vecad !== 'undefined' && document.body.classList.contains('pc') ? sec('vc', 'Vẽ và sửa hình', ol(['Bấm <b>Vẽ</b> ở thanh trên, hoặc phím <b>V</b>, rồi chọn công cụ.', 'Lấy điểm bằng chuột, có bắt điểm vào ranh. Cần đúng số thì gõ luôn khoảng cách; phím <b>Tab</b> sang ô góc, dX, dY, tọa độ; <b>Enter</b> nhận, <b>Backspace</b> lùi một điểm, <b>Esc</b> thôi.', 'Sửa hình: bấm <b>S</b> để chọn, rồi di chuyển, sao chép, xoay, đối xứng, song song, cắt, kéo dài. <b>Ctrl+Z</b> hoàn tác.', 'Muốn sửa nét của bản gốc: bấm chuột phải vào nét, chọn <b>Chép vào bản vẽ thêm</b>. Bản gốc không đổi.', 'Lớp, màu, xuất DXF: bấm <b>Lớp, xuất</b> trên thanh vẽ.']) +
@@ -28785,7 +28883,7 @@ function html() {
     (typeof Cuthem !== 'undefined' && document.body.classList.contains('pc') ? sec('vk', 'Công cụ vẽ khác', ol(['Bấm <b>Vẽ</b>, rồi <b>Công cụ khác</b>. Gõ tên công cụ vào ô tìm, ví dụ “bo góc”, “kích thước”.', 'Nhập số trước, bấm tên công cụ, rồi làm theo dòng nhắc dưới thanh vẽ. <b>Esc</b> để thôi, <b>Ctrl+Z</b> để hoàn tác.', 'Nối đường, gom nhóm, gộp vùng, tô gạch, nhân dãy, căn hàng: chọn hình trước bằng phím <b>S</b>, rồi bấm nút.', 'Ký hiệu hay dùng thì vẽ một lần, chọn hình, gõ tên, bấm <b>Lưu hình đang chọn</b>; lần sau chỉ việc đặt hoặc rải dọc đường.', 'Muốn lấy riêng một phần bản vẽ: mở nhóm <b>Lấy từ bản gốc</b>, kéo khung, rồi vào <b>Lớp, xuất</b>.']) + '<p class="note">Các công cụ này chỉ sửa bản vẽ thêm. Nét của bản gốc thì chép sang trước; tệp gốc không bị sửa. Ký hiệu có sẵn là của phần mềm, không phải ký hiệu theo thông tư.</p>') : '') +
     (typeof Hosothua !== 'undefined' && document.body.classList.contains('pc') ? sec('hs', 'Hồ sơ thửa, thống kê, khoanh đất, chia mảnh', ol(['Vào <b>Dữ liệu</b>, bấm <b>Hồ sơ, tổng hợp</b>; hoặc chọn nhiều thửa rồi bấm <b>Gán, hồ sơ</b>.', '<b>Hồ sơ thửa</b>: mở mẫu Word của cơ quan, gõ <b>{{số thửa}}</b>, <b>{{chủ sử dụng}}</b>… vào chỗ cần điền, lưu lại rồi chọn mẫu đó. Phần mềm điền cho từng thửa, kèm sơ đồ và bảng tọa độ.', '<b>Gán</b>: ghi loại đất, số tờ hoặc chủ sử dụng cho mọi thửa đang chọn một lượt.', '<b>Thống kê</b>: số thửa, diện tích theo loại đất, tờ, chủ; xuất Excel.', '<b>Khoanh</b>: gộp thửa liền kề cùng loại đất, vẽ lên bản đồ, xuất Excel.', '<b>Chia mảnh</b>: nhập cỡ ô, xuất mỗi mảnh một tệp DXF kèm sơ đồ chia mảnh.']) + '<p class="note">Số liệu tính từ bản vẽ số, tham khảo, không thay thế trích lục, trích đo địa chính.</p>') : '') +
     (typeof Ganexcel !== 'undefined' && document.body.classList.contains('pc') ? sec('ge', 'Gán thông tin thửa từ Excel, theo vùng', ol(['<b>Từ Excel</b>: vào <b>Dữ liệu</b>, <b>Hồ sơ, tổng hợp</b>, mục <b>Gán</b>, bấm <b>Gán từ Excel</b> rồi chọn bảng có số tờ, số thửa.', 'Phần mềm tự nhận cột. Nhận sai thì mở <b>Cột trong bảng</b> để chọn lại. Xem danh sách rồi bấm <b>Gán</b>.', 'Hàng không thấy thửa, hợp với nhiều thửa hoặc lệch diện tích thì bấm <b>Xuất phần cần xem</b>.', '<b>Theo vùng</b>: vẽ ranh từng xứ đồng, xóm bằng công cụ <b>Vùng</b>, ghi tên bằng chữ nằm trong vùng, cùng một lớp. Sau đó bấm <b>Gán theo vùng</b>.']) + '<p class="note">Thửa đã có giá trị thì giữ nguyên, trừ khi bật Ghi đè. Mỗi lượt gán hoàn tác được một lần bấm. Cột Xứ đồng, địa chỉ có trong bảng thửa, thống kê, Excel và mẫu Word với ô <b>{{địa chỉ thửa}}</b>.</p>') : '') +
-    (typeof Trichthua !== 'undefined' && document.body.classList.contains('pc') ? sec('tr', 'Trích thửa hàng loạt', ol(['Vào <b>Dữ liệu</b>, bấm <b>Trích thửa hàng loạt</b>; hoặc chọn thửa ở bảng Chọn nhiều thửa rồi bấm <b>Trích thửa</b>.', 'Chọn phạm vi, chiều giấy, tỷ lệ. Để trống tỷ lệ thì mỗi thửa tự lấy tỷ lệ tròn vừa khung.', 'Nhà, công trình, chữ có sẵn trong thửa được vẽ kèm, theo các lớp đang bật. Lớp nào không muốn in thì ẩn ở cây lớp; không cần thì tắt <b>Vẽ nhà, công trình và chữ có sẵn trong thửa</b>.', 'Lật từng thửa bằng nút ‹ › hoặc phím mũi tên. Bật <b>Cần kiểm tra</b> để xem riêng thửa thiếu số, trùng số, phần cắt rất hẹp.', 'Gõ tiêu đề, người lập, người kiểm tra nếu cần; để trống tiêu đề thì không in.', 'Xuất một tệp PDF, mỗi thửa một tệp (.zip) hoặc Excel. Khi in chọn <b>Kích thước thực (100%)</b>.']) +
+    (typeof Trichthua !== 'undefined' && document.body.classList.contains('pc') ? sec('tr', 'Trích thửa hàng loạt', ol(['Vào <b>Dữ liệu</b>, bấm <b>Trích thửa hàng loạt</b>; hoặc chọn thửa ở bảng Chọn nhiều thửa rồi bấm <b>Trích thửa</b>.', 'Chọn phạm vi, chiều giấy, tỷ lệ. Để trống tỷ lệ thì mỗi thửa tự lấy tỷ lệ tròn vừa khung.', 'Nhà, công trình, chữ có sẵn trong thửa được vẽ kèm, theo các lớp đang bật. Lớp nào không muốn in thì ẩn ở cây lớp; không cần thì tắt <b>Vẽ nhà, công trình và chữ có sẵn trong thửa</b>.', 'Lật từng thửa bằng nút ‹ › hoặc phím mũi tên. Bật <b>Cần kiểm tra</b> để xem riêng thửa thiếu số, trùng số, phần cắt rất hẹp.', 'Thửa chưa có tên chủ mà bản đồ có ghi tên thì bấm <b>Lấy tên chủ từ bản đồ</b>, xem lại rồi ghi.', 'Gõ tiêu đề, người lập, người kiểm tra nếu cần; để trống tiêu đề thì không in.', 'Xuất một tệp PDF, mỗi thửa một tệp (.zip) hoặc Excel. Khi in chọn <b>Kích thước thực (100%)</b>.']) +
       '<p class="note">Đây là bố cục của phần mềm để làm việc, không phải mẫu trích lục hay trích đo theo quy định. Chỗ thiếu số liệu in dấu chấm.</p>') : '') +
     (typeof Sosanh !== 'undefined' && document.body.classList.contains('pc') ? sec('ss', 'So sánh hai bản vẽ', ol(['Mở bản cũ, bấm <b>Chồng thêm bản vẽ</b> để mở bản mới, rồi vào <b>Dữ liệu</b>, chọn <b>So sánh hai bản vẽ</b>.', 'Chọn bản cũ, bản mới, khu vực, ngưỡng rồi bấm <b>So sánh</b>. Hai bản khác kinh tuyến trục thì đặt riêng cho từng tệp ở Cài đặt trước.', 'Bấm một loại để lọc, bấm một dòng để tới thửa. Ranh cũ nét đứt, ranh mới nét liền. Dòng có dấu ! cần tự xem lại.', '<b>Chọn các thửa thay đổi</b> để sửa, lưu nhóm, xuất tiếp; hoặc xuất Excel, DXF ngay ở bảng.']) +
       '<p class="note">Đổi bản vẽ, lớp hoặc kinh tuyến trục thì so lại. Ngưỡng do bạn đặt, không phải sai số cho phép theo quy định.</p>') : '') +
